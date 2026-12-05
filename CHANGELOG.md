@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-05 — Publish @kurot/atlas 0.2.0
+
+- npm latest is 0.2.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and the annotated tag `@kurot/atlas@0.2.0` identify `87b73faa8351cae4864adbd25a029456fb446040`.
+- Verified integrity `sha512-p/nNbIzBmcMf2YqBTyEw0mS734FqG9VtM78AI8+dno3uXJb8Xa9Xi0VyL0ALaLvVwoB3ey+sg35K573MUmBTaA==`.
+- Compact packing and automatic lossless PNG selection are now the defaults. See the [migration notes](packages/atlas/README.md). No runtime SDK, peer, example or template upgrade is required. The independent default UI asset generator retains its 0.1.0 pin.
+
 ## 2026-11-11 — Examples and Templates adopt Core 3.6.0 / UI 5.3.0 / CLI 5.2.0
 
 - Verify npm latest and adopt Core 3.6.0 and CLI 5.2.0 in demo, game and
