@@ -14,13 +14,19 @@ export interface AtlasSource extends AtlasImage {
 	readonly name: string;
 }
 
+export type AtlasSizeMode = 'compact' | 'multiple-of-four' | 'power-of-two';
+
 export interface AtlasOptions {
+	/**
+	 * Round the occupied bounds after packing. Defaults to compact (integer pixels).
+	 */
+	readonly sizeMode?: AtlasSizeMode;
 	/**
 	 * Output PNG basename, default atlas.png. No directories or URLs.
 	 */
 	readonly file?: string;
 	/**
-	 * Upper dimension bounds, default 2048 each. Output axes are powers of two.
+	 * Upper dimension bounds, default 2048 each.
 	 */
 	readonly maxWidth?: number;
 	readonly maxHeight?: number;

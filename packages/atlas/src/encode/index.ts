@@ -1,0 +1,109 @@
+import { AtlasError } from '../AtlasError.js';
+import type { AtlasImage } from '../AtlasTypes.js';
+import { compress } from './filter.js';
+import { indexedRows, paletteFor, type Palette } from './palette.js';
+
+export type PNGColorMode = 'auto' | 'indexed' | 'rgba';
+
+export interface PNGEncodeOptions {
+	/**
+	 * Auto compares complete files. Indexed rejects images with more than 256 exact RGBA values.
+	 */
+	readonly colorMode?: PNGColorMode;
+}
+
+const crcTable = Uint32Array.from({ length: 256 }, (_, byte) => {
+	let crc = byte;
+	for (let bit = 0; bit < 8; bit++) {
+		crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+	}
+	return crc;
+});
+
+function png(image: AtlasImage, data: Uint8Array, palette?: Palette): Uint8Array {
+	const header = new Uint8Array(13);
+	const view = new DataView(header.buffer);
+	view.setUint32(0, image.width);
+	view.setUint32(4, image.height);
+	header[8] = palette?.depth ?? 8;
+	header[9] = palette ? 3 : 6;
+	const chunks: [string, Uint8Array][] = [['IHDR', header]];
+	if (palette) {
+		chunks.push(['PLTE', palette.rgb]);
+		if (palette.alpha.length) {
+			chunks.push(['tRNS', palette.alpha]);
+		}
+	}
+	chunks.push(['IDAT', data], ['IEND', new Uint8Array(0)]);
+
+	const bytes = new Uint8Array(chunks.reduce((n, [, payload]) => n + 12 + payload.length, 8));
+	bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
+	const output = new DataView(bytes.buffer);
+	let offset = 8;
+	for (const [type, payload] of chunks) {
+		output.setUint32(offset, payload.length);
+		offset += 4;
+		const start = offset;
+		for (const char of type) {
+			bytes[offset++] = char.charCodeAt(0);
+		}
+		bytes.set(payload, offset);
+		offset += payload.length;
+		let crc = 0xffffffff;
+		for (let i = start; i < offset; i++) {
+			crc = crcTable[(crc ^ bytes[i]!) & 255]! ^ (crc >>> 8);
+		}
+		output.setUint32(offset, crc ^ 0xffffffff);
+		offset += 4;
+	}
+	return bytes;
+}
+
+function rgbaPNG(image: AtlasImage): Uint8Array {
+	const length = image.width * 4;
+	const stride = length + 1;
+	const rows = new Uint8Array(stride * image.height);
+	for (let y = 0; y < image.height; y++) {
+		rows.set(image.pixels.subarray(y * length, (y + 1) * length), y * stride + 1);
+	}
+	return png(image, compress(rows, stride, 4));
+}
+
+/**
+ * Portable, synchronous lossless encoding of straight-alpha RGBA8. No source
+ * mutation, color reduction, metadata, Node APIs or canvas premultiplication.
+ */
+export function encodePNG(image: AtlasImage, options: PNGEncodeOptions = {}): Uint8Array {
+	if (
+		!Number.isSafeInteger(image.width) ||
+		image.width < 1 ||
+		!Number.isSafeInteger(image.height) ||
+		image.height < 1 ||
+		image.width * image.height > 67_108_864 ||
+		!(image.pixels instanceof Uint8Array || image.pixels instanceof Uint8ClampedArray) ||
+		image.pixels.length !== image.width * image.height * 4
+	) {
+		throw new AtlasError('invalid-input', 'Invalid RGBA image dimensions or pixels.');
+	}
+	const mode = options.colorMode ?? 'auto';
+	if (mode === 'rgba') {
+		return rgbaPNG(image);
+	}
+	if (mode !== 'auto' && mode !== 'indexed') {
+		throw new AtlasError('invalid-options', 'Unknown PNG colorMode.');
+	}
+	const palette = paletteFor(image.pixels);
+	if (!palette) {
+		if (mode === 'indexed') {
+			throw new AtlasError('palette-overflow', 'Lossless indexed PNG requires at most 256 distinct RGBA colors.');
+		}
+		return rgbaPNG(image);
+	}
+	const stride = Math.ceil((image.width * palette.depth) / 8) + 1;
+	const indexed = png(image, compress(indexedRows(image, palette, stride), stride, 1), palette);
+	if (mode === 'indexed') {
+		return indexed;
+	}
+	const rgba = rgbaPNG(image);
+	return indexed.length < rgba.length ? indexed : rgba;
+}

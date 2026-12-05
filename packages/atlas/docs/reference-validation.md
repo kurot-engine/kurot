@@ -15,8 +15,7 @@ part of the npm package.
   extrude 1, shape/border padding 0, and cleared RGB for fully transparent pixels.
   Auto-alias is enabled; alias behavior requires a separate fixture when relevant.
 
-Use default packing options, with only the corresponding PNG filename
-specified explicitly. The library does not read `.tps`; scope compatibility to the selected settings
+Use `sizeMode: 'power-of-two'`, `colorMode: 'rgba'` and the corresponding PNG filename. The library does not read `.tps`; scope compatibility to the selected settings
 and source sets.
 
 ## Validation coverage

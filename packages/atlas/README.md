@@ -1,6 +1,10 @@
 # @kurot/atlas
 
-Version **0.1.1**, published on npm.
+Version **0.2.0**.
+
+When migrating from 0.1.x, use `sizeMode: 'power-of-two'` and `colorMode: 'rgba'`
+if your consumer requires those formats. Regenerate the sheet JSON together
+with the PNG because placement can change even with these options.
 
 Independent, deterministic sprite-atlas tooling. Packs straight-alpha RGBA pixels
 and outputs the flat `file`/`frames` sheet format consumed by Kurot. No dependency
@@ -10,8 +14,8 @@ It can be called by Reskin, Editor, a separate atlas tool or build automation.
 ## Entry points
 
 - `@kurot/atlas`: pixel-only packing, portable ES2022, no Node or PNG imports.
-- `@kurot/atlas/png`: synchronous Node.js >=20 PNG decoding/encoding through
-  [pngjs](https://github.com/pngjs/pngjs), without native binaries.
+- `@kurot/atlas/encode` provides portable synchronous PNG encoding for workers and Node.
+- `@kurot/atlas/png` adds Node.js >=20 decoding via pngjs and re-exports the encoder.
 
 This subpath's runtime minimum is independent of the repository build tools;
 use Node 22.x (22.12.0 or later) when developing Kurot.
@@ -43,6 +47,19 @@ derive names from filesystem paths. Names start with an ASCII letter or digit,
 followed by letters, digits, underscores, hyphens or dots. Duplicates are errors.
 The `file` option is a PNG basename, resolved relative to the JSON by the consumer.
 
+## Lossless PNG output
+
+`encodePNG(image, { colorMode: 'auto' })` accepts straight RGBA8 and returns PNG
+bytes. Pass the same option to `packPNGAtlas`. Auto compares complete RGBA8 and
+indexed files when possible, including palette overhead, and keeps the smaller.
+Use `rgba` to force RGBA8 or `indexed` to require an exact palette. Indexed mode
+fails with `palette-overflow` above 256 distinct RGBA values. It uses 1, 2, 4 or 8 bits per index and
+retains partial alpha. Each candidate compares plain and adaptive row filtering
+with DEFLATE level 6. This optimizes file size independently of texture dimensions.
+
+Direct encoding preserves all sample bytes, including hidden RGB. Packing first
+clears RGB under zero alpha. Neither path copies source PNG metadata.
+
 ## Pixel example
 
 ```ts
@@ -61,9 +78,13 @@ colors and alpha are retained without premultiplication or gamma correction.
 
 ## Packing contract
 
-One sheet, no rotation, power-of-two dimensions, not necessarily square.
-MaxRects placement uses a stable area/name sort and three heuristics. Candidate
-sizes are tried by ascending area, then closeness to square, then width.
+One sheet, no rotation. The default compact mode uses the occupied bounds,
+including extrusion and padding. MaxRects tries several widths, orders and
+placement rules. Larger batches use fewer trials. Aspect ratios above 4:1 incur a
+score penalty of 2% per extra unit, capped at 8%. Within 2% of the lowest
+area-based score the shorter maximum side wins. The previous POT search
+provides an area ceiling when it succeeds. Selection is deterministic.
+Use `sizeMode: 'power-of-two'` for consumers that require POT textures.
 This is heuristic packing, not proof of an optimal layout; an overflow means
 these searches did not fit within the requested limits. It does not reproduce
 TexturePacker's exact placement or compressed PNG bytes.
@@ -71,7 +92,8 @@ TexturePacker's exact placement or compressed PNG bytes.
 | Option | Default | Contract |
 | --- | --- | --- |
 | `file` | `atlas.png` | PNG basename |
-| `maxWidth`, `maxHeight` | 2048 | Integer 1–16384; output POT axes stay within bounds |
+| `maxWidth`, `maxHeight` | 2048 | Integer 1–16384, checked after rounding |
+| `sizeMode` | `compact` | `compact`, `multiple-of-four`, or `power-of-two` per axis |
 | `trim` | true | Crop transparent borders |
 | `alphaThreshold` | 1 | Content alpha threshold, integer 1–255 |
 | `trimMargin` | 1 | Retained source-pixel margin, clamped to original bounds |

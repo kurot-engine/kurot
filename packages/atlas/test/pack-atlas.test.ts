@@ -8,13 +8,15 @@ describe('pixel and frame contracts', () => {
 		const source = makeSource('button', 5, 3, 128);
 		const original = source.pixels.slice();
 		const result = packAtlas([source], { file: 'r_basis.png' });
-		expect(result.image.width).toBe(8);
-		expect(result.image.height).toBe(8);
+		expect(result.image.width).toBe(7);
+		expect(result.image.height).toBe(5);
 		expect(result.data.file).toBe('r_basis.png');
 		expect(result.data.frames.button).toEqual({ x: 1, y: 1, w: 5, h: 3 });
 		for (let y = -1; y <= 3; y++) {
 			for (let x = -1; x <= 5; x++) {
-				expect(pixel(result.image, x + 1, y + 1)).toEqual(pixel(source, Math.max(0, Math.min(4, x)), Math.max(0, Math.min(2, y))));
+				expect(pixel(result.image, x + 1, y + 1)).toEqual(
+					pixel(source, Math.max(0, Math.min(4, x)), Math.max(0, Math.min(2, y))),
+				);
 			}
 		}
 		expect(source.pixels).toEqual(original);
@@ -33,7 +35,14 @@ describe('pixel and frame contracts', () => {
 	test('clamps trim margin at source edges and supports trim disabled', () => {
 		const source = makeSource('edge', 4, 4, 0);
 		setPixel(source, 0, 0, [4, 5, 6, 1]);
-		expect(packAtlas([source]).data.frames.edge).toMatchObject({ w: 2, h: 2, offX: 0, offY: 0, sourceW: 4, sourceH: 4 });
+		expect(packAtlas([source]).data.frames.edge).toMatchObject({
+			w: 2,
+			h: 2,
+			offX: 0,
+			offY: 0,
+			sourceW: 4,
+			sourceH: 4,
+		});
 		expect(packAtlas([source], { trim: false }).data.frames.edge).toEqual({ x: 1, y: 1, w: 4, h: 4 });
 	});
 
@@ -51,7 +60,16 @@ describe('pixel and frame contracts', () => {
 	test('represents fully transparent sources by a clear 1×1 frame without losing logical size', () => {
 		const source = makeSource('empty', 20, 30, 0);
 		const result = packAtlas([source]);
-		expect(result.data.frames.empty).toEqual({ x: 1, y: 1, w: 1, h: 1, offX: 0, offY: 0, sourceW: 20, sourceH: 30 });
+		expect(result.data.frames.empty).toEqual({
+			x: 1,
+			y: 1,
+			w: 1,
+			h: 1,
+			offX: 0,
+			offY: 0,
+			sourceW: 20,
+			sourceH: 30,
+		});
 		expect(result.image.pixels.every(value => value === 0)).toBe(true);
 	});
 
@@ -75,6 +93,35 @@ describe('pixel and frame contracts', () => {
 });
 
 describe('packing invariants', () => {
+	test('rounds occupied bounds after padding and checks both budgets after rounding', () => {
+		const sources = [makeSource('a', 7, 3)];
+		const options = { borderPadding: 1, shapePadding: 1 };
+		expect(packAtlas(sources, { ...options, maxWidth: 12, maxHeight: 8 }).image).toMatchObject({
+			width: 12,
+			height: 8,
+		});
+		expect(packAtlas(sources, { sizeMode: 'multiple-of-four' }).image).toMatchObject({ width: 12, height: 8 });
+		expect(() => packAtlas(sources, { sizeMode: 'multiple-of-four', maxWidth: 11 })).toThrow(/do not fit/);
+		expect(() => packAtlas(sources, { sizeMode: 'multiple-of-four', maxPixels: 95 })).toThrow(/maxPixels/);
+		expect(() => packAtlas(sources, { sizeMode: 'bad' as AtlasOptions['sizeMode'] & string })).toThrow(/sizeMode/);
+	});
+
+	test('fits a non-power-of-two limit and balances equally dense rows', () => {
+		const sources = Array.from({ length: 12 }, (_, i) => makeSource('tile' + i, 3, 3));
+		const result = packAtlas(sources, { maxWidth: 20, maxHeight: 20, maxPixels: 300 });
+		expect(result.image.width * result.image.height).toBe(300);
+		expect(Math.max(result.image.width, result.image.height)).toBe(20);
+		expect(packAtlas(sources.reverse(), { maxWidth: 20, maxHeight: 20, maxPixels: 300 })).toEqual(result);
+	});
+
+	test('avoids long strips when a similarly dense layout fits', () => {
+		const sources = Array.from({ length: 100 }, (_, i) =>
+			makeSource('s' + i, 5 + ((i * 13) % 51), 7 + ((i * 17) % 47)),
+		);
+		const { width, height } = packAtlas(sources).image;
+		expect(Math.max(width, height)).toBeLessThanOrEqual(4 * Math.min(width, height));
+	});
+
 	test('is byte deterministic across input order without changing source arrays', () => {
 		const sources = [makeSource('b', 21, 7), makeSource('a', 3, 18), makeSource('c', 9, 9)];
 		const first = packAtlas(sources);
@@ -84,7 +131,7 @@ describe('packing invariants', () => {
 	});
 
 	test('allows rectangular POT sheets and bounds exclude padding from frame dimensions', () => {
-		const result = packAtlas([makeSource('wide', 29, 3)], { maxWidth: 32, maxHeight: 8 });
+		const result = packAtlas([makeSource('wide', 29, 3)], { maxWidth: 32, maxHeight: 8, sizeMode: 'power-of-two' });
 		expect([result.image.width, result.image.height]).toEqual([32, 8]);
 	});
 
@@ -95,8 +142,10 @@ describe('packing invariants', () => {
 			return seed;
 		};
 		for (let batch = 0; batch < 20; batch++) {
-			const sources = Array.from({ length: 25 }, (_, index) => makeSource(`frame-${index}`, 1 + random() % 30, 1 + random() % 30));
-			const result = packAtlas(sources, { maxWidth: 256, maxHeight: 256 });
+			const sources = Array.from({ length: 25 }, (_, index) =>
+				makeSource(`frame-${index}`, 1 + (random() % 30), 1 + (random() % 30)),
+			);
+			const result = packAtlas(sources, { maxWidth: 256, maxHeight: 256, sizeMode: 'power-of-two' });
 			const frames = Object.values(result.data.frames);
 			expect(Math.log2(result.image.width) % 1).toBe(0);
 			expect(Math.log2(result.image.height) % 1).toBe(0);
@@ -107,8 +156,12 @@ describe('packing invariants', () => {
 				expect(a.x + a.w + 1).toBeLessThanOrEqual(result.image.width);
 				expect(a.y + a.h + 1).toBeLessThanOrEqual(result.image.height);
 				for (const b of frames.slice(i + 1)) {
-					expect(a.x + a.w + 1 <= b.x - 1 || b.x + b.w + 1 <= a.x - 1 ||
-						a.y + a.h + 1 <= b.y - 1 || b.y + b.h + 1 <= a.y - 1).toBe(true);
+					expect(
+						a.x + a.w + 1 <= b.x - 1 ||
+							b.x + b.w + 1 <= a.x - 1 ||
+							a.y + a.h + 1 <= b.y - 1 ||
+							b.y + b.h + 1 <= a.y - 1,
+					).toBe(true);
 				}
 			}
 			for (const source of sources) {
@@ -136,9 +189,17 @@ describe('validation and failures', () => {
 
 	test('validates option ranges and filename before allocating output', () => {
 		const badOptions: AtlasOptions[] = [
-			{ maxWidth: 0 }, { maxHeight: Infinity }, { extrude: -1 }, { trimMargin: 1.5 },
-			{ alphaThreshold: 0 }, { alphaThreshold: 256 }, { file: '../a.png' }, { file: 'a.jpg' },
-			{ borderPadding: -1 }, { shapePadding: NaN }, { maxPixels: 0 },
+			{ maxWidth: 0 },
+			{ maxHeight: Infinity },
+			{ extrude: -1 },
+			{ trimMargin: 1.5 },
+			{ alphaThreshold: 0 },
+			{ alphaThreshold: 256 },
+			{ file: '../a.png' },
+			{ file: 'a.jpg' },
+			{ borderPadding: -1 },
+			{ shapePadding: NaN },
+			{ maxPixels: 0 },
 		];
 		for (const options of badOptions) {
 			expect(() => packAtlas([makeSource('a', 1, 1)], options)).toThrow(AtlasError);
@@ -147,7 +208,9 @@ describe('validation and failures', () => {
 
 	test('reports single-sheet overflow without rotating or allocating a partial result', () => {
 		expect(() => packAtlas([makeSource('wide', 7, 1)], { maxWidth: 8, maxHeight: 8 })).toThrow(/do not fit/);
-		expect(() => packAtlas([makeSource('wide', 7, 2)], { extrude: 0, maxWidth: 4, maxHeight: 8 })).toThrow(/do not fit/);
+		expect(() => packAtlas([makeSource('wide', 7, 2)], { extrude: 0, maxWidth: 4, maxHeight: 8 })).toThrow(
+			/do not fit/,
+		);
 	});
 
 	test('limits total decoded source pixels and output area independently of dimension bounds', () => {

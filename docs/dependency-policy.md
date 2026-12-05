@@ -35,10 +35,10 @@ The manifests are authoritative. Current Kurot package requirements are:
 | cli         | ui-document `^0.15.0`     | None                                              | Compiles KUI at build time.                                     |
 | ui-document | None                      | None                                              | Headless authoring, validation and serialization.               |
 | bitmap-font | None                      | None                                              | Headless font data, validation and layout.                      |
-| atlas       | None                      | None                                              | Independent pixel packing with a Node PNG subpath.              |
+| atlas       | None                      | None                                              | Independent packing, portable encoding and Node PNG decoding.              |
 
 Third-party tools are separate from this graph. Core's linebreak package is a
-runtime dependency; Atlas's PNG adapter uses pngjs. SDK build compilers, Vitest,
+runtime dependency; Atlas uses fflate for portable PNG encoding and pngjs for Node decoding. SDK build compilers, Vitest,
 test-only esbuild and browser tools are development dependencies. TypeScript is
 an ordinary CLI dependency for semantic Skin-field checks. The CLI's
 esbuild, jiti, parse5 and postcss-value-parser are dependencies of the build tool,

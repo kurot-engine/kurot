@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-05
+
+- **Changed defaults.** Packing now uses compact dimensions. PNG output automatically selects the smaller lossless format. To require the previous formats, set `sizeMode: 'power-of-two'` and `colorMode: 'rgba'`. Rebuild PNG and JSON together because placements may change.
+- Search multiple deterministic MaxRects layouts, reduce redundant containment checks and support four-pixel alignment.
+- Add the portable `@kurot/atlas/encode` entry point. Compare plain and adaptive filtering. Exact indexed output uses 1, 2, 4 or 8 bits and preserves partial alpha. Forced indexed output reports `palette-overflow` beyond 256 distinct RGBA values.
+
 ## 0.1.1 — 2026-11-08
 
 Published on npm. The downloaded archive matches the tested candidate byte for byte and the registry SHA-512 integrity.

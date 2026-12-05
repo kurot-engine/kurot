@@ -18,18 +18,29 @@ for (const group of ['basis', 'basis_icon']) {
 	const exportDir = join(project, 'ui-tps', 'export');
 	const runtimeDir = join(project, 'resource', 'assets', 'ui', 'app');
 	const paths = (await readdir(sourceDir)).filter(name => name.endsWith('.png')).sort();
-	const sources = await Promise.all(paths.map(async name => ({
-		name: basename(name, '.png'), png: await readFile(join(sourceDir, name)),
-	})));
+	const sources = await Promise.all(
+		paths.map(async name => ({
+			name: basename(name, '.png'),
+			png: await readFile(join(sourceDir, name)),
+		})),
+	);
 	const referencePNG = await readFile(join(exportDir, file));
 	const referenceJSON = await readFile(join(exportDir, `r_${group}.json`));
 	assert.equal(referencePNG[24], 8, 'Reference PNG bit depth');
 	assert.equal(referencePNG[25], 6, 'Reference PNG RGBA');
 	assert.deepEqual(await readFile(join(runtimeDir, file)), referencePNG, 'Runtime PNG differs from export');
-	assert.deepEqual(await readFile(join(runtimeDir, `r_${group}.json`)), referenceJSON, 'Runtime JSON differs from export');
+	assert.deepEqual(
+		await readFile(join(runtimeDir, `r_${group}.json`)),
+		referenceJSON,
+		'Runtime JSON differs from export',
+	);
 	const reference = parseSheet(referenceJSON.toString('utf8'), file);
-	assert.deepEqual(Object.keys(reference.frames).sort(), sources.map(source => source.name));
-	const result = packPNGAtlas(sources, { file });
+	assert.deepEqual(
+		Object.keys(reference.frames).sort(),
+		sources.map(source => source.name),
+	);
+	const options = { file, sizeMode: 'power-of-two', colorMode: 'rgba' } as const;
+	const result = packPNGAtlas(sources, options);
 	assert.equal(result.png[24], 8);
 	assert.equal(result.png[25], 6);
 	const generatedJSON = JSON.stringify(result.data, undefined, 2) + '\n';
@@ -55,16 +66,24 @@ for (const group of ['basis', 'basis_icon']) {
 		if (actual.sourceW !== undefined) trimmed++;
 		if (actualX !== expectedX || actualY !== expectedY) moved++;
 	}
-	const reversed = packPNGAtlas([...sources].reverse(), { file });
+	const reversed = packPNGAtlas([...sources].reverse(), options);
 	assert.deepEqual(reversed.data, result.data, 'Input order changed JSON');
 	assert.deepEqual(reversed.png, result.png, 'Input order changed PNG');
 	await writeFile(join(output, file), result.png, { flag: 'wx' });
 	await writeFile(join(output, `r_${group}.json`), generatedJSON, { flag: 'wx' });
 	reports.push({
-		group, frames: sources.length, trimmed, retainedPixels, moved,
-		referenceSize: [referenceImage.width, referenceImage.height], generatedSize: [result.width, result.height],
-		referencePNGBytes: referencePNG.length, generatedPNGBytes: result.png.length,
-		referencePNGHash: hash(referencePNG), referenceJSONHash: hash(referenceJSON), generatedPNGHash: hash(result.png),
+		group,
+		frames: sources.length,
+		trimmed,
+		retainedPixels,
+		moved,
+		referenceSize: [referenceImage.width, referenceImage.height],
+		generatedSize: [result.width, result.height],
+		referencePNGBytes: referencePNG.length,
+		generatedPNGBytes: result.png.length,
+		referencePNGHash: hash(referencePNG),
+		referenceJSONHash: hash(referenceJSON),
+		generatedPNGHash: hash(result.png),
 		sourceHashes: Object.fromEntries(sources.map(source => [source.name, hash(source.png)])),
 	});
 }

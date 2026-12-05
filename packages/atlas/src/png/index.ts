@@ -3,8 +3,12 @@ import { PNG } from 'pngjs';
 import { inflateSync } from 'node:zlib';
 import { AtlasError } from '../AtlasError.js';
 import type { AtlasData, AtlasImage, AtlasOptions } from '../AtlasTypes.js';
+import { encodePNG, type PNGEncodeOptions } from '../encode/index.js';
 import { packAtlas } from '../pack-atlas.js';
 import { resolveOptions } from '../options.js';
+
+export { encodePNG };
+export type { PNGColorMode, PNGEncodeOptions } from '../encode/index.js';
 
 export interface PNGAtlasSource {
 	readonly name: string;
@@ -19,10 +23,13 @@ export interface PNGAtlasResult {
 }
 
 /**
- * Node.js PNG adapter. Decodes all sources, packs once and encodes RGBA8 PNG.
+ * Node.js PNG adapter. Decodes all sources, packs once and encodes a lossless PNG.
  * Performs no filesystem writes. Run large jobs in a caller-owned worker.
  */
-export function packPNGAtlas(sources: readonly PNGAtlasSource[], options: AtlasOptions = {}): PNGAtlasResult {
+export function packPNGAtlas(
+	sources: readonly PNGAtlasSource[],
+	options: AtlasOptions & PNGEncodeOptions = {},
+): PNGAtlasResult {
 	const settings = resolveOptions(options);
 	if (!Array.isArray(sources) || sources.length === 0 || sources.length > 4096) {
 		throw new AtlasError('invalid-input', 'Provide between 1 and 4096 PNG sources.');
@@ -37,7 +44,12 @@ export function packPNGAtlas(sources: readonly PNGAtlasSource[], options: AtlasO
 	}
 	const decoded = sources.map(source => ({ name: source.name, ...decodePNG(source.png, settings.maxPixels) }));
 	const result = packAtlas(decoded, settings);
-	return { png: encodePNG(result.image), data: result.data, width: result.image.width, height: result.image.height };
+	return {
+		png: encodePNG(result.image, options),
+		data: result.data,
+		width: result.image.width,
+		height: result.image.height,
+	};
 }
 
 /**
@@ -77,22 +89,6 @@ export function decodePNG(bytes: Uint8Array, maxPixels = 16_777_216): AtlasImage
 	} catch (cause) {
 		throw new AtlasError('invalid-png', 'Unable to decode PNG.', { cause });
 	}
-}
-
-/**
- * Encodes straight-alpha RGBA as a static 8-bit PNG; leaves the image buffer unchanged.
- */
-export function encodePNG(image: AtlasImage): Uint8Array {
-	if (!Number.isSafeInteger(image.width) || image.width < 1 || !Number.isSafeInteger(image.height) || image.height < 1 ||
-		image.width * image.height > 67_108_864 ||
-		!(image.pixels instanceof Uint8Array || image.pixels instanceof Uint8ClampedArray) ||
-		image.pixels.length !== image.width * image.height * 4) {
-		throw new AtlasError('invalid-input', 'Invalid RGBA image dimensions or pixels.');
-	}
-	const png = new PNG({ width: image.width, height: image.height });
-	png.data.set(image.pixels);
-	return new Uint8Array(PNG.sync.write(png,
-		{ colorType: 6, inputColorType: 6, bitDepth: 8, deflateLevel: 9, deflateStrategy: 3, filterType: -1 }));
 }
 
 function readPixelCount(bytes: Uint8Array): number {

@@ -1,4 +1,4 @@
-export type AtlasErrorCode = 'invalid-input' | 'invalid-options' | 'atlas-overflow' | 'invalid-png';
+export type AtlasErrorCode = 'invalid-input' | 'invalid-options' | 'atlas-overflow' | 'palette-overflow' | 'invalid-png';
 
 /**
  * Stable failure category for tooling; no input files or output files are changed.

@@ -5,6 +5,7 @@ export type PackingOptions = Required<AtlasOptions>;
 
 export function resolveOptions(options: AtlasOptions): PackingOptions {
 	const resolved = {
+		sizeMode: options.sizeMode ?? 'compact',
 		file: options.file ?? 'atlas.png',
 		maxWidth: options.maxWidth ?? 2048,
 		maxHeight: options.maxHeight ?? 2048,
@@ -16,6 +17,9 @@ export function resolveOptions(options: AtlasOptions): PackingOptions {
 		borderPadding: options.borderPadding ?? 0,
 		maxPixels: options.maxPixels ?? 16_777_216,
 	};
+	if (!['compact', 'multiple-of-four', 'power-of-two'].includes(resolved.sizeMode)) {
+		throw new AtlasError('invalid-options', 'Unknown sizeMode.');
+	}
 	if (typeof resolved.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]*\.png$/.test(resolved.file)) {
 		throw new AtlasError('invalid-options', 'file must be a PNG basename without directories.');
 	}
@@ -41,22 +45,31 @@ export function validateSources(sources: readonly AtlasSource[], options: Packin
 	let pixels = 0;
 	for (const source of sources) {
 		if (typeof source.name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(source.name)) {
-			throw new AtlasError('invalid-input', 'Source names must be nonempty resource keys without paths or whitespace.');
+			throw new AtlasError(
+				'invalid-input',
+				'Source names must be nonempty resource keys without paths or whitespace.',
+			);
 		}
 		if (names.has(source.name)) {
 			throw new AtlasError('invalid-input', `Duplicate source name: ${source.name}.`);
 		}
 		names.add(source.name);
-		if (!Number.isSafeInteger(source.width) || source.width < 1 ||
-			!Number.isSafeInteger(source.height) || source.height < 1) {
+		if (
+			!Number.isSafeInteger(source.width) ||
+			source.width < 1 ||
+			!Number.isSafeInteger(source.height) ||
+			source.height < 1
+		) {
 			throw new AtlasError('invalid-input', `Invalid source dimensions: ${source.name}.`);
 		}
 		pixels += source.width * source.height;
 		if (!Number.isSafeInteger(pixels) || pixels > options.maxPixels) {
 			throw new AtlasError('invalid-input', 'Total source pixels exceed maxPixels.');
 		}
-		if (!(source.pixels instanceof Uint8Array || source.pixels instanceof Uint8ClampedArray) ||
-			source.pixels.length !== source.width * source.height * 4) {
+		if (
+			!(source.pixels instanceof Uint8Array || source.pixels instanceof Uint8ClampedArray) ||
+			source.pixels.length !== source.width * source.height * 4
+		) {
 			throw new AtlasError('invalid-input', `Expected width × height × 4 RGBA bytes: ${source.name}.`);
 		}
 	}
