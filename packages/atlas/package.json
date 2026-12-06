@@ -1,6 +1,6 @@
 {
 	"name": "@kurot/atlas",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "Independent RGBA atlas packing and PNG tooling with Kurot-compatible sheet output",
 	"author": "Kelvin <kyia.x52@gmail.com>",
 	"license": "MIT",

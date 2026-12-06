@@ -1,16 +1,12 @@
 # MovieClipDataFactory
 
-Package: `@kurot/game@3.0.1`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class MovieClipDataFactory
 ```
 
-Creates MovieClipData from the JSON format emitted by Egret's MovieClip
-exporter and its matching atlas texture.
-
-SpriteSheet remains a core display primitive; this class only adapts Egret's
-`mc`/`res` resource schema into runtime MovieClipData.
+Creates runtime clips from a legacy sheet or a versioned Kurot atlas.
 
 ## Members
 
@@ -24,3 +20,5 @@ SpriteSheet remains a core display primitive; this class only adapts Egret's
 | `textureParser` | public | [open](MovieClipDataFactory-class/textureParser-accessor.md) |
 | `clearCache` | public | [open](MovieClipDataFactory-class/clearCache-method.md) |
 | `generateMovieClipData` | public | [open](MovieClipDataFactory-class/generateMovieClipData-method.md) |
+| `static fromPages` | public | [open](MovieClipDataFactory-class/static-fromPages-method.md) |
+| `static loadPages` | public | [open](MovieClipDataFactory-class/static-loadPages-method.md) |

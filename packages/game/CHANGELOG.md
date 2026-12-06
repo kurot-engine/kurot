@@ -4,6 +4,10 @@ All notable changes to `@kurot/game` are documented here.
 
 ---
 
+## 3.1.0 — 2026-12-07
+
+- Add MovieClipAtlas and MovieClipDataFactory.fromPages/loadPages. Validate page references, load all textures before playback and release partial acquisitions on failure. Legacy MovieClip construction and the Core peer range remain unchanged.
+
 ## 3.0.1 — 2026-11-08
 
 Published on npm. The downloaded archive matches the tested candidate byte for byte and the registry SHA-512 integrity.

@@ -12,3 +12,4 @@ export type {
 } from './AtlasTypes.js';
 export { fitsAtlasSize } from './options.js';
 export { packAtlas } from './pack-atlas.js';
+export { packAtlasPages } from './pages.js';

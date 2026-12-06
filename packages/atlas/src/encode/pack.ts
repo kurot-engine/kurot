@@ -1,3 +1,4 @@
+import { canSplit, pageFile, partition } from '../pages.js';
 import { AtlasError } from '../AtlasError.js';
 import type { AtlasData, AtlasOptions, AtlasSource } from '../AtlasTypes.js';
 import { planLayouts } from '../pack-atlas.js';
@@ -80,4 +81,22 @@ export function prepareEncodedAtlas(
 		best.trials = trials;
 		return best;
 	};
+}
+
+/** maxBytes applies to all PNGs combined. Only geometric overflow permits splitting. */
+export function packEncodedAtlasPages(sources: readonly AtlasSource[], options: EncodedOptions = {}): EncodedAtlas[] {
+	try {
+		return [packEncodedAtlas(sources, options)];
+	} catch (error) {
+		if (!canSplit(error)) {
+			throw error;
+		}
+	}
+	const pages = partition(sources, options).map((group, index) =>
+		packEncodedAtlas(group, { ...options, file: pageFile(options.file, index) }),
+	);
+	if (pages.reduce((sum, page) => sum + page.png.length, 0) > (options.maxBytes ?? Infinity)) {
+		throw new AtlasError('atlas-overflow', 'Combined PNGs exceed the byte limit.', { reason: 'byte-limit' });
+	}
+	return pages;
 }

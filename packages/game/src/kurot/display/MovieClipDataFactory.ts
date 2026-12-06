@@ -1,10 +1,8 @@
 import { SpriteSheet, Texture } from '@kurot/core';
 import { MovieClipData } from './MovieClipData.js';
-import {
-	EgretMovieClipTextureParser,
-	type MovieClipTextureParser,
-} from './MovieClipTextureParser.js';
+import { EgretMovieClipTextureParser, type MovieClipTextureParser } from './MovieClipTextureParser.js';
 import type {
+	MovieClipAtlas,
 	EgretMovieClipData,
 	EgretMovieClipDataSet,
 	EgretMovieClipFrameData,
@@ -25,13 +23,53 @@ function _validateFrameNumber(value: number, frameCount: number, name: string): 
 	return value;
 }
 
-/**
- * Creates MovieClipData from the JSON format emitted by Egret's MovieClip
- * exporter and its matching atlas texture.
- *
- * SpriteSheet remains a core display primitive; this class only adapts Egret's
- * `mc`/`res` resource schema into runtime MovieClipData.
- */
+function validateAtlas(atlas: MovieClipAtlas): void {
+	if (
+		atlas.format !== 'kurot.movieclip' ||
+		atlas.version !== 1 ||
+		!Array.isArray(atlas.pages) ||
+		!atlas.pages.length
+	) {
+		throw new RangeError('Unsupported MovieClip atlas.');
+	}
+	const files = new Set<string>();
+	for (const { file, width, height } of atlas.pages) {
+		if (
+			!file ||
+			/[\\/?#%:]/.test(file) ||
+			!file.endsWith('.png') ||
+			files.has(file) ||
+			![width, height].every(n => Number.isSafeInteger(n) && n > 0)
+		) {
+			throw new RangeError('Invalid MovieClip page: ' + file);
+		}
+		files.add(file);
+	}
+	for (const [name, { page, x, y, w, h }] of Object.entries(atlas.regions)) {
+		const sheet = atlas.pages[page];
+		if (
+			![page, x, y, w, h].every(Number.isSafeInteger) ||
+			!sheet ||
+			x < 0 ||
+			y < 0 ||
+			w <= 0 ||
+			h <= 0 ||
+			x + w > sheet.width ||
+			y + h > sheet.height
+		) {
+			throw new RangeError('Invalid MovieClip region: ' + name);
+		}
+	}
+	for (const clip of Object.values(atlas.clips)) {
+		for (const frame of clip.frames ?? []) {
+			if (frame.res && !Object.hasOwn(atlas.regions, frame.res)) {
+				throw new RangeError('Missing MovieClip region: ' + frame.res);
+			}
+		}
+	}
+}
+
+/** Creates runtime clips from a legacy sheet or a versioned Kurot atlas. */
 export class MovieClipDataFactory {
 	// ── Instance fields ───────────────────────────────────────────────────────
 
@@ -45,6 +83,7 @@ export class MovieClipDataFactory {
 	private _texture: Texture | undefined;
 	private _spriteSheet: SpriteSheet | undefined;
 	private _textureParser: MovieClipTextureParser;
+	private _pageSheets: Map<string, SpriteSheet> | undefined;
 	private _cache = new Map<string, MovieClipData>();
 
 	// ── Constructor ───────────────────────────────────────────────────────────
@@ -59,6 +98,67 @@ export class MovieClipDataFactory {
 		this._setTexture(texture);
 	}
 
+	/** Borrow all page textures. The caller retains ownership for the lifetime of generated clips. */
+	public static fromPages(
+		atlas: MovieClipAtlas,
+		textures: readonly Texture[],
+		parser?: MovieClipTextureParser,
+	): MovieClipDataFactory {
+		validateAtlas(atlas);
+		if (textures.length !== atlas.pages.length) {
+			throw new RangeError('MovieClip page count mismatch.');
+		}
+		const sheets = atlas.pages.map(({ file, width, height }, index) => {
+			const texture = textures[index];
+			if (!texture || texture.bitmapWidth !== width || texture.bitmapHeight !== height) {
+				throw new RangeError('MovieClip page dimensions mismatch: ' + file);
+			}
+			return new SpriteSheet(texture);
+		});
+		const factory = new MovieClipDataFactory({ mc: atlas.clips, res: atlas.regions }, undefined, parser);
+		factory._pageSheets = new Map(
+			Object.entries(atlas.regions).map(([key, region]) => [key, sheets[region.page]!]),
+		);
+		return factory;
+	}
+
+	/** Load all sibling pages before playback. Release acquired handles on failure or explicit disposal. */
+	public static async loadPages(
+		atlas: MovieClipAtlas,
+		load: (file: string) => Promise<Texture>,
+		release: (file: string, texture: Texture) => void,
+		parser?: MovieClipTextureParser,
+	): Promise<{ factory: MovieClipDataFactory; dispose: () => void }> {
+		validateAtlas(atlas);
+		const acquired = new Map<string, Texture>();
+		const dispose = (): void => {
+			for (const [file, texture] of acquired) {
+				acquired.delete(file);
+				release(file, texture);
+			}
+		};
+		// Wait for late successes before rollback so a missing page cannot leak other pages.
+		const results = await Promise.allSettled(
+			atlas.pages.map(async ({ file }) => {
+				const texture = await load(file);
+				acquired.set(file, texture);
+				return texture;
+			}),
+		);
+		try {
+			const textures = results.map(result => {
+				if (result.status === 'rejected') {
+					throw result.reason;
+				}
+				return result.value;
+			});
+			return { factory: MovieClipDataFactory.fromPages(atlas, textures, parser), dispose };
+		} catch (error) {
+			dispose();
+			throw error;
+		}
+	}
+
 	// ── Getters / Setters ─────────────────────────────────────────────────────
 
 	/**
@@ -70,6 +170,9 @@ export class MovieClipDataFactory {
 
 	public set mcDataSet(value: EgretMovieClipDataSet | undefined) {
 		if (value === this._mcDataSet) return;
+		if (this._pageSheets) {
+			throw new Error('Create a new factory to replace a paged atlas.');
+		}
 		this._mcDataSet = value;
 		this.clearCache();
 	}
@@ -83,6 +186,9 @@ export class MovieClipDataFactory {
 
 	public set texture(value: Texture | undefined) {
 		if (value === this._texture) return;
+		if (this._pageSheets) {
+			throw new Error('Create a new factory to replace a paged atlas.');
+		}
 		this._setTexture(value);
 		this.clearCache();
 	}
@@ -170,7 +276,8 @@ export class MovieClipDataFactory {
 
 		for (const label of source.labels ?? []) {
 			const startFrame = _validateFrameNumber(label.frame, data.frameCount, 'MovieClip label frame') - 1;
-			const endFrame = _validateFrameNumber(label.end ?? label.frame, data.frameCount, 'MovieClip label end frame') - 1;
+			const endFrame =
+				_validateFrameNumber(label.end ?? label.frame, data.frameCount, 'MovieClip label end frame') - 1;
 			data.setFrameLabel(label.name, startFrame, endFrame);
 		}
 
@@ -187,17 +294,23 @@ export class MovieClipDataFactory {
 		frameIndex: number,
 		frame: EgretMovieClipFrameData,
 	): Texture | undefined {
-		if (!frame.res || !this._spriteSheet) return undefined;
+		if (!frame.res) {
+			return undefined;
+		}
+		const sheet = this._pageSheets?.get(frame.res) ?? this._spriteSheet;
+		if (!sheet) {
+			return undefined;
+		}
 
 		const resource = this._mcDataSet?.res?.[frame.res];
 		if (!resource) {
-			return this._spriteSheet.getTexture(frame.res);
+			return sheet.getTexture(frame.res);
 		}
 
 		const x = _validateFinite(frame.x ?? 0, 'MovieClip frame x offset');
 		const y = _validateFinite(frame.y ?? 0, 'MovieClip frame y offset');
 		const { x: bitmapX, y: bitmapY, w: bitmapWidth, h: bitmapHeight } = this._validateResource(resource, frame.res);
-		return this._textureParser.createFrameTexture(this._spriteSheet, {
+		return this._textureParser.createFrameTexture(sheet, {
 			name: `${movieClipName}:${frameIndex}:${frame.res}`,
 			bitmapX,
 			bitmapY,

@@ -1,6 +1,6 @@
 # @kurot/atlas
 
-**0.4.0** · Deterministic atlas packing and lossless PNG encoding.
+**0.5.0** · Deterministic atlas packing and lossless PNG encoding.
 
 Existing 0.2 and 0.3 callers can keep their options. Search can produce new coordinates,
 so regenerate PNG and JSON together. Identical sprites retain independent
@@ -235,3 +235,18 @@ pnpm --dir packages/atlas verify:reference /path/to/kurot-project-kui /tmp/atlas
 See [reference results and checks](docs/reference-validation.md),
 [CLI integration and optimization proposals](docs/cli-integration.md), and
 [architecture and API context](docs/ai-context.md).
+
+### Multiple pages
+
+Use `packAtlasPages(sources, options)` or `packEncodedAtlasPages` from
+`@kurot/atlas/encode`. Both return arrays of the existing per-sheet result.
+A fitting sheet keeps its original name and layout. Overflow produces siblings
+such as `hero_p0.png` and `hero_p1.png`. Each frame belongs to exactly one page
+and its rectangle is local to that page. There is no resizing or rotation.
+
+Supply sources in playback order. The bounded search compares contiguous runs
+with large-first groups, prioritizing fewer pages and then estimated area.
+Within 1% it prefers playback order. This is a heuristic. Deduplication keeps
+aliases together. The total source pixel guard still applies, size constraints
+apply to each page, and maxBytes covers the combined PNGs. A sprite that cannot
+fit on its own fails the export. Existing single-sheet APIs still reject overflow.

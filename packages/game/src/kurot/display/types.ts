@@ -150,3 +150,17 @@ export const MovieClipEvent = {
  * Union of the built-in MovieClip event names. Custom frame-event names remain strings.
  */
 export type MovieClipEventType = (typeof MovieClipEvent)[keyof typeof MovieClipEvent];
+
+/** One logical animation atlas. Region coordinates are local to the named PNG page. */
+export interface MovieClipAtlas {
+	/** Identifies the native multi-page descriptor. */
+	format: 'kurot.movieclip';
+	/** Schema revision understood by the loader. */
+	version: 1;
+	/** Sibling PNG files in page order, with their exact pixel dimensions. */
+	pages: { file: string; width: number; height: number }[];
+	/** Named timelines with registration-relative offsets and one-based labels. */
+	clips: Record<string, EgretMovieClipData>;
+	/** Page-local pixel rectangles with a zero-based page index. */
+	regions: Record<string, EgretMovieClipResourceData & { page: number }>;
+}

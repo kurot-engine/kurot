@@ -7,13 +7,15 @@ unfamiliar with Kurot does not need to re-derive the architecture from
 scratch each session. It describes the current source and public exports;
 internal plans and reviews are not required context.
 
-Package identity: `@kurot/game@3.0.1`, published on npm. Peer-depends on `@kurot/core@^3.0.0`.
+Package identity: `@kurot/game@3.1.0`, published on npm. Peer-depends on `@kurot/core@^3.0.0`.
 
 Source root: `src/kurot/`. Public API: `src/index.ts` groups exports into
 tween / display / particle / net — see §4.
 
 Game 3 removes Tween receiver arguments/options and uses Core 3 callback
 identity for ticker ownership. Read [Tween callbacks](tween-callbacks.md).
+
+For versioned `MovieClipAtlas` descriptors, use `MovieClipDataFactory.fromPages` with borrowed textures or `loadPages` with acquire/release callbacks. Dispose the loaded set after the last consumer finishes. Single-sheet callers keep their constructor.
 
 ## 1. Directory map
 

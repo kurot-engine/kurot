@@ -136,3 +136,56 @@ describe('MovieClipDataFactory', () => {
 		expect(() => invalidLabel.generateMovieClipData('bad')).toThrow(RangeError);
 	});
 });
+
+describe('paged MovieClip ownership', () => {
+	const atlas = {
+		format: 'kurot.movieclip' as const,
+		version: 1 as const,
+		pages: ['a.png', 'b.png'].map(file => ({ file, width: 4, height: 4 })),
+		regions: { a: { page: 0, x: 0, y: 0, w: 4, h: 4 }, b: { page: 1, x: 0, y: 0, w: 4, h: 4 } },
+		clips: { run: { frames: [{ res: 'a' }, { res: 'b', x: -4 }] } },
+	};
+
+	it('rolls back late arrivals and rejects invalid references before loading', async () => {
+		const release = vi.fn();
+		await expect(
+			MovieClipDataFactory.loadPages(
+				atlas,
+				async file => {
+					if (file === 'a.png') {
+						throw Error('missing');
+					}
+					await Promise.resolve();
+					return new Texture();
+				},
+				release,
+			),
+		).rejects.toThrow('missing');
+		expect(release).toHaveBeenCalledTimes(1);
+		const load = vi.fn();
+		await expect(MovieClipDataFactory.loadPages({ ...atlas, regions: {} }, load, release)).rejects.toThrow(
+			/Missing/,
+		);
+		expect(load).not.toHaveBeenCalled();
+	});
+
+	it('binds local regions to independent textures and releases once', async () => {
+		const { BitmapData } = await import('@kurot/core');
+		const release = vi.fn();
+		const loaded = await MovieClipDataFactory.loadPages(
+			atlas,
+			async () => {
+				const t = new Texture();
+				t.setBitmapData(new BitmapData({ width: 4, height: 4 } as HTMLImageElement));
+				return t;
+			},
+			release,
+		);
+		const data = loaded.factory.generateMovieClipData()!;
+		expect(data.getFrame(0)?.texture?.bitmapData).not.toBe(data.getFrame(1)?.texture?.bitmapData);
+		expect(data.getFrame(1)?.texture?.offsetX).toBe(-4);
+		loaded.dispose();
+		loaded.dispose();
+		expect(release).toHaveBeenCalledTimes(2);
+	});
+});

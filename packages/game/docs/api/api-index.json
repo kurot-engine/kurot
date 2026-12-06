@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/game",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "symbols": [
     {
       "name": "Ease",
@@ -1473,6 +1473,44 @@
       ]
     },
     {
+      "name": "MovieClipAtlas",
+      "kind": "Interface",
+      "file": "MovieClipAtlas-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "clips",
+          "file": "MovieClipAtlas-interface/clips-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "format",
+          "file": "MovieClipAtlas-interface/format-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "pages",
+          "file": "MovieClipAtlas-interface/pages-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "regions",
+          "file": "MovieClipAtlas-interface/regions-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "version",
+          "file": "MovieClipAtlas-interface/version-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
       "name": "MovieClipData",
       "kind": "Class",
       "file": "MovieClipData-class.md",
@@ -1615,6 +1653,18 @@
         {
           "name": "generateMovieClipData",
           "file": "MovieClipDataFactory-class/generateMovieClipData-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "static fromPages",
+          "file": "MovieClipDataFactory-class/static-fromPages-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "static loadPages",
+          "file": "MovieClipDataFactory-class/static-loadPages-method.md",
           "protected": false,
           "inherited": false
         }

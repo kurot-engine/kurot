@@ -1,5 +1,5 @@
 export type { Compression } from './filter.js';
-export { packEncodedAtlas, prepareEncodedAtlas } from './pack.js';
+export { packEncodedAtlas, packEncodedAtlasPages, prepareEncodedAtlas } from './pack.js';
 export type { EncodingBudget, EncodedAtlas, EncodedOptions, OptimizationGoal } from './pack.js';
 
 export { encodePNG } from './encode.js';

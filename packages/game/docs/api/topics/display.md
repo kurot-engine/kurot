@@ -8,6 +8,7 @@
 - [EgretMovieClipResourceData](../EgretMovieClipResourceData-interface.md) — Interface
 - [EgretMovieClipTextureParser](../EgretMovieClipTextureParser-class.md) — Class
 - [MovieClip](../MovieClip-class.md) — Class
+- [MovieClipAtlas](../MovieClipAtlas-interface.md) — Interface
 - [MovieClipData](../MovieClipData-class.md) — Class
 - [MovieClipDataFactory](../MovieClipDataFactory-class.md) — Class
 - [MovieClipEvent](../MovieClipEvent-variable.md) — Variable

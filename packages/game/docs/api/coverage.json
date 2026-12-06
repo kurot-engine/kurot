@@ -1,8 +1,8 @@
 {
   "package": "@kurot/game",
-  "version": "3.0.1",
-  "exports": 33,
-  "members": 478,
+  "version": "3.1.0",
+  "exports": 34,
+  "members": 485,
   "missing": [],
   "withoutComment": [
     "Ease.backIn",

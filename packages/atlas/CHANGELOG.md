@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07
+
+- Add packAtlasPages and packEncodedAtlasPages. Oversized sets can split without resampling. Keep aliases together and enforce combined PNG budgets. Existing single-page calls retain their behavior.
+
 ## 0.4.0 — 2026-12-07
 
 - Speed up row filtering and palette runs. Add optional sampled PNG color selection for interactive standard exports. Full file comparison remains the default.

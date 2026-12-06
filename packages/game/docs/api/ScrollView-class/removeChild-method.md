@@ -1,6 +1,6 @@
 # removeChild
 
-Package: `@kurot/game@3.0.1`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
 
 ```ts
 removeChild(child: DisplayObject): DisplayObject | undefined;

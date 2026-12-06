@@ -1,6 +1,6 @@
 # @kurot/atlas — AI context map
 
-Version 0.4.0. Independent build-time
+Version 0.5.0. Independent build-time
 atlas library; no Kurot package dependencies. Private tools/default-ui-assets
 consumes registry 0.1.0 to generate the committed KUI default atlas. No published
 SDK or browser runtime gains an atlas dependency.
@@ -38,6 +38,7 @@ scripts/
 
 - `packEncodedAtlas` in `@kurot/atlas/encode` compares a bounded shortlist using real PNG byte counts. See README for goals and independent search/compression budgets.
 
+- `packAtlasPages` and `packEncodedAtlasPages` return one or more page results. Input order is the playback order hint.
 - `packAtlas(sources, options?)`: in-memory RGBA to AtlasResult (image and data).
 - `AtlasError`, `AtlasErrorCode`: categorized failures.
 - `AtlasImage`, `AtlasSource`, `AtlasOptions`, `AtlasFrame`, `AtlasData`, `AtlasResult`.

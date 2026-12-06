@@ -2,7 +2,7 @@
 
 Game extensions for [@kurot/core](https://github.com/kurot-engine/kurot/tree/main/packages/core): chainable Tween animation, externally scheduled MovieClip playback, and common UI/network helpers.
 
-> **Package version: 3.0.1 (published on npm).** Requires `@kurot/core@^3.0.0`. Targets ES2022 + evergreen browsers, same as core.
+> **Package version: 3.1.0 (published on npm).** Requires `@kurot/core@^3.0.0`. Targets ES2022 + evergreen browsers, same as core.
 
 ## Callback ownership
 
@@ -15,7 +15,7 @@ When URLLoader completes a SOUND request, the application owns the returned Soun
 ## Installation
 
 ```bash
-pnpm add @kurot/game@^3.0.1 @kurot/core@^3.0.0
+pnpm add @kurot/game@^3.1.0 @kurot/core@^3.0.0
 ```
 
 `@kurot/game` declares `@kurot/core` as a peer dependency. Install both packages explicitly so the application controls the resolved core version.
@@ -177,6 +177,29 @@ The factory handles atlas regions, per-frame `x`/`y` offsets, frame `duration`, 
 factory.enableCache = false; // Generate fresh data on each request.
 factory.clearCache();
 ```
+
+### Paged MovieClip atlases
+
+For a descriptor with `format === 'kurot.movieclip'` and `version === 1`,
+use `MovieClipDataFactory.fromPages(descriptor, textures)` with borrowed
+textures in descriptor order, or acquire them through the resource owner.
+
+```ts
+const asset = await MovieClipDataFactory.loadPages(
+    descriptor,
+    file => acquireTexture(directory + file),
+    file => releaseTexture(directory + file),
+);
+const clip = new MovieClip(asset.factory.generateMovieClipData());
+// After all clips using this asset have stopped and been detached:
+asset.dispose();
+```
+
+The callbacks own reference counting. Failed loads release every successfully
+acquired page, including late arrivals. Regions select a zero-based page.
+Offsets, durations, labels and events use the existing MovieClip conventions.
+A paged factory has no single texture or spriteSheet. Create a new factory to
+replace its atlas. Legacy mc/res files still use the single-texture constructor.
 
 ### External frame scheduler
 
