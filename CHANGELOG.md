@@ -5,6 +5,14 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-07 — Publish @kurot/atlas 0.3.0
+
+- npm latest is 0.3.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and annotated tag `@kurot/atlas@0.3.0` identify `27a3e5eb94fcd1ac1e713f8727e2a47c32a69fc7`.
+- Verified integrity `sha512-GU0h1+LPdXRkxq7lbpNf5I6FVhFj/+UP4gwUOTRdB5uq1h5dML1M19Nd23OxsaI5irCM8j5RZg6w+SyWe4bl1g==`.
+- Added selectable layout goals, exact sprite sharing and independent search and lossless PNG compression budgets. Rebuild PNG and JSON together when repacking.
+- Clean Node 22 build, 46 tests, installed entry points and TypeScript consumer checks passed. For 25 sampled SAO sheets, area and byte counts matched the development build across six configurations.
+- No runtime SDK, peer, template or example migration is required. The default UI asset generator keeps its existing pin.
+
 ## 2026-12-05 — Publish @kurot/atlas 0.2.0
 
 - npm latest is 0.2.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and the annotated tag `@kurot/atlas@0.2.0` identify `87b73faa8351cae4864adbd25a029456fb446040`.
