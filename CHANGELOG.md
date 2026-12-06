@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-07 — Publish multi-page Atlas and Game packages
+
+- npm latest and annotated tag `@kurot/atlas@0.5.0` identify `cad054de18752eb69c8821fdbfa90b702e31e643`. The downloaded archive matches the tested package byte for byte. Integrity `sha512-fbUcfNjzD1dd9rTYxyJ3PNHxAlfnhYgREa0sAQdMsTchQ0spgbnHSCVy5xDDlAzsQGVpXHeulTFXFQT/OCAc3A==`.
+- npm latest and annotated tag `@kurot/game@3.1.0` identify `cad054de18752eb69c8821fdbfa90b702e31e643`. The downloaded archive matches the tested package byte for byte. Integrity `sha512-P4t64yKk2y6662qslmL9g6Nrz/qv5u4zZKU2uiD5+USSsG3/LSUrOklv1SdaeFBcq7p9Q9lCg7W0y9718nuV/A==`.
+- Atlas passed 54 tests and Game passed 88. Verified generated API docs and cross-page loading with the packaged SDKs. Game retains its Core ^3.0.0 peer. Existing single-sheet consumers, the pinned default UI generator and compatible example locks can stay unchanged. New game templates resolve latest. Paged consumers need the new loader.
+
 ## 2026-12-07 — Publish @kurot/atlas 0.4.0
 
 - npm latest is 0.4.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and annotated tag `@kurot/atlas@0.4.0` identify `38fbee5fdf611e0fd89c53f341b64433275ab28b`.
