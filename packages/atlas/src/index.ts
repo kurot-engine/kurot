@@ -7,6 +7,7 @@ export type {
 	AtlasOptions,
 	AtlasResult,
 	AtlasSizeMode,
+	SearchQuality,
 	AtlasSource,
 } from './AtlasTypes.js';
 export { packAtlas } from './pack-atlas.js';

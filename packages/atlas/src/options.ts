@@ -1,10 +1,14 @@
 import { AtlasError } from './AtlasError.js';
 import type { AtlasOptions, AtlasSource } from './AtlasTypes.js';
 
-export type PackingOptions = Required<AtlasOptions>;
+export type PackingOptions = Required<Omit<AtlasOptions, 'fixedSize'>> & Pick<AtlasOptions, 'fixedSize'>;
 
 export function resolveOptions(options: AtlasOptions): PackingOptions {
 	const resolved = {
+		...(options.fixedSize === undefined ? {} : { fixedSize: options.fixedSize }),
+		quality: options.quality ?? 'standard',
+		deduplicate: options.deduplicate ?? false,
+		square: options.square ?? false,
 		sizeMode: options.sizeMode ?? 'compact',
 		file: options.file ?? 'atlas.png',
 		maxWidth: options.maxWidth ?? 2048,
@@ -34,6 +38,32 @@ export function resolveOptions(options: AtlasOptions): PackingOptions {
 		checkInteger(key, resolved[key], 0, 1024);
 	}
 	checkInteger('maxPixels', resolved.maxPixels, 1, 67_108_864);
+	if (
+		!['fast', 'standard', 'best'].includes(resolved.quality) ||
+		typeof resolved.square !== 'boolean' ||
+		typeof resolved.deduplicate !== 'boolean'
+	) {
+		throw new AtlasError('invalid-options', 'Invalid packing quality, square or deduplicate option.');
+	}
+	if (resolved.fixedSize !== undefined && !resolved.fixedSize) {
+		throw new AtlasError('invalid-options', 'Invalid fixed dimensions.');
+	}
+	if (resolved.fixedSize) {
+		const { width, height } = resolved.fixedSize;
+		checkInteger('fixed width', width, 1, resolved.maxWidth);
+		checkInteger('fixed height', height, 1, resolved.maxHeight);
+		const aligned = (n: number) =>
+			resolved.sizeMode === 'compact' ||
+			(resolved.sizeMode === 'multiple-of-four' ? n % 4 === 0 : Number.isInteger(Math.log2(n)));
+		if (
+			!aligned(width) ||
+			!aligned(height) ||
+			(resolved.square && width !== height) ||
+			width * height > resolved.maxPixels
+		) {
+			throw new AtlasError('invalid-options', 'Fixed size conflicts with the size constraints.');
+		}
+	}
 	return resolved;
 }
 

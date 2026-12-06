@@ -1,6 +1,6 @@
 # @kurot/atlas — AI context map
 
-Version 0.2.0. Independent build-time
+Version 0.3.0. Independent build-time
 atlas library; no Kurot package dependencies. Private tools/default-ui-assets
 consumes registry 0.1.0 to generate the committed KUI default atlas. No published
 SDK or browser runtime gains an atlas dependency.
@@ -17,6 +17,8 @@ src/
   trim.ts           Alpha crop, retained margins, transparent placeholder
   max-rects.ts      Nonrotated placement, split/prune free rectangles
   layout.ts         Bounded MaxRects candidate search and deterministic sorting
+  ranking.ts        Shape preference and bounded area shortlist
+  deduplicate.ts    Optional exact rendered-pixel aliases after trimming
   render.ts         RGBA blit, edge/corner extrusion, frame serialization
   pack-atlas.ts     Pure pack pipeline
   encode/           Portable lossless PNG writer, exact palettes and row filters
@@ -24,6 +26,8 @@ src/
 test/
   helpers.ts        Synthetic RGBA sources and pixel access
   pack-atlas.test.ts Pixel geometry, packing invariants, validation
+  optimization.test.ts Search, constraints, deduplication and compression budgets
+  optimization.test.ts  Search, sharing, constraints and encoding budgets
   png.test.ts       Codec roundtrip, PNG contract and input limits
 scripts/
   verify-reference.ts Read-only local sample validation with output/report in a new directory
@@ -32,17 +36,19 @@ scripts/
 
 ## Public API
 
+- `packEncodedAtlas` in `@kurot/atlas/encode` compares a bounded shortlist using real PNG byte counts. See README for goals and independent search/compression budgets.
+
 - `packAtlas(sources, options?)`: in-memory RGBA to AtlasResult (image and data).
 - `AtlasError`, `AtlasErrorCode`: categorized failures.
 - `AtlasImage`, `AtlasSource`, `AtlasOptions`, `AtlasFrame`, `AtlasData`, `AtlasResult`.
-- Subpath `@kurot/atlas/encode` exports encodePNG, PNGEncodeOptions and PNGColorMode.
+- The portable encoder also exports `encodePNG`, `Compression`, `EncodedAtlas`, `EncodedOptions`, `OptimizationGoal`, `PNGEncodeOptions` and `PNGColorMode`.
 - Subpath `@kurot/atlas/png`: `decodePNG`, `encodePNG`, `packPNGAtlas`,
   `PNGAtlasSource`, `PNGAtlasResult`. All synchronous, Node.js >=20; no I/O.
 
 ## Non-obvious invariants
 
 - Name is the exact authored resource key, not a guessed filename. Duplicate names
-  reject, duplicate pixels do not alias. Object member names are safe frame keys.
+  reject, duplicate pixels alias only with deduplicate enabled. Object member names are safe frame keys.
 - Input buffers remain unchanged. Packed zero-alpha RGB is zero; alpha is straight.
 - Extrusion is outside frames; offX/offY locate trimmed pixels in the source canvas.
   SourceW/sourceH are logical dimensions, not packing bounds.

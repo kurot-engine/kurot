@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+
+- Add bottom-left and contact-point placement, deterministic search budgets, exact dimensions and square constraints.
+- Add opt-in identical sprite sharing with independent trim origins and names.
+- Add portable `packEncodedAtlas` and expose the same optimization goals through the Node PNG adapter. Compare actual encoded candidates by area, PNG bytes or their product.
+- Control search effort and lossless PNG compression independently with `fast`, `standard` and `best`.
+- Existing entry points and the sheet schema remain compatible. Placement may change even with default options. Regenerate PNG and JSON together. Sharing stays disabled by default.
+
 ## 0.2.0 — 2026-12-05
 
 - **Changed defaults.** Packing now uses compact dimensions. PNG output automatically selects the smaller lossless format. To require the previous formats, set `sizeMode: 'power-of-two'` and `colorMode: 'rgba'`. Rebuild PNG and JSON together because placements may change.

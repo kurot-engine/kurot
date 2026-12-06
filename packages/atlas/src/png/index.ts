@@ -2,9 +2,8 @@ import { Buffer } from 'node:buffer';
 import { PNG } from 'pngjs';
 import { inflateSync } from 'node:zlib';
 import { AtlasError } from '../AtlasError.js';
-import type { AtlasData, AtlasImage, AtlasOptions } from '../AtlasTypes.js';
-import { encodePNG, type PNGEncodeOptions } from '../encode/index.js';
-import { packAtlas } from '../pack-atlas.js';
+import type { AtlasData, AtlasImage } from '../AtlasTypes.js';
+import { encodePNG, packEncodedAtlas, type EncodedOptions } from '../encode/index.js';
 import { resolveOptions } from '../options.js';
 
 export { encodePNG };
@@ -23,13 +22,10 @@ export interface PNGAtlasResult {
 }
 
 /**
- * Node.js PNG adapter. Decodes all sources, packs once and encodes a lossless PNG.
+ * Node.js PNG adapter. Decodes all sources, packs and encodes a lossless PNG.
  * Performs no filesystem writes. Run large jobs in a caller-owned worker.
  */
-export function packPNGAtlas(
-	sources: readonly PNGAtlasSource[],
-	options: AtlasOptions & PNGEncodeOptions = {},
-): PNGAtlasResult {
+export function packPNGAtlas(sources: readonly PNGAtlasSource[], options: EncodedOptions = {}): PNGAtlasResult {
 	const settings = resolveOptions(options);
 	if (!Array.isArray(sources) || sources.length === 0 || sources.length > 4096) {
 		throw new AtlasError('invalid-input', 'Provide between 1 and 4096 PNG sources.');
@@ -43,13 +39,8 @@ export function packPNGAtlas(
 		}
 	}
 	const decoded = sources.map(source => ({ name: source.name, ...decodePNG(source.png, settings.maxPixels) }));
-	const result = packAtlas(decoded, settings);
-	return {
-		png: encodePNG(result.image, options),
-		data: result.data,
-		width: result.image.width,
-		height: result.image.height,
-	};
+	const { png, data, width, height } = packEncodedAtlas(decoded, options);
+	return { png, data, width, height };
 }
 
 /**

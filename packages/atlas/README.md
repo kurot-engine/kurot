@@ -1,6 +1,10 @@
 # @kurot/atlas
 
-Version **0.2.0**.
+**0.3.0** · Deterministic atlas packing and lossless PNG encoding.
+
+Existing 0.2 callers can keep their options. Search can produce new coordinates,
+so regenerate PNG and JSON together. Identical sprites retain independent
+placements unless you enable `deduplicate`.
 
 When migrating from 0.1.x, use `sizeMode: 'power-of-two'` and `colorMode: 'rgba'`
 if your consumer requires those formats. Regenerate the sheet JSON together
@@ -54,11 +58,44 @@ bytes. Pass the same option to `packPNGAtlas`. Auto compares complete RGBA8 and
 indexed files when possible, including palette overhead, and keeps the smaller.
 Use `rgba` to force RGBA8 or `indexed` to require an exact palette. Indexed mode
 fails with `palette-overflow` above 256 distinct RGBA values. It uses 1, 2, 4 or 8 bits per index and
-retains partial alpha. Each candidate compares plain and adaptive row filtering
-with DEFLATE level 6. This optimizes file size independently of texture dimensions.
+retains partial alpha. The default compression compares plain and adaptive row filtering with
+DEFLATE level 6. `compression: 'fast'` uses unfiltered level 1. `'best'`
+keeps both standard streams and tries level 9 with plain, adaptive and Up
+filtering. These budgets change CPU cost and byte count without quantization.
 
 Direct encoding preserves all sample bytes, including hidden RGB. Packing first
 clears RGB under zero alpha. Neither path copies source PNG metadata.
+
+## Comparing encoded layouts
+
+```ts
+import { packEncodedAtlas } from '@kurot/atlas/encode';
+
+const { png, data, width, height, trials } = packEncodedAtlas(sources, {
+    goal: 'balanced', quality: 'standard', compression: 'standard',
+    maxWidth: 2048, maxHeight: 2048, deduplicate: true,
+});
+```
+
+Omitting `goal` preserves the shape preference of `packAtlas`. Explicit
+`area` takes the smallest area found, even for very long strips. `balanced`
+minimizes area times PNG bytes. `file` minimizes PNG bytes. The latter two
+encode a shortlist of small layouts, at most 2, 3 or 6 for fast, standard
+and best search respectively. Equal scores prefer smaller area and then
+shorter sides. Deep search retains the standard finalists. The result
+reports actual encodes in `trials`. These goals compare newly rendered
+pages. Callers with an existing sheet can also compare the original bytes.
+
+Search tries short-side, area, long-side, bottom-left and contact-point
+placement, reducing trials for larger batches. Search and PNG compression
+budgets are independent. Each trial renders one page. A previous winning
+PNG can remain live while the next page is encoded.
+
+With `deduplicate`, equal visible RGBA rectangles after trimming share a
+placement. An exact comparison follows hashing. All names and individual
+logical offsets survive. Downstream editors should replace shared images
+by repacking independent sources. Leave this disabled for consumers that
+write pixels in place or require non-overlapping frame records.
 
 ## Pixel example
 
@@ -82,8 +119,7 @@ One sheet, no rotation. The default compact mode uses the occupied bounds,
 including extrusion and padding. MaxRects tries several widths, orders and
 placement rules. Larger batches use fewer trials. Aspect ratios above 4:1 incur a
 score penalty of 2% per extra unit, capped at 8%. Within 2% of the lowest
-area-based score the shorter maximum side wins. The previous POT search
-provides an area ceiling when it succeeds. Selection is deterministic.
+area-based score the shorter maximum side wins. For ordinary rounded dimensions the previous POT search provides an area ceiling when it succeeds. Selection is deterministic.
 Use `sizeMode: 'power-of-two'` for consumers that require POT textures.
 This is heuristic packing, not proof of an optimal layout; an overflow means
 these searches did not fit within the requested limits. It does not reproduce
@@ -94,6 +130,10 @@ TexturePacker's exact placement or compressed PNG bytes.
 | `file` | `atlas.png` | PNG basename |
 | `maxWidth`, `maxHeight` | 2048 | Integer 1–16384, checked after rounding |
 | `sizeMode` | `compact` | `compact`, `multiple-of-four`, or `power-of-two` per axis |
+| `quality` | standard | Deterministic search budget, fast / standard / best |
+| `deduplicate` | false | Share identical rendered rectangles |
+| `square` | false | Round both dimensions to the same side within both limits |
+| `fixedSize` | omitted | Exact width and height, subject to size mode, square and allocation limits |
 | `trim` | true | Crop transparent borders |
 | `alphaThreshold` | 1 | Content alpha threshold, integer 1–255 |
 | `trimMargin` | 1 | Retained source-pixel margin, clamped to original bounds |

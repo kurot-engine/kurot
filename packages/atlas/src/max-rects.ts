@@ -15,7 +15,33 @@ export interface Placement extends PackingRect {
 	name: string;
 }
 
-export type PackingHeuristic = 'short-side' | 'area' | 'long-side';
+export type PackingHeuristic = 'short-side' | 'area' | 'long-side' | 'bottom-left' | 'contact';
+
+function overlap(a: number, length: number, b: number, other: number): number {
+	return Math.max(0, Math.min(a + length, b + other) - Math.max(a, b));
+}
+
+// Only shared edges count. Corner contact contributes zero.
+function contact(
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	width: number,
+	height: number,
+	placed: Placement[],
+): number {
+	let score = (x === 0 || x + w === width ? h : 0) + (y === 0 || y + h === height ? w : 0);
+	for (const p of placed) {
+		if (p.x + p.width === x || x + w === p.x) {
+			score += overlap(y, h, p.y, p.height);
+		}
+		if (p.y + p.height === y || y + h === p.y) {
+			score += overlap(x, w, p.x, p.width);
+		}
+	}
+	return score;
+}
 
 export function placeRectangles(
 	items: readonly PackingItem[],
@@ -35,13 +61,26 @@ export function placeRectangles(
 			}
 			const short = Math.min(rect.width - item.width, rect.height - item.height);
 			const long = Math.max(rect.width - item.width, rect.height - item.height);
-			const primary =
-				heuristic === 'area'
-					? rect.width * rect.height - item.width * item.height
-					: heuristic === 'long-side'
-						? long
-						: short;
-			const secondary = heuristic === 'area' ? short : heuristic === 'long-side' ? short : long;
+			let primary = short;
+			let secondary = long;
+			switch (heuristic) {
+				case 'area':
+					primary = rect.width * rect.height - item.width * item.height;
+					secondary = short;
+					break;
+				case 'long-side':
+					primary = long;
+					secondary = short;
+					break;
+				case 'bottom-left':
+					primary = rect.y + item.height;
+					secondary = rect.x;
+					break;
+				case 'contact':
+					primary = -contact(rect.x, rect.y, item.width, item.height, width, height, placements);
+					secondary = short;
+					break;
+			}
 			if (
 				primary < bestPrimary ||
 				(primary === bestPrimary && secondary < bestSecondary) ||

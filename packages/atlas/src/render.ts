@@ -1,13 +1,19 @@
 import type { AtlasFrame, AtlasResult } from './AtlasTypes.js';
-import type { AtlasLayout } from './layout.js';
+import type { AtlasLayout } from './ranking.js';
 import type { PackingOptions } from './options.js';
 import type { PreparedSource } from './trim.js';
 
-export function renderAtlas(sources: readonly PreparedSource[], layout: AtlasLayout, options: PackingOptions): AtlasResult {
+export function renderAtlas(
+	sources: readonly PreparedSource[],
+	layout: AtlasLayout,
+	options: PackingOptions,
+	aliases: ReadonlyMap<string, string>,
+): AtlasResult {
 	const pixels = new Uint8Array(layout.width * layout.height * 4);
 	const positions = new Map(layout.placements.map(rect => [rect.name, rect]));
 	const frames = sources.map(item => {
-		const rect = positions.get(item.source.name)!;
+		const original = aliases.get(item.source.name);
+		const rect = positions.get(original ?? item.source.name)!;
 		const x = rect.x + options.extrude;
 		const y = rect.y + options.extrude;
 		const frame: AtlasFrame = { x, y, w: item.width, h: item.height };
@@ -17,15 +23,25 @@ export function renderAtlas(sources: readonly PreparedSource[], layout: AtlasLay
 			frame.sourceW = item.source.width;
 			frame.sourceH = item.source.height;
 		}
-		if (!item.empty) {
+		if (!original && !item.empty) {
 			blit(item, pixels, layout.width, x, y, options.extrude);
 		}
 		return [item.source.name, frame] as const;
 	});
-	return { image: { width: layout.width, height: layout.height, pixels }, data: { file: options.file, frames: Object.fromEntries(frames) } };
+	return {
+		image: { width: layout.width, height: layout.height, pixels },
+		data: { file: options.file, frames: Object.fromEntries(frames) },
+	};
 }
 
-function blit(item: PreparedSource, target: Uint8Array, targetWidth: number, x: number, y: number, extrude: number): void {
+function blit(
+	item: PreparedSource,
+	target: Uint8Array,
+	targetWidth: number,
+	x: number,
+	y: number,
+	extrude: number,
+): void {
 	for (let dy = -extrude; dy < item.height + extrude; dy++) {
 		const sy = item.y + Math.max(0, Math.min(item.height - 1, dy));
 		for (let dx = -extrude; dx < item.width + extrude; dx++) {

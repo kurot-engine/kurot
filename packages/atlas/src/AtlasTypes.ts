@@ -16,7 +16,26 @@ export interface AtlasSource extends AtlasImage {
 
 export type AtlasSizeMode = 'compact' | 'multiple-of-four' | 'power-of-two';
 
+export type SearchQuality = 'fast' | 'standard' | 'best';
+
 export interface AtlasOptions {
+	/**
+	 * Deterministic search budget, default standard.
+	 */
+	readonly quality?: SearchQuality;
+	/**
+	 * Share matching rendered rectangles while retaining independent names and offsets. Off by default.
+	 */
+	readonly deduplicate?: boolean;
+	/**
+	 * Extend both axes to the longer rounded dimension.
+	 */
+	readonly square?: boolean;
+	/**
+	 * Exact output dimensions, still subject to rounding, square and allocation constraints.
+	 */
+	readonly fixedSize?: { readonly width: number; readonly height: number };
+
 	/**
 	 * Round the occupied bounds after packing. Defaults to compact (integer pixels).
 	 */

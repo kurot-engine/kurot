@@ -58,13 +58,38 @@ function filterRows(rows: Uint8Array, stride: number, step: number): boolean {
 	return changed;
 }
 
-// Sparse sprites and palette indices often compress better without prediction.
-// Compare actual streams, rather than assuming a smaller residual is smaller on disk.
-export function compress(rows: Uint8Array, stride: number, step: number): Uint8Array {
-	const plain = zlibSync(rows, { level: 6 });
-	if (!filterRows(rows, stride, step)) {
-		return plain;
+export type Compression = 'fast' | 'standard' | 'best';
+
+function smaller(a: Uint8Array, b: Uint8Array): Uint8Array {
+	return b.length < a.length ? b : a;
+}
+
+// Rows are private scratch buffers. Keep the standard streams in the best
+// search because increasing the Deflate level can sometimes grow the file.
+export function compress(rows: Uint8Array, stride: number, step: number, quality: Compression): Uint8Array {
+	if (quality === 'fast') {
+		return zlibSync(rows, { level: 1 });
 	}
-	const filtered = zlibSync(rows, { level: 6 });
-	return filtered.length < plain.length ? filtered : plain;
+	let result: Uint8Array = zlibSync(rows, { level: 6 });
+	if (quality === 'best') {
+		result = smaller(result, zlibSync(rows, { level: 9 }));
+		// A fixed Up predictor preserves runs across adjacent rows on flat artwork.
+		const up = rows.slice();
+		for (let row = up.length - stride; row >= 0; row -= stride) {
+			up[row] = 2;
+			if (row > 0) {
+				for (let i = row + 1; i < row + stride; i++) {
+					up[i] = up[i]! - up[i - stride]!;
+				}
+			}
+		}
+		result = smaller(result, zlibSync(up, { level: 9 }));
+	}
+	if (filterRows(rows, stride, step)) {
+		result = smaller(result, zlibSync(rows, { level: 6 }));
+		if (quality === 'best') {
+			result = smaller(result, zlibSync(rows, { level: 9 }));
+		}
+	}
+	return result;
 }

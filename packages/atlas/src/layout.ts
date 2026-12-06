@@ -2,20 +2,10 @@ import { AtlasError } from './AtlasError.js';
 import { placeRectangles } from './max-rects.js';
 import type { PackingHeuristic, PackingItem, Placement } from './max-rects.js';
 import type { PackingOptions } from './options.js';
+import { area, longest, rankLayouts, signature, byArea, type AtlasLayout, type Size } from './ranking.js';
 import type { PreparedSource } from './trim.js';
 
-interface Size {
-	width: number;
-	height: number;
-}
-
-export interface AtlasLayout extends Size {
-	placements: Placement[];
-}
-
-const heuristics: PackingHeuristic[] = ['short-side', 'area', 'long-side'];
-const area = (r: Size): number => r.width * r.height;
-const longest = (r: Size): number => Math.max(r.width, r.height);
+const heuristics: PackingHeuristic[] = ['short-side', 'area', 'long-side', 'bottom-left', 'contact'];
 
 function roundAxis(value: number, mode: PackingOptions['sizeMode']): number {
 	if (mode === 'power-of-two') {
@@ -29,14 +19,6 @@ function axisLimit(limit: number, mode: PackingOptions['sizeMode']): number {
 		return 2 ** Math.floor(Math.log2(limit));
 	}
 	return mode === 'multiple-of-four' ? Math.floor(limit / 4) * 4 : limit;
-}
-
-// Allow a small area premium to avoid very long strips. The cap keeps unusual
-// source shapes packable when no balanced layout exists.
-function cost(size: Size): number {
-	const aspect = longest(size) / Math.min(size.width, size.height);
-	const penalty = Math.min(0.08, Math.max(0, aspect - 4) * 0.02);
-	return area(size) * (1 + penalty);
 }
 
 function powers(min: number, max: number): number[] {
@@ -67,13 +49,20 @@ function orders(items: PackingItem[]): PackingItem[][] {
 
 // Limit trials by item count, never by wall time. The same sources must pack
 // identically on a slow laptop and a fast build machine.
-function trialWidths(items: PackingItem[], min: number, max: number, total: number): number[] {
+function trialWidths(
+	items: PackingItem[],
+	min: number,
+	max: number,
+	total: number,
+	quality: PackingOptions['quality'],
+): number[] {
 	const widths = new Set([min, max, ...powers(min, max)]);
-	const steps = items.length <= 96 ? 8 : items.length <= 256 ? 2 : 1;
+	const standardSteps = items.length <= 96 ? 8 : items.length <= 256 ? 2 : 1;
+	const steps = quality === 'fast' ? 1 : quality === 'best' ? 2 * standardSteps : standardSteps;
 	for (let i = -2 * steps; i <= 2 * steps; i++) {
 		widths.add(Math.ceil(Math.sqrt(total) * 2 ** (i / steps)));
 	}
-	if (items.length <= 96) {
+	if (items.length <= 96 && quality !== 'fast') {
 		let row = 0;
 		for (const item of items) {
 			row += item.width;
@@ -83,7 +72,12 @@ function trialWidths(items: PackingItem[], min: number, max: number, total: numb
 	return [...widths].filter(w => w >= min && w <= max);
 }
 
-export function createLayout(sources: readonly PreparedSource[], options: PackingOptions): AtlasLayout {
+function search(
+	sources: readonly PreparedSource[],
+	options: PackingOptions,
+	limit: number,
+	preferShape: boolean,
+): AtlasLayout[] {
 	const gap = options.extrude * 2 + options.shapePadding;
 	const items = sources.map(item => ({
 		name: item.source.name,
@@ -93,12 +87,14 @@ export function createLayout(sources: readonly PreparedSource[], options: Packin
 	const margin = options.borderPadding * 2;
 	const minW = Math.max(...items.map(item => item.width));
 	const minH = Math.max(...items.map(item => item.height));
-	const maxW = axisLimit(options.maxWidth, options.sizeMode) - margin;
-	const maxH = axisLimit(options.maxHeight, options.sizeMode) - margin;
+	const maxWidth = options.fixedSize?.width ?? options.maxWidth;
+	const maxHeight = options.fixedSize?.height ?? options.maxHeight;
+	const side = Math.min(maxWidth, maxHeight, Math.floor(Math.sqrt(options.maxPixels)));
+	const maxW = axisLimit(options.square ? side : maxWidth, options.sizeMode) - margin;
+	const maxH = axisLimit(options.square ? side : maxHeight, options.sizeMode) - margin;
 	const total = items.reduce((sum, item) => sum + area(item), 0);
-	const candidates: AtlasLayout[] = [];
-	let minimum = Infinity;
-	let baselineArea = Infinity;
+	const ranking = rankLayouts(limit, preferShape);
+	let ceiling = Infinity;
 
 	function consider(placements: Placement[]): void {
 		let right = 0;
@@ -107,45 +103,57 @@ export function createLayout(sources: readonly PreparedSource[], options: Packin
 			right = Math.max(right, rect.x + rect.width);
 			bottom = Math.max(bottom, rect.y + rect.height);
 		}
-		const width = roundAxis(right + margin, options.sizeMode);
-		const height = roundAxis(bottom + margin, options.sizeMode);
-		const pixels = width * height;
+		const w = roundAxis(right + margin, options.sizeMode);
+		const h = roundAxis(bottom + margin, options.sizeMode);
+		const width = options.fixedSize?.width ?? (options.square ? Math.max(w, h) : w);
+		const height = options.fixedSize?.height ?? (options.square ? Math.max(w, h) : h);
+		const layout = { width, height, placements };
 		if (
-			width > options.maxWidth ||
-			height > options.maxHeight ||
-			pixels > options.maxPixels ||
-			pixels > baselineArea ||
-			pixels > minimum * 1.02
+			w > width ||
+			h > height ||
+			width > maxWidth ||
+			height > maxHeight ||
+			area(layout) > Math.min(ceiling, options.maxPixels)
 		) {
 			return;
 		}
-		minimum = Math.min(minimum, cost({ width, height }));
-		candidates.push({ width, height, placements });
+		ranking.add(layout);
 	}
 
-	// Keep the previous bounded POT search as a fallback. A finite height can
-	// change MaxRects scores, even when the same width is tried below.
+	const fast = options.quality === 'fast';
+	const best = options.quality === 'best';
 	const variants = orders(items);
-	const boxes = powers(minW + margin, options.maxWidth)
-		.flatMap(width => powers(minH + margin, options.maxHeight).map(height => ({ width, height })))
+	if (best && items.length <= 256) {
+		variants.push(items.slice().sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
+		variants.push(items.slice().sort((a, b) => b.width + b.height - a.width - a.height));
+	}
+	// Contact scoring scans existing placements. Bound it for large batches.
+	const standardRules = items.length > 256 ? 1 : items.length > 96 ? 4 : 5;
+	const deepRules = items.length > 256 ? 3 : 5;
+	const rules = heuristics.slice(0, fast ? 1 : best ? deepRules : standardRules);
+
+	const boxes = powers(minW + margin, maxW + margin)
+		.flatMap(width => powers(minH + margin, maxH + margin).map(height => ({ width, height })))
 		.filter(r => (r.width - margin) * (r.height - margin) >= total && area(r) <= options.maxPixels)
 		.sort((a, b) => area(a) - area(b) || longest(a) - longest(b) || a.width - b.width);
 	baseline: for (const box of boxes) {
-		for (const rule of heuristics) {
+		for (const rule of heuristics.slice(0, fast ? 1 : 3)) {
 			const placed = placeRectangles(items, box.width - margin, box.height - margin, rule);
 			if (placed) {
-				baselineArea = roundAxis(box.width, options.sizeMode) * roundAxis(box.height, options.sizeMode);
+				// Preserve the original POT ceiling for the default shape preference.
+				if (preferShape && !options.square && !options.fixedSize) {
+					ceiling = area(box);
+				}
 				consider(placed);
 				break baseline;
 			}
 		}
 	}
-
-	if (minH <= maxH && total <= options.maxPixels) {
-		const widths = trialWidths(items, Math.max(minW, Math.ceil(total / maxH)), maxW, total);
-		for (const order of variants) {
+	if (minH <= maxH && total <= maxW * maxH) {
+		const widths = trialWidths(items, Math.max(minW, Math.ceil(total / maxH)), maxW, total, options.quality);
+		for (const order of fast ? variants.slice(0, 1) : variants) {
 			for (const width of widths) {
-				for (const rule of items.length > 256 ? heuristics.slice(0, 1) : heuristics) {
+				for (const rule of rules) {
 					const placed = placeRectangles(order, width, maxH, rule);
 					if (placed) {
 						consider(placed);
@@ -154,21 +162,39 @@ export function createLayout(sources: readonly PreparedSource[], options: Packin
 			}
 		}
 	}
+	const candidates = ranking.results();
+	for (const candidate of candidates) {
+		for (const rect of candidate.placements) {
+			rect.x += options.borderPadding;
+			rect.y += options.borderPadding;
+		}
+	}
+	return candidates;
+}
 
-	// Compare against the global minimum, so successive near-ties cannot
-	// accumulate a large area penalty. Prefer shorter textures within 2% of the best score.
-	const best = candidates
-		.filter(r => cost(r) <= minimum * 1.02)
-		.sort((a, b) => longest(a) - longest(b) || area(a) - area(b) || a.width - b.width)[0];
-	if (!best) {
+// A deeper search can displace a highly compressible layout from the area
+// shortlist. Keep the standard finalists so an equal compression setting
+// cannot lose its previous best score when the search budget increases.
+export function layouts(
+	sources: readonly PreparedSource[],
+	options: PackingOptions,
+	limit: number,
+	preferShape: boolean,
+): AtlasLayout[] {
+	const found = search(sources, options, limit, preferShape);
+	if (!found.length) {
+		const width = options.fixedSize?.width ?? options.maxWidth;
+		const height = options.fixedSize?.height ?? options.maxHeight;
 		throw new AtlasError(
 			'atlas-overflow',
-			`Images do not fit a single atlas within ${options.maxWidth}×${options.maxHeight} and maxPixels.`,
+			`Images do not fit a single atlas within ${width}×${height} and maxPixels.`,
 		);
 	}
-	for (const rect of best.placements) {
-		rect.x += options.borderPadding;
-		rect.y += options.borderPadding;
+	if (options.quality !== 'best' || limit <= 1) {
+		return found;
 	}
-	return best;
+	const standard = search(sources, { ...options, quality: 'standard' }, 3, false);
+	const seen = new Set(standard.map(signature));
+	const additional = found.filter(layout => !seen.has(signature(layout)));
+	return [...standard, ...additional.slice(0, limit - standard.length)].sort(byArea);
 }
