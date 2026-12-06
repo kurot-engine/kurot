@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-07 — Publish @kurot/atlas 0.4.0
+
+- npm latest is 0.4.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and annotated tag `@kurot/atlas@0.4.0` identify `38fbee5fdf611e0fd89c53f341b64433275ab28b`.
+- Verified integrity `sha512-4J5sWQr05m3rV3w3yZAKDLxC99A1Jwi3mBFexpUwqncAoKV4ZzjfmnhrFRAPb0G0o+kSvzyikk5lh88Aq4++hQ==`.
+- Constrained exports can reuse layout plans and opt into sampled lossless PNG selection. No SDK peer migration is required. The private default UI asset tool keeps its existing 0.1.0 dependency.
+
 ## 2026-12-07 — Publish @kurot/atlas 0.3.0
 
 - npm latest is 0.3.0. The downloaded archive matches the tested archive byte for byte. Registry gitHead and annotated tag `@kurot/atlas@0.3.0` identify `27a3e5eb94fcd1ac1e713f8727e2a47c32a69fc7`.
