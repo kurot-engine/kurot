@@ -5,6 +5,8 @@ export type PackingOptions = Required<Omit<AtlasOptions, 'fixedSize'>> & Pick<At
 
 export function resolveOptions(options: AtlasOptions): PackingOptions {
 	const resolved = {
+		maxAspectRatio: options.maxAspectRatio ?? Number.MAX_VALUE,
+		maxArea: options.maxArea ?? 67_108_864,
 		...(options.fixedSize === undefined ? {} : { fixedSize: options.fixedSize }),
 		quality: options.quality ?? 'standard',
 		deduplicate: options.deduplicate ?? false,
@@ -37,6 +39,10 @@ export function resolveOptions(options: AtlasOptions): PackingOptions {
 	for (const key of ['trimMargin', 'extrude', 'shapePadding', 'borderPadding'] as const) {
 		checkInteger(key, resolved[key], 0, 1024);
 	}
+	checkInteger('maxArea', resolved.maxArea, 1, 67_108_864);
+	if (!Number.isFinite(resolved.maxAspectRatio) || resolved.maxAspectRatio < 1) {
+		throw new AtlasError('invalid-options', 'maxAspectRatio must be finite and at least one.');
+	}
 	checkInteger('maxPixels', resolved.maxPixels, 1, 67_108_864);
 	if (
 		!['fast', 'standard', 'best'].includes(resolved.quality) ||
@@ -52,15 +58,7 @@ export function resolveOptions(options: AtlasOptions): PackingOptions {
 		const { width, height } = resolved.fixedSize;
 		checkInteger('fixed width', width, 1, resolved.maxWidth);
 		checkInteger('fixed height', height, 1, resolved.maxHeight);
-		const aligned = (n: number) =>
-			resolved.sizeMode === 'compact' ||
-			(resolved.sizeMode === 'multiple-of-four' ? n % 4 === 0 : Number.isInteger(Math.log2(n)));
-		if (
-			!aligned(width) ||
-			!aligned(height) ||
-			(resolved.square && width !== height) ||
-			width * height > resolved.maxPixels
-		) {
+		if (!fitsOutput(width, height, resolved)) {
 			throw new AtlasError('invalid-options', 'Fixed size conflicts with the size constraints.');
 		}
 	}
@@ -109,4 +107,31 @@ function checkInteger(key: string, value: number, min: number, max: number): voi
 	if (!Number.isSafeInteger(value) || value < min || value > max) {
 		throw new AtlasError('invalid-options', `${key} must be an integer in ${min}–${max}.`);
 	}
+}
+
+/**
+ * Apply the same output contract to existing pages and newly packed layouts.
+ */
+export function fitsOutput(width: number, height: number, options: PackingOptions): boolean {
+	const { fixedSize, sizeMode, maxAspectRatio } = options;
+	const aligned = (n: number) =>
+		sizeMode === 'compact' || (sizeMode === 'multiple-of-four' ? n % 4 === 0 : Number.isInteger(Math.log2(n)));
+	return (
+		Number.isSafeInteger(width) &&
+		Number.isSafeInteger(height) &&
+		width > 0 &&
+		height > 0 &&
+		width <= options.maxWidth &&
+		height <= options.maxHeight &&
+		width * height <= Math.min(options.maxPixels, options.maxArea) &&
+		(!fixedSize || (width === fixedSize.width && height === fixedSize.height)) &&
+		(!options.square || width === height) &&
+		Math.max(width, height) / Math.min(width, height) <= maxAspectRatio &&
+		aligned(width) &&
+		aligned(height)
+	);
+}
+
+export function fitsAtlasSize(width: number, height: number, options: AtlasOptions = {}): boolean {
+	return fitsOutput(width, height, resolveOptions(options));
 }

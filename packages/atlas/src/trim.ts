@@ -20,7 +20,9 @@ export function prepareSource(source: AtlasSource, options: PackingOptions): Pre
 	let bottom = -1;
 	for (let y = 0; y < source.height; y++) {
 		for (let x = 0; x < source.width; x++) {
-			if (source.pixels[(y * source.width + x) * 4 + 3]! < options.alphaThreshold) continue;
+			if (source.pixels[(y * source.width + x) * 4 + 3]! < options.alphaThreshold) {
+				continue;
+			}
 			left = Math.min(left, x);
 			top = Math.min(top, y);
 			right = Math.max(right, x);

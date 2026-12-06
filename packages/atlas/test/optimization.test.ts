@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { packAtlas } from '../src/index.js';
-import { encodePNG, packEncodedAtlas } from '../src/encode/index.js';
+import { packAtlas, fitsAtlasSize } from '../src/index.js';
+import { encodePNG, packEncodedAtlas, prepareEncodedAtlas } from '../src/encode/index.js';
 import { decodePNG, packPNGAtlas } from '../src/png/index.js';
 import { makeSource, setPixel } from './helpers.js';
 
@@ -107,4 +107,45 @@ test('Node PNG adapter preserves portable layout choices and shared frame names'
 	expect(actual.data.frames.alias).toEqual(actual.data.frames.first);
 	expect(actual.data).toEqual(expected.data);
 	expect(actual.png).toEqual(expected.png);
+});
+
+test('the page contract applies to existing pages, rounded layouts and fixed sizes', () => {
+	const settings = { maxAspectRatio: 4, maxWidth: 128, maxHeight: 64, maxArea: 1024 };
+	expect(fitsAtlasSize(64, 16, settings)).toBe(true);
+	expect(fitsAtlasSize(64, 15, settings)).toBe(false);
+	expect(fitsAtlasSize(64, 17, settings)).toBe(false);
+	expect(fitsAtlasSize(31, 15, { ...settings, sizeMode: 'multiple-of-four' })).toBe(false);
+	expect(() => fitsAtlasSize(64, 4, { ...settings, fixedSize: { width: 64, height: 4 } })).toThrow();
+	expect(() => fitsAtlasSize(3, 3, { maxAspectRatio: NaN })).toThrow();
+	const { image } = packAtlas([makeSource('wide', 62, 1)], settings);
+	expect([image.width, image.height]).toEqual([64, 16]);
+});
+
+test('distinguishes provable overflow, exhausted search and byte caps', () => {
+	const a = makeSource('a', 10, 10);
+	expect(() => packAtlas([a], { maxWidth: 11 })).toThrow(expect.objectContaining({ reason: 'oversized-source' }));
+	expect(() => packAtlas([a], { maxArea: 120 })).toThrow(expect.objectContaining({ reason: 'insufficient-area' }));
+	expect(() => packAtlas([a], { square: true, maxArea: 145, sizeMode: 'power-of-two' })).toThrow(
+		expect.objectContaining({ reason: 'search-exhausted' }),
+	);
+	const encode = prepareEncodedAtlas([a], { goal: 'balanced', maxAspectRatio: 8 });
+	const result = encode();
+	expect(encode({ maxBytes: result.png.length })).toEqual(result);
+	expect(() => encode({ maxBytes: 1 })).toThrow(expect.objectContaining({ reason: 'byte-limit' }));
+	expect(encode({ compression: 'fast' })).toEqual(
+		packEncodedAtlas([a], { goal: 'balanced', maxAspectRatio: 8, compression: 'fast' }),
+	);
+});
+
+test('bounded shape search respects the cap, stable order and deep finalists', () => {
+	const items = Array.from({ length: 18 }, (_, i) => makeSource('s' + i, 7 + i, 9 + (i % 3)));
+	const options = { maxAspectRatio: 2, goal: 'balanced', maxWidth: 128, maxHeight: 128 } as const;
+	const standard = packEncodedAtlas(items, options);
+	expect(standard.trials).toBeLessThanOrEqual(3);
+	expect(fitsAtlasSize(standard.width, standard.height, options)).toBe(true);
+	expect(packEncodedAtlas(items.slice().reverse(), options)).toEqual(standard);
+	const deep = packEncodedAtlas(items, { ...options, quality: 'best' });
+	expect(deep.width * deep.height * deep.png.length).toBeLessThanOrEqual(
+		standard.width * standard.height * standard.png.length,
+	);
 });

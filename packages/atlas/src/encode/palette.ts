@@ -15,8 +15,15 @@ function color(pixels: AtlasImage['pixels'], offset: number): number {
 // collapse different alpha values of the same RGB triplet.
 export function paletteFor(pixels: AtlasImage['pixels']): Palette | undefined {
 	const colors = new Set<number>();
+	// Repeated pixels are common in transparent margins and flat artwork.
+	let previous: number | undefined;
 	for (let i = 0; i < pixels.length; i += 4) {
-		colors.add(color(pixels, i));
+		const value = color(pixels, i);
+		if (value === previous) {
+			continue;
+		}
+		previous = value;
+		colors.add(value);
 		if (colors.size > 256) {
 			return undefined;
 		}
@@ -44,13 +51,20 @@ export function indexedRows(image: AtlasImage, palette: Palette, stride: number)
 	const rows = new Uint8Array(stride * image.height);
 	const { depth, indices } = palette;
 	let offset = 0;
+	let previous: number | undefined;
+	let index = 0;
 	for (let y = 0; y < image.height; y++) {
 		// Each scanline starts on a new byte, most significant bits first.
 		const start = y * stride + 1;
 		for (let x = 0; x < image.width; x++, offset += 4) {
+			const value = color(image.pixels, offset);
+			if (value !== previous) {
+				previous = value;
+				index = indices.get(value)!;
+			}
 			const bit = x * depth;
 			const at = start + (bit >>> 3);
-			rows[at] = rows[at]! | (indices.get(color(image.pixels, offset))! << (8 - depth - (bit & 7)));
+			rows[at] = rows[at]! | (index << (8 - depth - (bit & 7)));
 		}
 	}
 	return rows;

@@ -42,6 +42,7 @@ export function signature(layout: AtlasLayout): string {
 export function rankLayouts(
 	limit: number,
 	preferShape: boolean,
+	diverse = false,
 ): {
 	add(layout: AtlasLayout): void;
 	results(): AtlasLayout[];
@@ -54,7 +55,7 @@ export function rankLayouts(
 	let minimum = Infinity;
 
 	function add(layout: AtlasLayout): void {
-		if (preferShape) {
+		if (preferShape || (diverse && limit > 1)) {
 			const score = cost(layout);
 			minimum = Math.min(minimum, score);
 			const previous = shapes.get(longest(layout));
@@ -64,9 +65,13 @@ export function rankLayouts(
 			) {
 				shapes.set(longest(layout), layout);
 			}
-			return;
+			if (preferShape) {
+				return;
+			}
 		}
-		const last = candidates[limit - 1];
+		// Spend the encoding budget on distinct dimensions before trying
+		// alternative placements with the same dimensions.
+		const last = candidates[(diverse ? limit * 2 : limit) - 1];
 		if (last && byArea(layout, last) >= 0) {
 			return;
 		}
@@ -79,7 +84,7 @@ export function rankLayouts(
 		}
 		candidates.push(layout);
 		candidates.sort(byArea);
-		if (candidates.length > limit) {
+		if (candidates.length > (diverse ? limit * 2 : limit)) {
 			const dropped = candidates.pop()!;
 			if (limit > 1) {
 				seen.delete(signature(dropped));
@@ -88,14 +93,35 @@ export function rankLayouts(
 	}
 
 	function results(): AtlasLayout[] {
-		if (!preferShape) {
-			return candidates;
-		}
 		const winner = [...shapes.values()]
 			.filter(r => cost(r) <= minimum * 1.02)
 			.sort((a, b) => longest(a) - longest(b) || byArea(a, b))[0];
 
-		return winner ? [winner] : [];
+		if (preferShape) {
+			return winner ? [winner] : [];
+		}
+		if (!diverse || limit === 1 || !candidates.length) {
+			return candidates;
+		}
+		const selected = new Set([candidates[0]!]);
+		if (winner) {
+			selected.add(winner);
+		}
+		for (const layout of candidates) {
+			if (selected.size >= limit) {
+				break;
+			}
+			if (![...selected].some(other => other.width === layout.width && other.height === layout.height)) {
+				selected.add(layout);
+			}
+		}
+		for (const layout of candidates) {
+			if (selected.size >= limit) {
+				break;
+			}
+			selected.add(layout);
+		}
+		return [...selected].sort(byArea);
 	}
 	return { add, results };
 }

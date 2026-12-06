@@ -50,7 +50,9 @@ function blit(
 			const targetOffset = ((y + dy) * targetWidth + x + dx) * 4;
 			const alpha = item.source.pixels[sourceOffset + 3]!;
 			// Straight alpha is retained; hidden RGB is canonicalized to avoid stale transparent pixels.
-			if (alpha === 0) continue;
+			if (alpha === 0) {
+				continue;
+			}
 			target[targetOffset] = item.source.pixels[sourceOffset]!;
 			target[targetOffset + 1] = item.source.pixels[sourceOffset + 1]!;
 			target[targetOffset + 2] = item.source.pixels[sourceOffset + 2]!;

@@ -1,13 +1,20 @@
 import { AtlasError } from '../AtlasError.js';
 import type { AtlasData, AtlasOptions, AtlasSource } from '../AtlasTypes.js';
-import { candidates } from '../pack-atlas.js';
+import { planLayouts } from '../pack-atlas.js';
 import { encodePNG, type PNGEncodeOptions } from './encode.js';
 
 export type OptimizationGoal = 'area' | 'balanced' | 'file';
 
 const trialLimits = { fast: 2, standard: 3, best: 6 } as const;
 
-export interface EncodedOptions extends AtlasOptions, PNGEncodeOptions {
+export interface EncodingBudget extends PNGEncodeOptions {
+	/**
+	 * Reject shortlisted PNGs larger than this many bytes.
+	 */
+	readonly maxBytes?: number;
+}
+
+export interface EncodedOptions extends AtlasOptions, EncodingBudget {
 	/**
 	 * Omit to use the same shape preference as packAtlas. Explicit goals compare
 	 * texture area, area times encoded bytes, or encoded bytes respectively.
@@ -28,28 +35,49 @@ export interface EncodedAtlas {
  * wins ties because explicit goals visit candidates in ascending area order.
  */
 export function packEncodedAtlas(sources: readonly AtlasSource[], options: EncodedOptions = {}): EncodedAtlas {
+	return prepareEncodedAtlas(sources, options)();
+}
+
+/**
+ * Reuse geometry across compression changes. Keep source buffers immutable until the plan is discarded.
+ */
+export function prepareEncodedAtlas(
+	sources: readonly AtlasSource[],
+	options: EncodedOptions = {},
+): (budget?: EncodingBudget) => EncodedAtlas {
 	const { goal, quality = 'standard' } = options;
 	if (goal !== undefined && !['area', 'balanced', 'file'].includes(goal)) {
 		throw new AtlasError('invalid-options', 'Unknown optimization goal.');
 	}
 	const compare = goal === 'balanced' || goal === 'file';
 	const limit = compare ? trialLimits[quality] : 1;
-	let best: EncodedAtlas | undefined;
-	let minimum: bigint | undefined;
-	let trials = 0;
-	for (const { image, data } of candidates(sources, options, limit, goal === undefined)) {
-		const { width, height } = image;
-		const png = encodePNG(image, options);
-		trials++;
-		const score = BigInt(goal === 'balanced' ? width * height : 1) * BigInt(png.length);
-		if (minimum === undefined || score < minimum) {
-			minimum = score;
-			best = { width, height, png, data, trials };
+	const render = planLayouts(sources, options, limit, goal === undefined);
+	return (overrides = {}) => {
+		const budget = { ...options, ...overrides };
+		const cap = budget.maxBytes ?? Number.MAX_SAFE_INTEGER;
+		if (!Number.isSafeInteger(cap) || cap < 0) {
+			throw new AtlasError('invalid-options', 'maxBytes must be a nonnegative safe integer.');
 		}
-	}
-	if (!best) {
-		throw new AtlasError('atlas-overflow', 'No feasible layout.');
-	}
-	best.trials = trials;
-	return best;
+		let best: EncodedAtlas | undefined;
+		let minimum: bigint | undefined;
+		let trials = 0;
+		for (const { image, data } of render()) {
+			const { width, height } = image;
+			const png = encodePNG(image, budget);
+			trials++;
+			if (png.length > cap) {
+				continue;
+			}
+			const score = BigInt(goal === 'balanced' ? width * height : 1) * BigInt(png.length);
+			if (minimum === undefined || score < minimum) {
+				minimum = score;
+				best = { width, height, png, data, trials };
+			}
+		}
+		if (!best) {
+			throw new AtlasError('atlas-overflow', 'No shortlisted PNG fits the byte limit.', { reason: 'byte-limit' });
+		}
+		best.trials = trials;
+		return best;
+	};
 }

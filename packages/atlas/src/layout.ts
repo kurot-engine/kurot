@@ -93,7 +93,29 @@ function search(
 	const maxW = axisLimit(options.square ? side : maxWidth, options.sizeMode) - margin;
 	const maxH = axisLimit(options.square ? side : maxHeight, options.sizeMode) - margin;
 	const total = items.reduce((sum, item) => sum + area(item), 0);
-	const ranking = rankLayouts(limit, preferShape);
+	const capacity = Math.min(maxW * maxH, options.maxArea, options.maxPixels);
+	if (minW > maxW || minH > maxH) {
+		throw new AtlasError(
+			'atlas-overflow',
+			'Images do not fit. A single padded sprite exceeds the page dimensions.',
+			{
+				reason: 'oversized-source',
+			},
+		);
+	}
+	if (total > capacity) {
+		throw new AtlasError(
+			'atlas-overflow',
+			'Images do not fit the dimensions or maxPixels budget. Padded sprites require ' +
+				total +
+				' pixels, exceeding the available ' +
+				capacity +
+				'.',
+			{ reason: 'insufficient-area' },
+		);
+	}
+	const constrained = options.maxAspectRatio !== Number.MAX_VALUE;
+	const ranking = rankLayouts(limit, preferShape, constrained);
 	let ceiling = Infinity;
 
 	function consider(placements: Placement[]): void {
@@ -105,15 +127,19 @@ function search(
 		}
 		const w = roundAxis(right + margin, options.sizeMode);
 		const h = roundAxis(bottom + margin, options.sizeMode);
-		const width = options.fixedSize?.width ?? (options.square ? Math.max(w, h) : w);
-		const height = options.fixedSize?.height ?? (options.square ? Math.max(w, h) : h);
+		// Round after padding the short axis. Rounding can make that axis the
+		// longer one, so check the final ratio as well.
+		const ratio = options.square ? 1 : options.maxAspectRatio;
+		const width = options.fixedSize?.width ?? roundAxis(Math.max(w, Math.ceil(h / ratio)), options.sizeMode);
+		const height = options.fixedSize?.height ?? roundAxis(Math.max(h, Math.ceil(w / ratio)), options.sizeMode);
 		const layout = { width, height, placements };
 		if (
 			w > width ||
 			h > height ||
 			width > maxWidth ||
 			height > maxHeight ||
-			area(layout) > Math.min(ceiling, options.maxPixels)
+			Math.max(width, height) / Math.min(width, height) > ratio ||
+			area(layout) > Math.min(ceiling, options.maxPixels, options.maxArea)
 		) {
 			return;
 		}
@@ -141,7 +167,7 @@ function search(
 			const placed = placeRectangles(items, box.width - margin, box.height - margin, rule);
 			if (placed) {
 				// Preserve the original POT ceiling for the default shape preference.
-				if (preferShape && !options.square && !options.fixedSize) {
+				if (!constrained && preferShape && !options.square && !options.fixedSize) {
 					ceiling = area(box);
 				}
 				consider(placed);
@@ -188,6 +214,7 @@ export function layouts(
 		throw new AtlasError(
 			'atlas-overflow',
 			`Images do not fit a single atlas within ${width}×${height} and maxPixels.`,
+			{ reason: 'search-exhausted' },
 		);
 	}
 	if (options.quality !== 'best' || limit <= 1) {

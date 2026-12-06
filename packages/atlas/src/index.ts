@@ -10,4 +10,5 @@ export type {
 	SearchQuality,
 	AtlasSource,
 } from './AtlasTypes.js';
+export { fitsAtlasSize } from './options.js';
 export { packAtlas } from './pack-atlas.js';

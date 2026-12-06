@@ -8,8 +8,8 @@ function paeth(left: number, up: number, corner: number): number {
 }
 
 function magnitude(delta: number): number {
-	const byte = delta & 255;
-	return byte < 128 ? byte : 256 - byte;
+	// Interpret the low byte as signed before taking its magnitude.
+	return Math.abs((delta << 24) >> 24);
 }
 
 // Each row starts with a filter byte. Work upwards so the previous row still
@@ -27,6 +27,9 @@ function filterRows(rows: Uint8Array, stride: number, step: number): boolean {
 			const left = i > row + step ? rows[i - step]! : 0;
 			const above = row ? rows[i - stride]! : 0;
 			const corner = row && i > row + step ? rows[i - stride - step]! : 0;
+			if ((value | left | above | corner) === 0) {
+				continue;
+			}
 			none += magnitude(value);
 			sub += magnitude(value - left);
 			up += magnitude(value - above);

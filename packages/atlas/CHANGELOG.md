@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07
+
+- Speed up row filtering and palette runs. Add optional sampled PNG color selection for interactive standard exports. Full file comparison remains the default.
+- Add output area, aspect ratio and encoded byte limits, overflow diagnostics and reusable layout plans. Constrained search considers compact and shape-friendly layouts together.
+- Existing calls remain supported. Rebuild the sheet and its description together when changing packing options.
+
 ## 0.3.0 — 2026-12-07
 
 - Add bottom-left and contact-point placement, deterministic search budgets, exact dimensions and square constraints.

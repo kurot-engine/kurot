@@ -1,8 +1,8 @@
 # @kurot/atlas
 
-**0.3.0** · Deterministic atlas packing and lossless PNG encoding.
+**0.4.0** · Deterministic atlas packing and lossless PNG encoding.
 
-Existing 0.2 callers can keep their options. Search can produce new coordinates,
+Existing 0.2 and 0.3 callers can keep their options. Search can produce new coordinates,
 so regenerate PNG and JSON together. Identical sprites retain independent
 placements unless you enable `deduplicate`.
 
@@ -54,7 +54,7 @@ The `file` option is a PNG basename, resolved relative to the JSON by the consum
 ## Lossless PNG output
 
 `encodePNG(image, { colorMode: 'auto' })` accepts straight RGBA8 and returns PNG
-bytes. Pass the same option to `packPNGAtlas`. Auto compares complete RGBA8 and
+bytes. Pass the same option to `packPNGAtlas`. By default auto compares complete RGBA8 and
 indexed files when possible, including palette overhead, and keeps the smaller.
 Use `rgba` to force RGBA8 or `indexed` to require an exact palette. Indexed mode
 fails with `palette-overflow` above 256 distinct RGBA values. It uses 1, 2, 4 or 8 bits per index and
@@ -62,6 +62,15 @@ retains partial alpha. The default compression compares plain and adaptive row f
 DEFLATE level 6. `compression: 'fast'` uses unfiltered level 1. `'best'`
 keeps both standard streams and tries level 9 with plain, adaptive and Up
 filtering. These budgets change CPU cost and byte count without quantization.
+
+For interactive exports, opt into `sampleColorMode: true`. Standard auto mode
+still checks every RGBA value for palette eligibility. On large eligible pages
+it compresses four evenly spaced bands and accounts for palette overhead.
+If indexed bytes are clearly smaller it skips the full RGBA trial. Small,
+sparse or ambiguous samples fall back to both files. This deterministic
+estimate may miss a smaller RGBA file on atypical artwork and can change the
+winning layout. Leave it off for exhaustive color comparison, including when
+testing tight file budgets. Forced formats, fast and best retain their previous behavior.
 
 Direct encoding preserves all sample bytes, including hidden RGB. Packing first
 clears RGB under zero alpha. Neither path copies source PNG metadata.
@@ -96,6 +105,22 @@ placement. An exact comparison follows hashing. All names and individual
 logical offsets survive. Downstream editors should replace shared images
 by repacking independent sources. Leave this disabled for consumers that
 write pixels in place or require non-overlapping frame records.
+
+## Constrained export (development)
+
+Set `maxArea` to limit output pixels independently of the decoded source budget.
+`maxAspectRatio` bounds the long side divided by the short side. Search may pad
+the short axis and reserves space on the shortlist for a shape-friendly layout.
+`fitsAtlasSize(width, height, options)` applies the same geometry rules to an
+existing page. Callers must check its encoded size separately.
+
+The encoder accepts `maxBytes` and rejects the request if no shortlisted PNG fits.
+For repeated compression previews, call `prepareEncodedAtlas(sources, options)`
+once and invoke the returned function with different compression or byte limits.
+Keep source buffers immutable while the plan lives. Release the plan to free them.
+On overflow, inspect `AtlasError.reason` for `oversized-source`, `insufficient-area`,
+`search-exhausted` or `byte-limit`. Only the first two prove geometric infeasibility.
+Search is bounded and can miss feasible layouts.
 
 ## Pixel example
 

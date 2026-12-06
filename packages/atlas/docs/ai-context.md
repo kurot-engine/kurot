@@ -1,6 +1,6 @@
 # @kurot/atlas — AI context map
 
-Version 0.3.0. Independent build-time
+Version 0.4.0. Independent build-time
 atlas library; no Kurot package dependencies. Private tools/default-ui-assets
 consumes registry 0.1.0 to generate the committed KUI default atlas. No published
 SDK or browser runtime gains an atlas dependency.
@@ -27,7 +27,7 @@ test/
   helpers.ts        Synthetic RGBA sources and pixel access
   pack-atlas.test.ts Pixel geometry, packing invariants, validation
   optimization.test.ts Search, constraints, deduplication and compression budgets
-  optimization.test.ts  Search, sharing, constraints and encoding budgets
+  encoding.test.ts      Sampled PNG selection and exact RGBA checks
   png.test.ts       Codec roundtrip, PNG contract and input limits
 scripts/
   verify-reference.ts Read-only local sample validation with output/report in a new directory
@@ -41,9 +41,12 @@ scripts/
 - `packAtlas(sources, options?)`: in-memory RGBA to AtlasResult (image and data).
 - `AtlasError`, `AtlasErrorCode`: categorized failures.
 - `AtlasImage`, `AtlasSource`, `AtlasOptions`, `AtlasFrame`, `AtlasData`, `AtlasResult`.
-- The portable encoder also exports `encodePNG`, `Compression`, `EncodedAtlas`, `EncodedOptions`, `OptimizationGoal`, `PNGEncodeOptions` and `PNGColorMode`.
+- Standard auto encoding can opt into sampleColorMode for a faster size estimate. Palette eligibility and pixels remain exact. The portable encoder also exports `encodePNG`, `Compression`, `EncodedAtlas`, `EncodedOptions`, `OptimizationGoal`, `PNGEncodeOptions` and `PNGColorMode`.
 - Subpath `@kurot/atlas/png`: `decodePNG`, `encodePNG`, `packPNGAtlas`,
   `PNGAtlasSource`, `PNGAtlasResult`. All synchronous, Node.js >=20; no I/O.
+
+Constrained exports use fitsAtlasSize, prepareEncodedAtlas and optional
+output bounds. See the constrained export section in the README.
 
 ## Non-obvious invariants
 

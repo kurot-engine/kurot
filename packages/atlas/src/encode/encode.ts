@@ -7,10 +7,15 @@ export type PNGColorMode = 'auto' | 'indexed' | 'rgba';
 
 export interface PNGEncodeOptions {
 	/**
-	 * Auto compares complete files. Indexed rejects images with more than 256 exact RGBA values.
+	 * By default auto compares complete files. Indexed rejects images with more than 256 exact RGBA values.
 	 */
 	readonly colorMode?: PNGColorMode;
 	readonly compression?: Compression;
+	/**
+	 * In standard auto mode, allow a sampled size comparison on large images.
+	 * Samples never change pixel values. Disable (default) to compare both complete files.
+	 */
+	readonly sampleColorMode?: boolean;
 }
 
 const crcTable = Uint32Array.from({ length: 256 }, (_, byte) => {
@@ -71,6 +76,38 @@ function rgbaPNG(image: AtlasImage, compression: Compression): Uint8Array {
 }
 
 /**
+ * Compare four evenly spaced bands using the real row filters and Deflate.
+ * The palette is paid once per file, so charge its exact overhead separately.
+ * Require a clear margin. Sampling predicts size only, never palette eligibility.
+ */
+function preferIndexed(image: AtlasImage, rows: Uint8Array, stride: number, palette: Palette): boolean {
+	const { width, height, pixels } = image;
+	const bands = 4;
+	const lines = Math.max(1, Math.floor(16384 / (bands * width)));
+	const sampled = lines * bands;
+	if (height < sampled * 8 || width > 8192) {
+		return false;
+	}
+
+	const rgbaStride = width * 4 + 1;
+	const rgba = new Uint8Array(sampled * rgbaStride);
+	const indices = new Uint8Array(sampled * stride);
+	for (let band = 0; band < bands; band++) {
+		const first = Math.floor(((band + 0.5) * height) / bands - lines / 2);
+		indices.set(rows.subarray(first * stride, (first + lines) * stride), band * lines * stride);
+		for (let line = 0; line < lines; line++) {
+			const start = (first + line) * width * 4;
+			rgba.set(pixels.subarray(start, start + width * 4), (band * lines + line) * rgbaStride + 1);
+		}
+	}
+	const indexedSize = compress(indices, stride, 1, 'standard').length;
+	const rgbaSize = compress(rgba, rgbaStride, 4, 'standard').length;
+	const overhead = 12 + palette.rgb.length + (palette.alpha.length ? 12 + palette.alpha.length : 0);
+	// Sparse samples and near ties are poor predictors. Compare both complete files.
+	return indexedSize >= 512 && (indexedSize + (overhead * sampled) / height) * 1.25 < rgbaSize;
+}
+
+/**
  * Portable, synchronous lossless encoding of straight-alpha RGBA8. No source
  * mutation, color reduction, metadata, Node APIs or canvas premultiplication.
  */
@@ -90,6 +127,9 @@ export function encodePNG(image: AtlasImage, options: PNGEncodeOptions = {}): Ui
 	if (!['fast', 'standard', 'best'].includes(compression)) {
 		throw new AtlasError('invalid-options', 'Unknown compression level.');
 	}
+	if (options.sampleColorMode !== undefined && typeof options.sampleColorMode !== 'boolean') {
+		throw new AtlasError('invalid-options', 'sampleColorMode must be a boolean.');
+	}
 	const mode = options.colorMode ?? 'auto';
 	if (mode === 'rgba') {
 		return rgbaPNG(image, compression);
@@ -105,8 +145,13 @@ export function encodePNG(image: AtlasImage, options: PNGEncodeOptions = {}): Ui
 		return rgbaPNG(image, compression);
 	}
 	const stride = Math.ceil((image.width * palette.depth) / 8) + 1;
-	const indexed = png(image, compress(indexedRows(image, palette, stride), stride, 1, compression), palette);
-	if (mode === 'indexed') {
+	const rows = indexedRows(image, palette, stride);
+	// compress mutates its scratch rows, so sample before encoding the complete image.
+	const indexedOnly =
+		mode === 'indexed' ||
+		(options.sampleColorMode && compression === 'standard' && preferIndexed(image, rows, stride, palette));
+	const indexed = png(image, compress(rows, stride, 1, compression), palette);
+	if (indexedOnly) {
 		return indexed;
 	}
 	const rgba = rgbaPNG(image, compression);

@@ -20,6 +20,14 @@ export type SearchQuality = 'fast' | 'standard' | 'best';
 
 export interface AtlasOptions {
 	/**
+	 * Maximum long side divided by short side. May pad the short side.
+	 */
+	readonly maxAspectRatio?: number;
+	/**
+	 * Output-only area bound, independent of the decoded input budget.
+	 */
+	readonly maxArea?: number;
+	/**
 	 * Deterministic search budget, default standard.
 	 */
 	readonly quality?: SearchQuality;
