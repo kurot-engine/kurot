@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/game",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "symbols": [
     {
       "name": "Ease",
@@ -308,6 +308,12 @@
       "file": "EgretMovieClipDataSet-interface.md",
       "topic": "display",
       "members": [
+        {
+          "name": "gpuPages",
+          "file": "EgretMovieClipDataSet-interface/gpuPages-property.md",
+          "protected": false,
+          "inherited": false
+        },
         {
           "name": "mc",
           "file": "EgretMovieClipDataSet-interface/mc-property.md",
@@ -1491,6 +1497,12 @@
           "inherited": false
         },
         {
+          "name": "gpuPages",
+          "file": "MovieClipAtlas-interface/gpuPages-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "pages",
           "file": "MovieClipAtlas-interface/pages-property.md",
           "protected": false,
@@ -1663,6 +1675,12 @@
           "inherited": false
         },
         {
+          "name": "static loadAtlas",
+          "file": "MovieClipDataFactory-class/static-loadAtlas-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "static loadPages",
           "file": "MovieClipDataFactory-class/static-loadPages-method.md",
           "protected": false,
@@ -1730,6 +1748,50 @@
         {
           "name": "texture",
           "file": "MovieClipFrame-interface/texture-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "MovieClipGpuPage",
+      "kind": "Interface",
+      "file": "MovieClipGpuPage-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "block",
+          "file": "MovieClipGpuPage-interface/block-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "bytes",
+          "file": "MovieClipGpuPage-interface/bytes-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "file",
+          "file": "MovieClipGpuPage-interface/file-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "height",
+          "file": "MovieClipGpuPage-interface/height-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "sha256",
+          "file": "MovieClipGpuPage-interface/sha256-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "width",
+          "file": "MovieClipGpuPage-interface/width-property.md",
           "protected": false,
           "inherited": false
         }

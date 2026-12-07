@@ -19,12 +19,16 @@ export function resolveOptions(options: AtlasOptions): PackingOptions {
 		alphaThreshold: options.alphaThreshold ?? 1,
 		trimMargin: options.trimMargin ?? 1,
 		extrude: options.extrude ?? 1,
+		blockAlignment: options.blockAlignment ?? 1,
 		shapePadding: options.shapePadding ?? 0,
 		borderPadding: options.borderPadding ?? 0,
 		maxPixels: options.maxPixels ?? 16_777_216,
 	};
 	if (!['compact', 'multiple-of-four', 'power-of-two'].includes(resolved.sizeMode)) {
 		throw new AtlasError('invalid-options', 'Unknown sizeMode.');
+	}
+	if (![1, 4, 5, 6].includes(resolved.blockAlignment)) {
+		throw new AtlasError('invalid-options', 'Invalid compression block alignment.');
 	}
 	if (typeof resolved.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]*\.png$/.test(resolved.file)) {
 		throw new AtlasError('invalid-options', 'file must be a PNG basename without directories.');

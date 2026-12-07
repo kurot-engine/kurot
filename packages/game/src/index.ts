@@ -14,6 +14,7 @@ export { ScrollView, ScrollPolicy } from './kurot/display/ScrollView.js';
 export type {
 	EgretMovieClipData,
 	MovieClipAtlas,
+	MovieClipGpuPage,
 	EgretMovieClipDataSet,
 	EgretMovieClipEventData,
 	EgretMovieClipFrameData,
@@ -23,10 +24,7 @@ export type {
 	MovieClipEventType,
 	MovieClipLabel,
 } from './kurot/display/types.js';
-export type {
-	MovieClipTextureParser,
-	MovieClipTextureSource,
-} from './kurot/display/MovieClipTextureParser.js';
+export type { MovieClipTextureParser, MovieClipTextureSource } from './kurot/display/MovieClipTextureParser.js';
 
 // ── Particle ──────────────────────────────────────────────────────────────────
 export { Particle } from './kurot/particle/Particle.js';

@@ -3,6 +3,7 @@ import { MovieClipData } from './MovieClipData.js';
 import { EgretMovieClipTextureParser, type MovieClipTextureParser } from './MovieClipTextureParser.js';
 import type {
 	MovieClipAtlas,
+	MovieClipGpuPage,
 	EgretMovieClipData,
 	EgretMovieClipDataSet,
 	EgretMovieClipFrameData,
@@ -120,6 +121,85 @@ export class MovieClipDataFactory {
 			Object.entries(atlas.regions).map(([key, region]) => [key, sheets[region.page]!]),
 		);
 		return factory;
+	}
+
+	/**
+	 * Load a legacy or paged descriptor. PNG handles follow the caller's cache
+	 * ownership. GPU textures are owned by this lease and retained until disposal.
+	 */
+	public static async loadAtlas(
+		data: MovieClipAtlas | EgretMovieClipDataSet,
+		singlePng: string,
+		options: {
+			png: (file: string) => Promise<Texture>;
+			release: (file: string, texture: Texture) => void;
+			gpu?: (page: MovieClipGpuPage) => Promise<Texture | undefined>;
+			onFallback?: (file: string, error: unknown) => void;
+			signal?: AbortSignal;
+		},
+	): Promise<{ factory: MovieClipDataFactory; dispose: () => void }> {
+		const pages: { file: string; width?: number; height?: number }[] =
+			'pages' in data ? data.pages : [{ file: singlePng }];
+		if ('pages' in data) {
+			validateAtlas(data);
+		}
+		const textures: Texture[] = [];
+		const releases: (() => void)[] = [];
+		const dispose = (): void => {
+			const errors: unknown[] = [];
+			for (const release of releases.splice(0)) {
+				try {
+					release();
+				} catch (error) {
+					errors.push(error);
+				}
+			}
+			if (errors.length) {
+				throw new AggregateError(errors, 'Failed to release MovieClip pages');
+			}
+		};
+		try {
+			// Limit peak memory to one in-flight page. Different animation sets
+			// may still be scheduled concurrently by the owning resource pool.
+			for (const [index, page] of pages.entries()) {
+				options.signal?.throwIfAborted();
+				const variant = data.gpuPages?.[index];
+				let texture: Texture | undefined;
+				if (options.gpu && variant) {
+					try {
+						if (
+							!/^[^/\\?#%:]+\.ktx2$/u.test(variant.file) ||
+							('width' in page && (page.width !== variant.width || page.height !== variant.height))
+						) {
+							throw new Error('Invalid GPU sibling or dimensions');
+						}
+						texture = await options.gpu(variant);
+					} catch (error) {
+						options.signal?.throwIfAborted();
+						options.onFallback?.(page.file, error);
+					}
+				}
+				if (texture) {
+					const owned = texture;
+					releases.push(() => owned.dispose());
+				} else {
+					options.signal?.throwIfAborted();
+					const png = await options.png(page.file);
+					releases.push(() => options.release(page.file, png));
+					texture = png;
+				}
+				textures.push(texture);
+				options.signal?.throwIfAborted();
+			}
+			const factory =
+				'pages' in data
+					? MovieClipDataFactory.fromPages(data, textures)
+					: new MovieClipDataFactory(data, textures[0]);
+			return { factory, dispose };
+		} catch (error) {
+			dispose();
+			throw error;
+		}
 	}
 
 	/** Load all sibling pages before playback. Release acquired handles on failure or explicit disposal. */

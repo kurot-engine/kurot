@@ -1,6 +1,6 @@
 # @kurot/game API
 
-Version: **3.1.0**. Read the installed package's matching documentation.
+Version: **3.2.0**. Read the installed package's matching documentation.
 
 Choose a capability in [topics](topics.md), then open a symbol and only the members needed.
 Parameter/result helpers are in [supporting types](supporting/index.md); machine lookup is in [api-index.json](api-index.json).
@@ -30,6 +30,7 @@ Coverage of declarations and coverage of behavioral comments are reported separa
 | `MovieClipEvent` | Variable | [open](MovieClipEvent-variable.md) |
 | `MovieClipEventType` | TypeAlias | [open](MovieClipEventType-typealias.md) |
 | `MovieClipFrame` | Interface | [open](MovieClipFrame-interface.md) |
+| `MovieClipGpuPage` | Interface | [open](MovieClipGpuPage-interface.md) |
 | `MovieClipLabel` | Interface | [open](MovieClipLabel-interface.md) |
 | `MovieClipTextureParser` | Interface | [open](MovieClipTextureParser-interface.md) |
 | `MovieClipTextureSource` | Interface | [open](MovieClipTextureSource-interface.md) |

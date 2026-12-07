@@ -189,3 +189,55 @@ describe('paged MovieClip ownership', () => {
 		expect(release).toHaveBeenCalledTimes(2);
 	});
 });
+
+describe('optional GPU pages', () => {
+	const page = { file: 'hero.ktx2', block: 4 as const, width: 8, height: 8, bytes: 180, sha256: 'test' };
+	it('uses the original PNG on decode failure and releases the borrowed handle once', async () => {
+		const release = vi.fn(),
+			onFallback = vi.fn(),
+			png = vi.fn(async () => new Texture());
+		const lease = await MovieClipDataFactory.loadAtlas({ gpuPages: [page] }, 'hero.png', {
+			png,
+			release,
+			onFallback,
+			gpu: async () => {
+				throw Error('corrupt');
+			},
+		});
+		expect(onFallback).toHaveBeenCalledOnce();
+		expect(png).toHaveBeenCalledWith('hero.png');
+		lease.dispose();
+		lease.dispose();
+		expect(release).toHaveBeenCalledOnce();
+	});
+	it('rolls back an owned page when the next sibling fails', async () => {
+		const texture = new Texture();
+		const dispose = vi.spyOn(texture, 'dispose');
+		const release = vi.fn();
+		await expect(
+			MovieClipDataFactory.loadAtlas(
+				{
+					format: 'kurot.movieclip',
+					version: 1,
+					clips: {},
+					regions: {},
+					pages: [
+						{ file: 'a.png', width: 8, height: 8 },
+						{ file: 'b.png', width: 8, height: 8 },
+					],
+					gpuPages: [page],
+				},
+				'unused.png',
+				{
+					png: async () => {
+						throw Error('missing');
+					},
+					release,
+					gpu: async () => texture,
+				},
+			),
+		).rejects.toThrow('missing');
+		expect(dispose).toHaveBeenCalledOnce();
+		expect(release).not.toHaveBeenCalled();
+	});
+});

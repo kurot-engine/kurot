@@ -13,3 +13,5 @@ export type {
 export { fitsAtlasSize } from './options.js';
 export { packAtlas } from './pack-atlas.js';
 export { packAtlasPages } from './pages.js';
+export { astcBytes, sharedAstcBlocks } from './gpu.js';
+export type { AstcBlock, GpuPage } from './gpu.js';

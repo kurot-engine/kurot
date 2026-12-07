@@ -78,13 +78,17 @@ function search(
 	limit: number,
 	preferShape: boolean,
 ): AtlasLayout[] {
+	// Every placement starts at an existing rectangle edge. Rounding the
+	// occupied footprint and page inset keeps neighboring cuts in disjoint blocks.
+	const align = (n: number): number => Math.ceil(n / options.blockAlignment) * options.blockAlignment;
+	const inset = align(options.borderPadding);
 	const gap = options.extrude * 2 + options.shapePadding;
 	const items = sources.map(item => ({
 		name: item.source.name,
-		width: item.width + gap,
-		height: item.height + gap,
+		width: align(item.width + gap),
+		height: align(item.height + gap),
 	}));
-	const margin = options.borderPadding * 2;
+	const margin = inset + options.borderPadding;
 	const minW = Math.max(...items.map(item => item.width));
 	const minH = Math.max(...items.map(item => item.height));
 	const maxWidth = options.fixedSize?.width ?? options.maxWidth;
@@ -191,8 +195,8 @@ function search(
 	const candidates = ranking.results();
 	for (const candidate of candidates) {
 		for (const rect of candidate.placements) {
-			rect.x += options.borderPadding;
-			rect.y += options.borderPadding;
+			rect.x += inset;
+			rect.y += inset;
 		}
 	}
 	return candidates;

@@ -4,6 +4,10 @@ All notable changes to `@kurot/game` are documented here.
 
 ---
 
+## 3.2.0 — 2026-12-07
+
+- Add MovieClipDataFactory.loadAtlas for single-page and multi-page animation sets with optional GPU variants, per-page PNG fallback, cancellation and explicit release. The base Core peer stays compatible. The native GPU loader requires Core 3.7 or later.
+
 ## 3.1.0 — 2026-12-07
 
 - Add MovieClipAtlas and MovieClipDataFactory.fromPages/loadPages. Validate page references, load all textures before playback and release partial acquisitions on failure. Legacy MovieClip construction and the Core peer range remain unchanged.

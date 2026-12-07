@@ -1,6 +1,6 @@
 {
 	"name": "@kurot/core",
-	"version": "3.6.0",
+	"version": "3.7.0",
 	"description": "TypeScript 2D web game engine — WebGL multi-texture batching, instruction-driven rendering, display objects, text and resources",
 	"author": "Kelvin <kyia.x52@gmail.com>",
 	"license": "MIT",
@@ -9,6 +9,11 @@
 	"module": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"exports": {
+		"./gpu": {
+			"types": "./dist/gpu/index.d.ts",
+			"import": "./dist/gpu/index.js"
+		},
+		"./gpu/worker": "./dist/gpu/worker.js",
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
@@ -21,7 +26,8 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "tsc --build && npm run build:types",
+		"build": "tsc --build && npm run build:types && npm run build:worker",
+		"build:worker": "esbuild src/gpu/worker.ts --bundle --format=esm --target=es2022 --legal-comments=inline --outfile=dist/gpu/worker.js",
 		"build:types": "tsc --emitDeclarationOnly --declaration --declarationMap",
 		"dev": "tsc --watch",
 		"clean": "rm -rf dist",
@@ -72,6 +78,7 @@
 	},
 	"dependencies": {
 		"@cto.af/linebreak": "4.0.3",
-		"@kurot/bitmap-font": "^0.1.0"
+		"@kurot/bitmap-font": "^0.1.0",
+		"zstddec": "0.3.4"
 	}
 }

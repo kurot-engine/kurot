@@ -110,14 +110,7 @@ export class BitmapData {
 			return;
 		}
 		bitmapData.contentVersion++;
-		const list = BitmapData._displayList.get(bitmapData);
-		if (!list) {
-			return;
-		}
-		for (const node of list) {
-			node.$renderDirty = true;
-			node.$markDirty();
-		}
+		BitmapData.markUsersDirty(bitmapData);
 	}
 
 	/**
@@ -137,6 +130,17 @@ export class BitmapData {
 			node.$markDirty();
 		}
 		BitmapData._displayList.delete(bitmapData);
+	}
+
+	private static markUsersDirty(bitmapData: BitmapData): void {
+		const list = BitmapData._displayList.get(bitmapData);
+		if (!list) {
+			return;
+		}
+		for (const node of list) {
+			node.$renderDirty = true;
+			node.$markDirty();
+		}
 	}
 
 	// ── Instance fields ───────────────────────────────────────────────────────
@@ -185,6 +189,7 @@ export class BitmapData {
 
 	private _source?: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer;
 	private _textureDisposer?: () => void;
+	private _minification: 'linear' | 'mipmap' | 'trilinear' = 'linear';
 
 	// ── Constructor ───────────────────────────────────────────────────────────
 
@@ -205,16 +210,29 @@ export class BitmapData {
 	// ── Getters / Setters ─────────────────────────────────────────────────────
 
 	/**
+	 * WebGL minification for the entire shared page. The default is linear.
+	 * Mipmap selects the nearest level with bilinear sampling. Trilinear blends
+	 * adjacent levels. Only opt in for isolated images or mip-safe pages.
+	 * Unsmoothed draws still use nearest. Canvas, video and non-power-of-two
+	 * WebGL 1 sources retain their ordinary sampling. Invalidate edited canvases.
+	 */
+	public get minification(): 'linear' | 'mipmap' | 'trilinear' {
+		return this._minification;
+	}
+
+	public set minification(value: 'linear' | 'mipmap' | 'trilinear') {
+		if (this._minification !== value) {
+			this._minification = value;
+			BitmapData.markUsersDirty(this);
+		}
+	}
+
+	/**
 	 * Underlying pixels or encoded data. Replacement does not dispose the previous
 	 * source, update dimensions, or invalidate an existing upload.
 	 */
 	public get source():
-		| HTMLImageElement
-		| HTMLCanvasElement
-		| HTMLVideoElement
-		| ImageBitmap
-		| ArrayBuffer
-		| undefined {
+		HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer | undefined {
 		return this._source;
 	}
 	public set source(

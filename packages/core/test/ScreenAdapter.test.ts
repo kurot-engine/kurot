@@ -74,3 +74,50 @@ describe('ScreenAdapter resolution', () => {
 		adapter.dispose();
 	});
 });
+
+it('tracks DPR changes, re-arms the query and detaches on fixed density or disposal', () => {
+	const canvas = document.createElement('canvas');
+	const container = document.createElement('div');
+	container.append(canvas);
+	Object.defineProperties(container, { clientWidth: { value: 320 }, clientHeight: { value: 180 } });
+	const updateStageSize = vi.fn();
+	const player = {
+		stage: { scaleMode: StageScaleMode.SHOW_ALL, setScreenAdapter: vi.fn() },
+		updateStageSize,
+	} as unknown as Player;
+	const queries: EventTarget[] = [];
+	vi.stubGlobal(
+		'matchMedia',
+		vi.fn(() => {
+			const query = new EventTarget();
+			queries.push(query);
+			return query;
+		}),
+	);
+	vi.stubGlobal('devicePixelRatio', 1);
+	try {
+		const adapter = new ScreenAdapter(
+			player,
+			canvas,
+			{ updateScale: vi.fn() } as unknown as TouchHandler,
+			640,
+			360,
+			{},
+		);
+		vi.stubGlobal('devicePixelRatio', 2.5);
+		queries[0].dispatchEvent(new Event('change'));
+		expect(updateStageSize).toHaveBeenLastCalledWith(640, 360, 800, 450);
+		expect(queries).toHaveLength(2);
+		adapter.resolution = 2.5;
+		expect(adapter.resolutionPolicy).toBeUndefined();
+		queries[1].dispatchEvent(new Event('change'));
+		expect(queries).toHaveLength(2);
+		adapter.resolutionPolicy = { maxResolution: 2 };
+		expect(adapter.resolution).toBe(2);
+		adapter.dispose();
+		queries[2].dispatchEvent(new Event('change'));
+		expect(queries).toHaveLength(3);
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});

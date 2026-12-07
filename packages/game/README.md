@@ -2,7 +2,9 @@
 
 Game extensions for [@kurot/core](https://github.com/kurot-engine/kurot/tree/main/packages/core): chainable Tween animation, externally scheduled MovieClip playback, and common UI/network helpers.
 
-> **Package version: 3.1.0 (published on npm).** Requires `@kurot/core@^3.0.0`. Targets ES2022 + evergreen browsers, same as core.
+> **Package version: 3.2.0 (published on npm).** Requires `@kurot/core@^3.0.0`. Targets ES2022 + evergreen browsers, same as core.
+
+See [GPU pages](docs/gpu-pages.md) for MovieClipDataFactory.loadAtlas and PNG fallback. The optional native ASTC loader requires Core 3.7 or later.
 
 ## Callback ownership
 

@@ -1,6 +1,6 @@
 # Player
 
-Package: `@kurot/core@3.6.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.7.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class Player implements Renderable
@@ -21,9 +21,13 @@ Related types: [Renderable](Renderable-interface.md).
 | `framebufferPoolBytes` | public | [open](Player-class/framebufferPoolBytes-accessor.md) |
 | `framebufferPoolSize` | public | [open](Player-class/framebufferPoolSize-accessor.md) |
 | `isWebGL` | public | [open](Player-class/isWebGL-accessor.md) |
+| `maxRenderDimension` | public | [open](Player-class/maxRenderDimension-accessor.md) |
+| `textureContext` | public | [open](Player-class/textureContext-accessor.md) |
 | `destroy` | public | [open](Player-class/destroy-method.md) |
+| `getFrameStats` | public | [open](Player-class/getFrameStats-method.md) |
 | `pause` | public | [open](Player-class/pause-method.md) |
 | `render` | public | [open](Player-class/render-method.md) |
+| `setFrameStatsWindow` | public | [open](Player-class/setFrameStatsWindow-method.md) |
 | `start` | public | [open](Player-class/start-method.md) |
 | `stop` | public | [open](Player-class/stop-method.md) |
 | `updateStageSize` | public | [open](Player-class/updateStageSize-method.md) |

@@ -1,6 +1,6 @@
 # @kurot/atlas — AI context map
 
-Version 0.5.0. Independent build-time
+Version 0.6.0. Independent build-time
 atlas library; no Kurot package dependencies. Private tools/default-ui-assets
 consumes registry 0.1.0 to generate the committed KUI default atlas. No published
 SDK or browser runtime gains an atlas dependency.
@@ -88,3 +88,5 @@ Build and test from packages/atlas with pnpm; tests typecheck separately.
 Every new exported function has an explicit return type. Keep new source files
 under 300 lines and follow root docs/code-rules.md. Tests must remain self-contained;
 the local ui-tps directories are read-only reference material, not CI dependencies.
+
+See [GPU pages](gpu.md) for the native offline encoder, block isolation and page metadata.

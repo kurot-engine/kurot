@@ -7,7 +7,7 @@ unfamiliar with Kurot does not need to re-derive the architecture from
 scratch each session. It describes the current source and public exports;
 internal plans and reviews are not required context.
 
-Package identity: `@kurot/game@3.1.0`, published on npm. Peer-depends on `@kurot/core@^3.0.0`.
+Package identity: `@kurot/game@3.2.0`, published on npm. Peer-depends on `@kurot/core@^3.0.0`.
 
 Source root: `src/kurot/`. Public API: `src/index.ts` groups exports into
 tween / display / particle / net — see §4.
@@ -223,3 +223,5 @@ ticker-registration behavior from one subsystem to the other.
 | Change scroll physics                    | `display/ScrollView.ts` — check both `_applyResistance` (drag) and the spring correction in `_handleEnterFrame` (release)                                      |
 | Add a new particle physics model         | `particle/ParticleSystem.ts` (template base), model on `particle/GravityParticleSystem.ts`'s `initParticle`/`advanceParticle` override pattern                 |
 | Debug a stuck/never-completing URLLoader | Check which core loader `dataFormat` routes to (`URLLoader.ts`), verify listeners are on `Event.COMPLETE`/`IOErrorEvent.IO_ERROR`, not polling internal fields |
+
+See [optional GPU pages](gpu-pages.md) for loadAtlas and ownership.

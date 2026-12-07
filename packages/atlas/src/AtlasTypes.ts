@@ -74,6 +74,10 @@ export interface AtlasOptions {
 	 */
 	readonly extrude?: number;
 	/**
+	 * Isolate extruded rectangles on a compression block grid. Does not resize sprites.
+	 */
+	readonly blockAlignment?: 1 | 4 | 5 | 6;
+	/**
 	 * Additional empty pixels after the extruded rectangle on its right and bottom, default 0.
 	 */
 	readonly shapePadding?: number;

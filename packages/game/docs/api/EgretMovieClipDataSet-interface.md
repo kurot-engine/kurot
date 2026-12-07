@@ -1,6 +1,6 @@
 # EgretMovieClipDataSet
 
-Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
 
 ```ts
 interface EgretMovieClipDataSet
@@ -13,5 +13,6 @@ mc maps animation names to timelines; res maps frame resource names to atlas reg
 
 | Member | Scope | Reference |
 | --- | --- | --- |
+| `gpuPages` | public | [open](EgretMovieClipDataSet-interface/gpuPages-property.md) |
 | `mc` | public | [open](EgretMovieClipDataSet-interface/mc-property.md) |
 | `res` | public | [open](EgretMovieClipDataSet-interface/res-property.md) |

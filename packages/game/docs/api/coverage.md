@@ -1,6 +1,6 @@
 # @kurot/game API coverage
 
-Version: 3.1.0. Public export names: 34. Public/protected member entries: 485.
+Version: 3.2.0. Public export names: 35. Public/protected member entries: 494.
 
 Missing declaration references: **0**. Inventory is independently read through the TypeScript checker.
 

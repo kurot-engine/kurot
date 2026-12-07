@@ -1,6 +1,6 @@
 # @kurot/atlas
 
-**0.5.0** · Deterministic atlas packing and lossless PNG encoding.
+**0.6.0** · Deterministic packing, lossless PNG and optional native ASTC pages.
 
 Existing 0.2 and 0.3 callers can keep their options. Search can produce new coordinates,
 so regenerate PNG and JSON together. Identical sprites retain independent
@@ -250,3 +250,5 @@ Within 1% it prefers playback order. This is a heuristic. Deduplication keeps
 aliases together. The total source pixel guard still applies, size constraints
 apply to each page, and maxBytes covers the combined PNGs. A sprite that cannot
 fit on its own fails the export. Existing single-sheet APIs still reject overflow.
+
+GPU page encoding and optional block isolation are documented in [GPU pages](docs/gpu.md).

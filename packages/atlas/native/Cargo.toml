@@ -1,0 +1,11 @@
+[package]
+name = "kurot-atlas-gpu"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+ctt-astcenc = "=0.6.1"
+png = "0.18"
+zstd = "0.13"

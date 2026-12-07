@@ -31,6 +31,26 @@ its changes in its own CHANGELOG.md.
 - Verified integrity `sha512-p/nNbIzBmcMf2YqBTyEw0mS734FqG9VtM78AI8+dno3uXJb8Xa9Xi0VyL0ALaLvVwoB3ey+sg35K573MUmBTaA==`.
 - Compact packing and automatic lossless PNG selection are now the defaults. See the [migration notes](packages/atlas/README.md). No runtime SDK, peer, example or template upgrade is required. The independent default UI asset generator retains its 0.1.0 pin.
 
+## 2026-12-04 — Prepare Core 3.7.0 locally
+
+- Add opt-in device density limits, shared WebGL page minification and rolling
+  frame diagnostics. See the [Core changelog](packages/core/CHANGELOG.md) and
+  [render quality guide](packages/core/docs/render-quality.md). Existing defaults
+  remain compatible. Video atlas decoding and GPU alpha reconstruction are
+  outside this release.
+- Game, DragonBones, UI, UI Runtime and the separately maintained Spine 4.0–4.3
+  packages accept 3.7.0 under their existing Core peer ranges. Keep compatible
+  development baselines and lockfiles. Consumers using the new APIs need an
+  installed Core >= 3.7.0. Demo and game allow a lock refresh, star-catcher
+  requires an explicit pin change, and CLI templates resolve latest on install.
+- Verify a clean build, 1,193 unit tests, 193 browser regressions, stage and
+  background checks, API documentation, packaged examples and benchmark smoke.
+  The smoke run had no machine-specific performance threshold. Repeat packing
+  produced identical bytes. Physical phone performance remains unverified.
+- Exercise the local archive in an isolated Hackers copy. Leave existing
+  applications, templates and SDK versions unchanged. No registry publication
+  or release tag is recorded for this preparation.
+
 ## 2026-11-11 — Examples and Templates adopt Core 3.6.0 / UI 5.3.0 / CLI 5.2.0
 
 - Verify npm latest and adopt Core 3.6.0 and CLI 5.2.0 in demo, game and

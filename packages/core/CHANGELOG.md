@@ -4,6 +4,19 @@ All notable changes to `@kurot/core` are documented here.
 
 ---
 
+## 3.7.0 — 2026-12-07
+
+- Add the optional @kurot/core/gpu entry point, Player.textureContext and native ASTC upload with integrity checks, worker decompression and context restoration.
+
+- Add optional device density tracking with ratio, area and dimension limits.
+  Fixed resolution and the existing startup cap remain available.
+- Add per-page WebGL mipmap and trilinear minification. Reuse generated
+  levels across views and rebuild after mutable uploads or context restoration.
+- Add opt-in rolling render intervals and snapshots of backing size, WebGL
+  uploads and mip builds. Collection stops on player destruction.
+- Existing callers need no migration. See [render quality](docs/render-quality.md)
+  for atlas restrictions, video behavior and measurement boundaries.
+
 ## 3.6.0 — 2026-11-11
 
 Source release preparation; npm publication and artifact verification are

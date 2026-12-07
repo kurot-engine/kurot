@@ -1,3 +1,4 @@
+import { fitResolution, validatePolicy, type ResolutionPolicy } from './resolution-policy.js';
 import { StageScaleMode } from '../display/enums/StageScaleMode.js';
 import { Player } from './Player.js';
 import { TouchHandler } from './TouchHandler.js';
@@ -22,6 +23,8 @@ export class ScreenAdapter {
 	private _contentWidth: number;
 	private _contentHeight: number;
 	private _resolution: number;
+	private _policy?: ResolutionPolicy;
+	private _densityQuery?: MediaQueryList;
 
 	// ── Constructor ───────────────────────────────────────────────────────────
 
@@ -31,14 +34,21 @@ export class ScreenAdapter {
 		touchHandler: TouchHandler,
 		contentWidth: number,
 		contentHeight: number,
-		resolution = 1,
+		resolution: number | ResolutionPolicy = 1,
 	) {
 		this._player = player;
 		this._canvas = canvas;
 		this._touchHandler = touchHandler;
 		this._contentWidth = contentWidth;
 		this._contentHeight = contentHeight;
-		this._resolution = Number.isFinite(resolution) && resolution > 0 ? resolution : 1;
+		this._resolution = 1;
+		if (typeof resolution === 'number') {
+			this._resolution = Number.isFinite(resolution) && resolution > 0 ? resolution : 1;
+		} else {
+			validatePolicy(resolution);
+			this._policy = Object.freeze({ ...resolution });
+			this.watchDensity();
+		}
 
 		window.addEventListener('resize', this.onResize);
 		this._player.stage.setScreenAdapter(this);
@@ -61,12 +71,36 @@ export class ScreenAdapter {
 	}
 
 	/**
-	 * Changes the backing-store pixel density and immediately resizes the renderer.
+	 * Sets fixed density, stops device tracking and immediately resizes the renderer.
 	 */
 	public set resolution(value: number) {
 		const resolution = Number.isFinite(value) && value > 0 ? value : 1;
-		if (this._resolution === resolution) return;
+		if (!this._policy && this._resolution === resolution) {
+			return;
+		}
+		this._policy = undefined;
+		this.watchDensity();
 		this._resolution = resolution;
+		this.updateScreenSize();
+	}
+
+	/** Active immutable device policy, or undefined when density is fixed. */
+	public get resolutionPolicy(): ResolutionPolicy | undefined {
+		return this._policy;
+	}
+
+	/**
+	 * Applies device-relative limits immediately. Assign undefined to restore
+	 * the createPlayer default (current device ratio capped at two, then fixed).
+	 */
+	public set resolutionPolicy(value: ResolutionPolicy | undefined) {
+		if (value === undefined) {
+			this.resolution = Math.min(window.devicePixelRatio || 1, 2);
+			return;
+		}
+		validatePolicy(value);
+		this._policy = Object.freeze({ ...value });
+		this.watchDensity();
 		this.updateScreenSize();
 	}
 
@@ -89,15 +123,20 @@ export class ScreenAdapter {
 
 		this._canvas.style.width = size.displayWidth + 'px';
 		this._canvas.style.height = size.displayHeight + 'px';
-		const renderWidth = Math.max(1, Math.round(size.displayWidth * this._resolution));
-		const renderHeight = Math.max(1, Math.round(size.displayHeight * this._resolution));
+		const fitted = this._policy
+			? fitResolution(
+					size.displayWidth,
+					size.displayHeight,
+					window.devicePixelRatio,
+					this._policy,
+					this._player.maxRenderDimension,
+				)
+			: undefined;
+		this._resolution = fitted?.resolution ?? this._resolution;
+		const renderWidth = fitted?.width ?? Math.max(1, Math.round(size.displayWidth * this._resolution));
+		const renderHeight = fitted?.height ?? Math.max(1, Math.round(size.displayHeight * this._resolution));
 
-		this._player.updateStageSize(
-			size.stageWidth,
-			size.stageHeight,
-			renderWidth,
-			renderHeight,
-		);
+		this._player.updateStageSize(size.stageWidth, size.stageHeight, renderWidth, renderHeight);
 
 		Capabilities.boundingClientWidth = size.displayWidth;
 		Capabilities.boundingClientHeight = size.displayHeight;
@@ -111,9 +150,24 @@ export class ScreenAdapter {
 
 	public dispose(): void {
 		window.removeEventListener('resize', this.onResize);
+		this._densityQuery?.removeEventListener('change', this.onDensityChange);
+		this._densityQuery = undefined;
 	}
 
 	// ── Private methods ───────────────────────────────────────────────────────
+
+	private watchDensity(): void {
+		this._densityQuery?.removeEventListener('change', this.onDensityChange);
+		this._densityQuery = this._policy
+			? window.matchMedia?.('(resolution: ' + window.devicePixelRatio + 'dppx)')
+			: undefined;
+		this._densityQuery?.addEventListener('change', this.onDensityChange);
+	}
+
+	private onDensityChange = (): void => {
+		this.watchDensity();
+		this.updateScreenSize();
+	};
 
 	private onResize = (): void => {
 		this.updateScreenSize();

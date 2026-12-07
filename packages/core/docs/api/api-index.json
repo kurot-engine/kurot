@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/core",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "symbols": [
     {
       "name": "AnalyzerBase",
@@ -941,6 +941,12 @@
         {
           "name": "width",
           "file": "BitmapData-class/width-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "minification",
+          "file": "BitmapData-class/minification-accessor.md",
           "protected": false,
           "inherited": false
         },
@@ -4694,6 +4700,68 @@
       ]
     },
     {
+      "name": "FrameStats",
+      "kind": "Interface",
+      "file": "FrameStats-interface.md",
+      "topic": "player",
+      "members": [
+        {
+          "name": "height",
+          "file": "FrameStats-interface/height-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "longFrames",
+          "file": "FrameStats-interface/longFrames-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "mipmapBuilds",
+          "file": "FrameStats-interface/mipmapBuilds-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "p50Ms",
+          "file": "FrameStats-interface/p50Ms-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "p95Ms",
+          "file": "FrameStats-interface/p95Ms-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "p99Ms",
+          "file": "FrameStats-interface/p99Ms-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "samples",
+          "file": "FrameStats-interface/samples-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textureUploads",
+          "file": "FrameStats-interface/textureUploads-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "width",
+          "file": "FrameStats-interface/width-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
       "name": "getFontString",
       "kind": "Function",
       "file": "getFontString-function.md",
@@ -6668,6 +6736,12 @@
           "inherited": false
         },
         {
+          "name": "resolutionPolicy",
+          "file": "KurotOptions-interface/resolutionPolicy-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "scaleMode",
           "file": "KurotOptions-interface/scaleMode-property.md",
           "protected": false,
@@ -7817,8 +7891,26 @@
           "inherited": false
         },
         {
+          "name": "maxRenderDimension",
+          "file": "Player-class/maxRenderDimension-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textureContext",
+          "file": "Player-class/textureContext-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "destroy",
           "file": "Player-class/destroy-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "getFrameStats",
+          "file": "Player-class/getFrameStats-method.md",
           "protected": false,
           "inherited": false
         },
@@ -7831,6 +7923,12 @@
         {
           "name": "render",
           "file": "Player-class/render-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "setFrameStatsWindow",
+          "file": "Player-class/setFrameStatsWindow-method.md",
           "protected": false,
           "inherited": false
         },
@@ -8768,6 +8866,32 @@
       "members": []
     },
     {
+      "name": "ResolutionPolicy",
+      "kind": "Interface",
+      "file": "ResolutionPolicy-interface.md",
+      "topic": "player",
+      "members": [
+        {
+          "name": "maxDimension",
+          "file": "ResolutionPolicy-interface/maxDimension-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "maxPixels",
+          "file": "ResolutionPolicy-interface/maxPixels-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "maxResolution",
+          "file": "ResolutionPolicy-interface/maxResolution-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
       "name": "resolveResourceUrl",
       "kind": "Function",
       "file": "resolveResourceUrl-function.md",
@@ -9426,6 +9550,12 @@
         {
           "name": "resolution",
           "file": "ScreenAdapter-class/resolution-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "resolutionPolicy",
+          "file": "ScreenAdapter-class/resolutionPolicy-accessor.md",
           "protected": false,
           "inherited": false
         },

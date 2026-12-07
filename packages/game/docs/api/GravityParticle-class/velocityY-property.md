@@ -1,6 +1,6 @@
 # velocityY
 
-Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
 
 ```ts
 velocityY: number;

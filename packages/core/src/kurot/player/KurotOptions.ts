@@ -1,3 +1,4 @@
+import type { ResolutionPolicy } from './resolution-policy.js';
 import type { LifecycleOptions } from './SystemTicker.js';
 import type { StageScaleMode } from '../display/enums/StageScaleMode.js';
 import type { OrientationMode } from '../display/enums/OrientationMode.js';
@@ -42,6 +43,12 @@ export interface KurotOptions extends LifecycleOptions {
 	 * GPU memory use. Set this explicitly to override the automatic value.
 	 */
 	resolution?: number;
+
+	/**
+	 * Tracks device density on resize and display changes. An empty object uses
+	 * native density within WebGL limits. Mutually exclusive with resolution.
+	 */
+	resolutionPolicy?: ResolutionPolicy;
 
 	/**
 	 * Screen orientation mode. Falls back to data-orientation, then 'auto'.

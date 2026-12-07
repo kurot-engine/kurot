@@ -14,6 +14,9 @@ importers:
       '@kurot/bitmap-font':
         specifier: ^0.1.0
         version: 0.1.0
+      zstddec:
+        specifier: 0.3.4
+        version: 0.3.4
     devDependencies:
       '@playwright/test':
         specifier: 1.62.1
@@ -753,6 +756,9 @@ packages:
       utf-8-validate:
         optional: true
 
+  zstddec@0.3.4:
+    resolution: {integrity: sha512-3Y/NMP6MNdp9b0fWhjCUGiybog7RC3EbUSIJLWnfjylOvnbuGykeu4zYUuH4IRLy5xI7NytXTHN3CWQKIN3cSg==}
+
 snapshots:
 
   '@cto.af/linebreak@4.0.3':
@@ -1278,3 +1284,5 @@ snapshots:
       stackback: 0.0.2
 
   ws@8.20.0: {}
+
+  zstddec@0.3.4: {}

@@ -1,8 +1,10 @@
 # @kurot/core
 
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
-for browser games. Source version: **3.6.0**. Publication is tracked in the
+for browser games. Source version: **3.7.0**. Publication is tracked in the
 [repository changelog](../../CHANGELOG.md).
+
+See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
 
 Start with the [game authoring guide](docs/game-authoring.md),
 [API topics](docs/api/topics.md) or [symbol index](docs/api/index.md). Read only
@@ -12,6 +14,7 @@ and docs without requiring the engine source.
 | Contract | Guide |
 | --- | --- |
 | Text wrapping, alignment, measurement and fonts | [Text layout](docs/text-layout.md) |
+| Backing resolution, mipmaps and frame statistics | [Render quality](docs/render-quality.md) |
 | Texture units, density and atlas frames | [Texture density](docs/texture-density.md) |
 | Bitmap scale, repeat and clip | [Bitmap fill](docs/bitmap-fill.md) |
 | Audio time units, loops and channel cleanup | [Audio playback](docs/audio-playback.md) |
@@ -140,8 +143,12 @@ The package includes the generated API reference and game authoring guide.
 Core 3 supports canvas stage-attribute startup.
 
 ```bash
-pnpm add @kurot/core@^3.6.0
+pnpm add @kurot/core@3
 ```
+
+The new [render quality controls](docs/render-quality.md) require Core 3.7.0 or later.
+Check the installed version when using a registry release. Existing projects
+keep their density and sampling defaults. Frame collection is opt-in.
 
 Core depends on `@kurot/bitmap-font ^0.1.0` for bitmap-font data and shared
 layout. Package installation resolves this dependency from npm. Install other

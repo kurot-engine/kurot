@@ -1,3 +1,5 @@
+import { FrameWindow, type FrameStats } from './frame-stats.js';
+import { Event } from '../events/Event.js';
 import { Stage } from '../display/Stage.js';
 import { DisplayObject } from '../display/DisplayObject.js';
 import { DisplayObjectContainer } from '../display/DisplayObjectContainer.js';
@@ -28,6 +30,8 @@ export class Player implements Renderable {
 		totalRenderTimeMs: 0,
 	};
 
+	private readonly _canvas: HTMLCanvasElement;
+	private _window?: FrameWindow;
 	private _isPlaying = false;
 	private _destroyed = false;
 	private _root?: DisplayObject;
@@ -43,6 +47,7 @@ export class Player implements Renderable {
 
 	// ── Constructor ───────────────────────────────────────────────────────────
 	public constructor(canvas: HTMLCanvasElement, stage?: Stage) {
+		this._canvas = canvas;
 		this.stage = stage ?? new Stage();
 
 		try {
@@ -73,6 +78,13 @@ export class Player implements Renderable {
 		this._canvas2dRenderer = new CanvasRenderer();
 	}
 
+	/**
+	 * Upload target for optional GPU texture loaders. Canvas players have no target.
+	 */
+	public get textureContext(): WebGLRenderContext | undefined {
+		return this._webglContext;
+	}
+
 	public get isWebGL(): boolean {
 		return !!this._webglRenderer;
 	}
@@ -85,6 +97,43 @@ export class Player implements Renderable {
 	/** Estimated GPU bytes retained by the reusable blur framebuffer pool. */
 	public get framebufferPoolBytes(): number {
 		return this._webglContext?.blurFramebufferPoolBytes ?? 0;
+	}
+
+	/**
+	 * Conservative square backing limit for device policies. Canvas 2D has no
+	 * portable query and returns undefined. Supply an application pixel budget.
+	 */
+	public get maxRenderDimension(): number | undefined {
+		return this._webglContext?.maxRenderDimension;
+	}
+
+	/**
+	 * Starts a fresh rolling interval window (1–3600 samples). Pass zero to
+	 * disable it. Sampling is off by default. Explicit pause and stage
+	 * deactivation skip the gap before the next render.
+	 */
+	public setFrameStatsWindow(samples: number): void {
+		this._window = samples === 0 ? undefined : new FrameWindow(samples);
+		this.stage.removeEventListener(Event.DEACTIVATE, this.interruptStats);
+		this.stage.removeEventListener(Event.ACTIVATE, this.interruptStats);
+		if (this._window) {
+			this.stage.addEventListener(Event.DEACTIVATE, this.interruptStats);
+			this.stage.addEventListener(Event.ACTIVATE, this.interruptStats);
+		}
+	}
+
+	/**
+	 * Returns a snapshot or undefined when disabled. Percentiles are computed
+	 * on demand, so query at HUD cadence. Intervals include browser scheduling
+	 * and game work. They do not measure GPU completion or video drops.
+	 */
+	public getFrameStats(): FrameStats | undefined {
+		return this._window?.snapshot(
+			this._canvas.width,
+			this._canvas.height,
+			this._webglContext?.textureUploads ?? 0,
+			this._webglContext?.mipmapBuilds ?? 0,
+		);
 	}
 
 	public start(root?: DisplayObject): void {
@@ -108,6 +157,7 @@ export class Player implements Renderable {
 	public pause(): void {
 		if (!this._isPlaying) return;
 		this._isPlaying = false;
+		this.interruptStats();
 		ticker.removePlayer(this);
 	}
 
@@ -119,6 +169,7 @@ export class Player implements Renderable {
 			return;
 		}
 		this._destroyed = true;
+		this.setFrameStatsWindow(0);
 		this.pause();
 		this._webglContext?.dispose();
 		this._canvas2dRenderer?.releaseBackdropResources();
@@ -165,17 +216,14 @@ export class Player implements Renderable {
 
 	public render(_triggerByFrame: boolean, _costTicker: number): void {
 		const t0 = performance.now();
+		this._window?.record(t0);
 
 		if (this._webglBuffer && this._webglRenderer) {
 			this._webglBuffer.clear();
 			this.perf.drawCalls = this._webglRenderer.render(this.stage, this._webglBuffer, this._renderMatrix);
 		} else if (this._canvas2dBuffer && this._canvas2dRenderer) {
 			this._canvas2dBuffer.clear();
-			this.perf.drawCalls = this._canvas2dRenderer.render(
-				this.stage,
-				this._canvas2dBuffer,
-				this._renderMatrix,
-			);
+			this.perf.drawCalls = this._canvas2dRenderer.render(this.stage, this._canvas2dBuffer, this._renderMatrix);
 		}
 
 		const renderTime = performance.now() - t0;
@@ -203,4 +251,8 @@ export class Player implements Renderable {
 		this.perf.avgDrawCalls = this.perf.drawCalls;
 		this.perf.avgRenderTimeMs = this.perf.totalRenderTimeMs / this.perf.frameCount;
 	}
+
+	private readonly interruptStats = (): void => {
+		this._window?.interrupt();
+	};
 }

@@ -1,6 +1,6 @@
 # MovieClipDataFactory
 
-Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class MovieClipDataFactory
@@ -21,4 +21,5 @@ Creates runtime clips from a legacy sheet or a versioned Kurot atlas.
 | `clearCache` | public | [open](MovieClipDataFactory-class/clearCache-method.md) |
 | `generateMovieClipData` | public | [open](MovieClipDataFactory-class/generateMovieClipData-method.md) |
 | `static fromPages` | public | [open](MovieClipDataFactory-class/static-fromPages-method.md) |
+| `static loadAtlas` | public | [open](MovieClipDataFactory-class/static-loadAtlas-method.md) |
 | `static loadPages` | public | [open](MovieClipDataFactory-class/static-loadPages-method.md) |

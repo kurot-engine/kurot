@@ -3,6 +3,9 @@ export { Player } from './Player.js';
 export { createPlayer, type KurotApp } from './createPlayer.js';
 export type { KurotOptions } from './KurotOptions.js';
 
+export type { ResolutionPolicy } from './resolution-policy.js';
+export type { FrameStats } from './frame-stats.js';
+
 // ── Ticker ────────────────────────────────────────────────────────────────────
 export {
 	SystemTicker,

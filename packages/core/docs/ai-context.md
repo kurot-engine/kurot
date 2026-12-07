@@ -3,11 +3,11 @@
 For game work, read [game authoring](game-authoring.md). For API lookup, use
 [topics](api/topics.md) and the [symbol/member index](api/index.md). The map
 below describes SDK maintenance; source and public exports are authoritative.
-Use [text layout](text-layout.md), [texture density](texture-density.md),
+Use [render quality](render-quality.md), [text layout](text-layout.md), [texture density](texture-density.md),
 [audio playback](audio-playback.md) and [centered flips](../../../docs/centered-flips.md)
 when changing those contracts.
 
-Package identity: `@kurot/core@3.6.0`. It provides Kurot's
+Package identity: `@kurot/core@3.7.0`. It provides Kurot's
 scene graph, events, rendering, text, resource, network and media runtime. Rendering uses a
 flat `InstructionSet + RenderPipe` pipeline. ES2022 / evergreen browsers only
 with `strict: true`. Two
@@ -359,3 +359,5 @@ ImageLoader and media/resource audio use it; keys/descriptors stay logical.
 Native fetch/FontFace and Theme config need an explicit resolveResourceUrl call.
 No metadata means unchanged development URLs; JS, remote URLs, POST and APIs
 outside resource/ are preserved. See [resource URL resolution](resource.md#url-resolution).
+
+Optional GPU pages, upload ownership and Worker packaging are covered in [GPU textures](gpu-textures.md).

@@ -1,6 +1,6 @@
 # KurotOptions
 
-Package: `@kurot/core@3.6.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.7.0`. Generated from public declarations and JSDoc.
 
 ```ts
 interface KurotOptions extends LifecycleOptions
@@ -25,4 +25,5 @@ Related types: [LifecycleOptions](LifecycleOptions-interface.md).
 | `maxTouches` | public | [open](KurotOptions-interface/maxTouches-property.md) |
 | `orientation` | public | [open](KurotOptions-interface/orientation-property.md) |
 | `resolution` | public | [open](KurotOptions-interface/resolution-property.md) |
+| `resolutionPolicy` | public | [open](KurotOptions-interface/resolutionPolicy-property.md) |
 | `scaleMode` | public | [open](KurotOptions-interface/scaleMode-property.md) |

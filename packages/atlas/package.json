@@ -1,6 +1,6 @@
 {
 	"name": "@kurot/atlas",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "Independent RGBA atlas packing and PNG tooling with Kurot-compatible sheet output",
 	"author": "Kelvin <kyia.x52@gmail.com>",
 	"license": "MIT",
@@ -10,10 +10,11 @@
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+		"./gpu": { "types": "./dist/gpu/index.d.ts", "import": "./dist/gpu/index.js" },
 		"./encode": { "types": "./dist/encode/index.d.ts", "import": "./dist/encode/index.js" },
 		"./png": { "types": "./dist/png/index.d.ts", "import": "./dist/png/index.js" }
 	},
-	"files": ["dist/**/*", "docs/**/*", "CHANGELOG.md", "LICENSE"],
+	"files": ["dist/**/*", "native/Cargo.toml", "native/src", "native/examples", "docs/**/*", "CHANGELOG.md", "LICENSE"],
 	"scripts": {
 		"build": "tsc --build",
 		"dev": "tsc --watch",

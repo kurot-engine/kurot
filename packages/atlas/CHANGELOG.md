@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07
+
+- Add optional block-aligned packing, ASTC memory and shared-block estimates, and a native KTX2 encoder with a Node adapter. PNG remains lossless and existing layouts keep their defaults.
+
 ## 0.5.0 — 2026-12-07
 
 - Add packAtlasPages and packEncodedAtlasPages. Oversized sets can split without resampling. Keep aliases together and enforce combined PNG budgets. Existing single-page calls retain their behavior.

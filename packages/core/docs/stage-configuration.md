@@ -1,5 +1,7 @@
 # Canvas stage configuration
 
+See [render quality](render-quality.md) for output density limits, sampling and frame metrics.
+
 `createPlayer()` resolves each startup stage setting independently:
 
 1. An explicitly supplied option.

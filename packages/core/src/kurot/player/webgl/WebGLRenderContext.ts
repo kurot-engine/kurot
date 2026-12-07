@@ -1,3 +1,4 @@
+import { invalidateChain, prepareMinification, smoothMinFilter } from './texture-minification.js';
 import { splitMesh } from './split-mesh.js';
 import { WebGLBackdropSystem } from './WebGLBackdropSystem.js';
 import type { BackdropBlur } from '../../display/BackdropBlur.js';
@@ -8,7 +9,7 @@ import type { WebGLRenderTarget } from './WebGLRenderTarget.js';
 import { CustomFilter } from '../../filters/CustomFilter.js';
 import { uploadCustomUniforms } from './custom-filter-uniforms.js';
 import { WebGLFilterTextures } from './WebGLFilterTextures.js';
-import { BitmapData } from '../../display/texture/BitmapData.js';
+import { BitmapData, CompressedTextureData } from '../../display/texture/BitmapData.js';
 import type { Filter } from '../../filters/Filter.js';
 import { ColorMatrixFilter } from '../../filters/ColorMatrixFilter.js';
 import { BlurFilter } from '../../filters/BlurFilter.js';
@@ -57,6 +58,12 @@ export class WebGLRenderContext implements RenderContext {
 	// ── Public mutable fields ─────────────────────────────────────────────────
 
 	public maxTextureSize = 2048;
+	/** @internal */
+	public readonly maxRenderDimension: number;
+	/** @internal */
+	public textureUploads = 0;
+	/** @internal */
+	public mipmapBuilds = 0;
 	public contextLost = false;
 	public projectionX = 0;
 	public projectionY = 0;
@@ -127,6 +134,13 @@ export class WebGLRenderContext implements RenderContext {
 		gl.activeTexture(gl.TEXTURE0);
 
 		this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+		const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | undefined;
+		this.maxRenderDimension = Math.min(
+			this.maxTextureSize,
+			gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || Infinity,
+			viewport?.[0] ?? Infinity,
+			viewport?.[1] ?? Infinity,
+		);
 		this._maxTextureUnits = Math.min(
 			gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) as number,
 			MultiTextureBatcher.MAX_TEXTURES,
@@ -145,14 +159,22 @@ export class WebGLRenderContext implements RenderContext {
 
 		this.setGlobalCompositeOperation('source-over');
 
-		canvas.addEventListener('webglcontextlost', e => {
-			e.preventDefault();
-			this.contextLost = true;
-		}, { signal: this._canvasEvents.signal });
-		canvas.addEventListener('webglcontextrestored', () => {
-			this.contextLost = false;
-			this._onContextRestored();
-		}, { signal: this._canvasEvents.signal });
+		canvas.addEventListener(
+			'webglcontextlost',
+			e => {
+				e.preventDefault();
+				this.contextLost = true;
+			},
+			{ signal: this._canvasEvents.signal },
+		);
+		canvas.addEventListener(
+			'webglcontextrestored',
+			() => {
+				this.contextLost = false;
+				this._onContextRestored();
+			},
+			{ signal: this._canvasEvents.signal },
+		);
 	}
 
 	// ── Getters ───────────────────────────────────────────────────────────────
@@ -310,7 +332,7 @@ export class WebGLRenderContext implements RenderContext {
 	// ── Texture ───────────────────────────────────────────────────────────────
 
 	public createTexture(
-		source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap,
+		source: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | CompressedTextureData,
 		sourcePremultipliedAlpha = false,
 	): WebGLTexture {
 		const gl = this.gl;
@@ -318,11 +340,31 @@ export class WebGLRenderContext implements RenderContext {
 		(texture as Record<string, unknown>)[SYM_GL_CONTEXT] = gl;
 		gl.bindTexture(gl.TEXTURE_2D, texture);
 		try {
-			uploadTextureSource(gl, source, sourcePremultipliedAlpha);
+			if (source instanceof CompressedTextureData) {
+				// Extensions must be enabled again after a context restoration.
+				if (!gl.getExtension('WEBGL_compressed_texture_astc')) {
+					throw new Error('ASTC unavailable');
+				}
+				gl.compressedTexImage2D(
+					gl.TEXTURE_2D,
+					0,
+					source.glInternalFormat,
+					source.width,
+					source.height,
+					0,
+					source.byteArray,
+				);
+				if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) {
+					throw new Error('ASTC upload rejected');
+				}
+			} else {
+				uploadTextureSource(gl, source, sourcePremultipliedAlpha);
+			}
 		} catch (error) {
 			gl.deleteTexture(texture);
 			throw error;
 		}
+		this.textureUploads++;
 		(texture as Record<string, unknown>)[SYM_PREMULTIPLIED] = true;
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -339,6 +381,8 @@ export class WebGLRenderContext implements RenderContext {
 		const gl = this.gl;
 		gl.bindTexture(gl.TEXTURE_2D, texture);
 		uploadTextureSource(gl, source, sourcePremultipliedAlpha);
+		this.textureUploads++;
+		invalidateChain(texture);
 	}
 
 	/**
@@ -363,9 +407,13 @@ export class WebGLRenderContext implements RenderContext {
 
 	public getWebGLTexture(bitmapData: BitmapData): WebGLTexture | undefined {
 		const source = bitmapData.source;
-		if (!source) return undefined;
+		const compressed = bitmapData.getCompressed2dTextureData();
+		const upload = compressed ?? source;
+		if (!upload || upload instanceof ArrayBuffer) {
+			return undefined;
+		}
 		if (!bitmapData.webGLTexture) {
-			const tex = this.createTexture(source as HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap, bitmapData.premultipliedAlpha);
+			const tex = this.createTexture(upload, bitmapData.premultipliedAlpha);
 			let ref = this._bitmapDataRefs.get(bitmapData);
 			if (!ref) {
 				this._pruneBitmapDataRegistrations();
@@ -394,6 +442,9 @@ export class WebGLRenderContext implements RenderContext {
 		) {
 			this.updateTexture(bitmapData.webGLTexture, source, bitmapData.premultipliedAlpha);
 			this._uploadedVersions.set(bitmapData, bitmapData.contentVersion);
+		}
+		if (!compressed && prepareMinification(this.gl, this.isWebGL2, bitmapData.webGLTexture, bitmapData)) {
+			this.mipmapBuilds++;
 		}
 		return bitmapData.webGLTexture;
 	}
@@ -746,8 +797,14 @@ export class WebGLRenderContext implements RenderContext {
 		vertices: readonly number[],
 	): void {
 		try {
-			this._drawFullscreenQuad(this._getTextureProgram(filter), input.texture!, parent.width, parent.height,
-				program => this._uploadFilterUniforms(program, filter, input.width, input.height), vertices);
+			this._drawFullscreenQuad(
+				this._getTextureProgram(filter),
+				input.texture!,
+				parent.width,
+				parent.height,
+				program => this._uploadFilterUniforms(program, filter, input.width, input.height),
+				vertices,
+			);
 		} finally {
 			this._filterPassInputs = {};
 			this._filterResolution = 1;
@@ -1016,7 +1073,7 @@ export class WebGLRenderContext implements RenderContext {
 		}
 		// Keep a cursor across uploads: restarting at the live prefix would
 		// starve dead entries, while scanning the full set makes a batch quadratic.
-		const cursor = this._bitmapDataSweep ??= this._trackedBitmapDatas.values();
+		const cursor = (this._bitmapDataSweep ??= this._trackedBitmapDatas.values());
 		for (let i = 0; i < limit; i++) {
 			const next = cursor.next();
 			if (next.done) {
@@ -1141,7 +1198,8 @@ export class WebGLRenderContext implements RenderContext {
 						gl.bindTexture(gl.TEXTURE_2D, cmd.texture);
 						const filter = cmd.smoothing ? gl.LINEAR : gl.NEAREST;
 						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+						const min = cmd.smoothing ? smoothMinFilter(gl, cmd.texture) : gl.NEAREST;
+						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min);
 					}
 					break;
 				case DrawCmdType.TEXTURE:

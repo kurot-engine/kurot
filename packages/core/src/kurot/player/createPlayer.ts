@@ -1,3 +1,4 @@
+import { validatePolicy } from './resolution-policy.js';
 import { Stage } from '../display/Stage.js';
 import { DisplayObject } from '../display/DisplayObject.js';
 import { RenderTexture } from '../display/texture/RenderTexture.js';
@@ -65,6 +66,12 @@ export interface KurotApp {
  */
 export function createPlayer(options: KurotOptions): KurotApp {
 	const { contentWidth, contentHeight, scaleMode, orientation, frameRate } = resolveCanvasStageOptions(options);
+	if (options.resolutionPolicy !== undefined) {
+		if (options.resolution !== undefined) {
+			throw new TypeError('Choose resolution or resolutionPolicy.');
+		}
+		validatePolicy(options.resolutionPolicy);
+	}
 	Capabilities._init();
 
 	if (!RenderTexture.renderer) {
@@ -77,12 +84,7 @@ export function createPlayer(options: KurotOptions): KurotApp {
 			return buffer.surface;
 		};
 	}
-	const {
-		canvas,
-		resolution = Math.min(window.devicePixelRatio || 1, 2),
-		maxTouches = 99,
-		background,
-	} = options;
+	const { canvas, resolution = Math.min(window.devicePixelRatio || 1, 2), maxTouches = 99, background } = options;
 
 	if (background) {
 		canvas.style.backgroundColor = background;
@@ -102,7 +104,7 @@ export function createPlayer(options: KurotOptions): KurotApp {
 		touchHandler,
 		contentWidth,
 		contentHeight,
-		resolution,
+		options.resolutionPolicy ?? resolution,
 	);
 	const disposeLifecycle = setupLifecycle(stage, options);
 	let destroyed = false;

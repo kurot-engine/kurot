@@ -1,6 +1,6 @@
 # from
 
-Package: `@kurot/game@3.1.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
 
 ```ts
 from(props: Record<string, number>, duration: number, ease?: EaseFunction): this;

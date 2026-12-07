@@ -1,0 +1,96 @@
+# Output density, texture sampling and frame measurements
+
+## Choose a backing size
+
+Existing games keep the startup device pixel ratio (DPR) capped at 2.
+A numeric `resolution` stays fixed. To follow changes in device density, pass
+`resolutionPolicy` instead. Supplying both throws before player creation.
+
+```ts
+import { createPlayer } from '@kurot/core';
+
+const canvas = document.querySelector('canvas')!;
+const app = createPlayer({
+    canvas,
+    contentWidth: 1536,
+    contentHeight: 864,
+    resolutionPolicy: { maxResolution: 3, maxPixels: 3_000_000, maxDimension: 4096 },
+});
+app.start();
+```
+
+The adapter fits the stage to CSS space first. It then scales both backing
+axes together, using the device ratio and the tightest limit. Each limit is
+optional. The ratio must be finite and positive. Pixel area and side limits
+must be positive safe integers. Rounding respects the area budget, which can
+reduce effective density below 1. WebGL also caps both axes using the smallest
+texture, renderbuffer and viewport limit. Canvas 2D has no portable hardware
+limit query. Leave memory headroom for intermediate surfaces. A size limit
+cannot guarantee allocation under memory pressure.
+
+A 768 × 432 CSS canvas uses 1536 × 864 backing pixels at 2× and 2304 × 1296
+at 3×. That costs 2.25 times as many pixels per full-screen pass. Logical
+layout, touch coordinates and [source density](texture-density.md) stay
+independent. Higher density cannot recover missing source detail.
+
+```ts
+app.screenAdapter.resolutionPolicy = {};          // Track native DPR within hardware limits.
+app.screenAdapter.resolutionPolicy = undefined;   // Restore the capped startup rule using today's DPR.
+app.screenAdapter.resolution = 1.5;              // Stop tracking and set a fixed ratio.
+```
+
+The adapter copies the policy and reevaluates on resize and supported DPR
+media-query changes. Read `screenAdapter.resolution` for the scale before
+integer rounding and `canvas.width` and `canvas.height` for the actual size.
+Call `app.destroy()` when leaving the view to detach listeners.
+
+## Reduce aliasing on small static images
+
+Set `texture.bitmapData!.minification = 'trilinear'` on an isolated image
+after loading it. Every view of that BitmapData shares the setting.
+
+| Mode | WebGL sampling with smoothing enabled |
+| --- | --- |
+| `linear` (default) | Bilinear filtering at the base level |
+| `mipmap` | Bilinear filtering at the nearest mip level |
+| `trilinear` | Blend bilinear samples from adjacent levels |
+
+Magnification stays linear. Disabling bitmap smoothing selects nearest
+sampling. Canvas 2D retains browser sampling. Video elements and WebGL 1
+pages with either dimension outside powers of two retain ordinary filtering.
+
+The renderer builds a full chain on demand and reuses it across views and
+filter changes. Replacing the GL handle after context loss rebuilds it on use.
+For an edited canvas call `BitmapData.invalidate(data)`. Repeated edits incur
+repeated uploads and chain builds. Keep frequently updated pages linear.
+A square power-of-two texture needs about one third more texel storage with
+a full chain. Returning to linear retains that allocation until texture release.
+
+Levels cover the entire page. Adjacent atlas frames can bleed together.
+Prefer separate images or pages designed for mip filtering. Check transparent
+edges against both light and dark backgrounds. Source matte fringes may need
+asset cleanup.
+
+## Measure a change
+
+```ts
+app.player.setFrameStatsWindow(180);
+// Read periodically, for example once a second.
+const snapshot = app.player.getFrameStats();
+// When finished, disable interval collection.
+app.player.setFrameStatsWindow(0);
+```
+
+Collection starts disabled and the getter returns undefined. Each nonzero
+setting starts a fresh window of 1–3600 render-start intervals. The snapshot
+sorts a copy and returns nearest-rank p50Ms, p95Ms and p99Ms, samples and
+longFrames (strictly over 50 ms). Empty timings are zero. Pause and stage
+activation changes interrupt the interval spanning the transition. Earlier
+samples remain until replaced. Intervals include scheduling and game work.
+Measure video decoder drops separately.
+
+Width and height are backing pixels. textureUploads and mipmapBuilds count
+WebGL source submissions and chain builds over the renderer lifetime,
+including periods when interval collection is disabled. Canvas reports zero.
+Subtract snapshots to compare equal periods. These counts exclude framebuffer
+allocation and do not measure GPU completion, byte volume or decoder activity.

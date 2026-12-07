@@ -1,6 +1,6 @@
 # hasEmergencyBreak
 
-Package: `@kurot/core@3.6.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.7.0`. Generated from public declarations and JSDoc.
 
 ```ts
 hasEmergencyBreak?: boolean;

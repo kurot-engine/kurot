@@ -120,10 +120,44 @@ export interface EgretMovieClipData {
 }
 
 /**
+ * A native ASTC variant of one PNG page. Both files use identical dimensions and cut coordinates.
+ */
+export interface MovieClipGpuPage {
+	/**
+	 * Sibling KTX2 filename resolved using the same asset mapping as PNG.
+	 */
+	file: string;
+	/**
+	 * Original page width in pixels.
+	 */
+	width: number;
+	/**
+	 * Original page height in pixels.
+	 */
+	height: number;
+	/**
+	 * Side length of a square ASTC block in pixels.
+	 */
+	block: 4 | 5 | 6;
+	/**
+	 * Complete KTX2 file length in bytes, including headers and compressed payload.
+	 */
+	bytes: number;
+	/**
+	 * Lowercase hexadecimal SHA-256 digest of the entire KTX2 file.
+	 */
+	sha256: string;
+}
+
+/**
  * Egret MovieClip exporter JSON accepted by MovieClipDataFactory.
  * mc maps animation names to timelines; res maps frame resource names to atlas regions.
  */
 export interface EgretMovieClipDataSet {
+	/**
+	 * Optional single-page variant. Omit it to load the original PNG only.
+	 */
+	gpuPages?: MovieClipGpuPage[];
 	mc?: Record<string, EgretMovieClipData>;
 	res?: Record<string, EgretMovieClipResourceData>;
 }
@@ -153,6 +187,10 @@ export type MovieClipEventType = (typeof MovieClipEvent)[keyof typeof MovieClipE
 
 /** One logical animation atlas. Region coordinates are local to the named PNG page. */
 export interface MovieClipAtlas {
+	/**
+	 * Optional variants in PNG page order. Each failed or unsupported page falls back to its corresponding PNG.
+	 */
+	gpuPages?: MovieClipGpuPage[];
 	/** Identifies the native multi-page descriptor. */
 	format: 'kurot.movieclip';
 	/** Schema revision understood by the loader. */

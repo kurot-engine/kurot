@@ -14,6 +14,7 @@
 - [MovieClipEvent](../MovieClipEvent-variable.md) — Variable
 - [MovieClipEventType](../MovieClipEventType-typealias.md) — TypeAlias
 - [MovieClipFrame](../MovieClipFrame-interface.md) — Interface
+- [MovieClipGpuPage](../MovieClipGpuPage-interface.md) — Interface
 - [MovieClipLabel](../MovieClipLabel-interface.md) — Interface
 - [MovieClipTextureParser](../MovieClipTextureParser-interface.md) — Interface
 - [MovieClipTextureSource](../MovieClipTextureSource-interface.md) — Interface

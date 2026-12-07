@@ -1,5 +1,7 @@
 # Texture density
 
+See [render quality](render-quality.md) for output density limits, sampling and frame metrics.
+
 `new Texture(resolution)` describes source pixels per logical unit. The default
 is 1; the value must be finite and positive, is immutable, and is inherited by
 SpriteSheet views. Different densities can share one scene and GPU batch.
