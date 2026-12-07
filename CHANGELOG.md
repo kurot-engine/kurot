@@ -5,6 +5,11 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-07 — Publish @kurot/cli 5.3.0
+
+- npm latest, registry gitHead and the annotated tag `@kurot/cli@5.3.0` identify `813a334c996d4701882e2951959e3a7dcea9b2f5`. The downloaded archive matches the locally tested package. Integrity `sha512-BVwKcektCyCulj0xoCfjnsQ9GDMAuNXp4O0mUWAxtL3tMi41RzAqhC9lXVkf7NBMsGN9XGqbaULPCF0f9Pfimw==`.
+- All 238 CLI tests passed. An isolated installation built the GPU example and passed ten browser cases across development and release. The optional GPU entry requires Core 3.7 or later. Existing PNG consumers and pinned examples need no migration. Templates continue resolving latest.
+
 ## 2026-12-07 — Publish native ASTC support
 
 Verified npm latest, registry gitHead and annotated tags against `e4aea41111b228ce801fbf1561db6b371ed5a685`. All three downloaded archives match the tested packages byte for byte.
