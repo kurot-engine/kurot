@@ -1,7 +1,7 @@
 # @kurot/cli
 
 Build-time KUI XML → ESM Skin compilation, game scaffolding and development
-resource watching. Source version: **5.2.0**; publication status is in [CHANGELOG.md](CHANGELOG.md).
+resource watching. Source version: **5.3.0**; publication status is in [CHANGELOG.md](CHANGELOG.md).
 Requires Node.js >= 22.12.0 (develop and test on 22.x) and
 ui-document **^0.15.0**; games supply their own Core/UI runtime packages.
 UI 4 supplies direct part-field binding; TypeScript powers CLI-side contract checks.
@@ -14,6 +14,10 @@ The game starter uses UI 5.2's default asset adapter with Core 3.3 for shared
 image loading and caching. Load the manifest before creating named-image skins;
 preloading is optional. Existing project adapters continue to work. See
 [the game template](docs/game-template.md) for startup order.
+
+## GPU textures
+
+Import `@kurot/core/gpu` with Core 3.7 or later to enable the shared Core build and dedicated Zstd worker. See [GPU packaging and deployment](docs/gpu-textures.md).
 
 ## Typed list Skin fields
 

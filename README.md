@@ -39,4 +39,4 @@ pnpm dev
 
 Open the URL printed by the dev server. Edit `src/Main.ts` to change the game; run `pnpm release` to produce a build for deployment.
 
-[Game guide](packages/core/docs/game-authoring.md) · [Star Catcher example](examples/star-catcher/README.md) · [API reference](docs/api-documentation.md)
+[Game guide](packages/core/docs/game-authoring.md) · [Star Catcher example](examples/star-catcher/README.md) · [GPU texture example](examples/gpu-textures/README.md) · [API reference](docs/api-documentation.md)

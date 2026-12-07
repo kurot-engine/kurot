@@ -1,0 +1,32 @@
+{
+  "mc": {
+    "logo": {
+      "frameRate": 30,
+      "frames": [
+        {
+          "res": "logo",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    }
+  },
+  "res": {
+    "logo": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    }
+  },
+  "gpuPages": [
+    {
+      "file": "logo.ktx2",
+      "width": 256,
+      "height": 256,
+      "block": 4,
+      "bytes": 41247,
+      "sha256": "3d5dd6611001d73058bfeac0bb14350a4e67531b5bf535e6af606e10a4076a9d"
+    }
+  ]
+}

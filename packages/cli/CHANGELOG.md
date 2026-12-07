@@ -7,6 +7,10 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
+## 5.3.0 — 2026-12-07
+
+- Detect runtime imports of `@kurot/core/gpu`, share the Core module graph and ship the SDK worker in development and release builds. Watch updates the import map when GPU usage changes. GPU releases include worker and shared module paths in `manifest.json` under `assets`. Ordinary projects keep their existing output shape.
+
 ## 5.2.0 — 2026-11-11
 
 Source release prepared; npm publication and artifact verification are pending.

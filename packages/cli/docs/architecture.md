@@ -12,9 +12,9 @@ share a `BuildContext` through `core/pipeline.ts`.
 ```text
 clean output
   → compile KUI
-  → compile engine packages
   → write development component catalog
   → compile application and namespace entries
+  → compile engine packages using the emitted runtime imports
   → generate HTML
   → write release manifest
   → copy runtime assets
@@ -78,6 +78,8 @@ module through the generated theme's `skinsJs`, then supply factories and defaul
 mappings to their own runtime registry. See [module skins](module-skins.md) for
 the UIContext integration and its UI prerequisite. Namespace externalization and
 constructor identity are unchanged by this option.
+
+The source metafile determines whether Core needs a shared GPU entry and a dedicated Worker. See [GPU textures](gpu-textures.md) for watch behavior and release assets.
 
 ## Output ownership
 

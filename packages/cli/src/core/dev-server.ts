@@ -57,9 +57,9 @@ export async function startDevServer(project: Project, options: DevServerOptions
 	try {
 		await runPipeline(ctx, [
 			compileKUI(),
-			compileEngine(),
 			writeComponentCatalog(),
 			compileSource(),
+			compileEngine(),
 			generateHtml(),
 			copyAssets(),
 		]);

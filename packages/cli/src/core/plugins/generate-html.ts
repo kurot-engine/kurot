@@ -92,6 +92,7 @@ export async function writeStageHtml(ctx: BuildContext, stage: StageConfig): Pro
 	try {
 		await writeFile(temporary, html);
 		await fs.rename(temporary, destination);
+		ctx.outputs.htmlStage = stage;
 	} finally {
 		await fs.rm(temporary, { force: true });
 	}

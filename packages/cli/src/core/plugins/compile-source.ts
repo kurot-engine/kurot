@@ -1,6 +1,8 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { engineImportsPlugin } from './engine-imports.js';
+import { GPU } from './gpu-engine.js';
 import { logger } from '../../utils/logger.js';
 import { namespaceEntriesPlugin } from '../namespace-entries.js';
 import { startSourceWatch } from '../source-watch.js';
@@ -49,9 +51,10 @@ export function compileSource(): BuildPlugin {
 				minify: release,
 				sourcemap: ctx.sourcemap,
 				metafile: true,
-				external: project.enginePackages,
+				external: [...project.enginePackages, GPU],
 				plugins: [
 					namespaceEntriesPlugin(namespaces, project.root),
+					engineImportsPlugin(ctx),
 					...(ctx.watch ? [skinPartValidationPlugin(ctx)] : []),
 				],
 				define: {

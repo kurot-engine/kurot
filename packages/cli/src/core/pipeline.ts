@@ -9,6 +9,18 @@ import type { Diagnostic } from './diagnostics/index.js';
  */
 export interface BuildOutputs {
 	/**
+	 * Runtime imports discovered in the application and namespace graph.
+	 */
+	usesGpu?: boolean;
+	/**
+	 * Additional module dependencies, including the dedicated worker.
+	 */
+	engineAssets?: string[];
+	/**
+	 * Last successfully published stage settings, including live edits.
+	 */
+	htmlStage?: Project['config']['stage'];
+	/**
 	 * Entry script path relative to the output directory.
 	 */
 	entryScript?: string;

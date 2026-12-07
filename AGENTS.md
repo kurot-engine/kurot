@@ -35,7 +35,7 @@ installation establish its baseline. Package versions are independent.
 | `@kurot/core` | 3.7.0 | Display, rendering, events, text, resources, media | [context](packages/core/docs/ai-context.md) |
 | `@kurot/ui` | 5.3.0 | Components, layouts, skins, theming, binding | [context](packages/ui/docs/ai-context.md) |
 | `@kurot/game` | 3.2.0 | Tween, MovieClip, particles, ScrollView, URLLoader | [context](packages/game/docs/ai-context.md) |
-| `@kurot/cli` | 5.2.0 | Build-time KUI XML → ESM and project tooling | [context](packages/cli/docs/ai-context.md) |
+| `@kurot/cli` | 5.3.0 | Build-time KUI XML → ESM and project tooling | [context](packages/cli/docs/ai-context.md) |
 | `@kurot/ui-document` | 0.15.0 | Headless UI authoring, validation, transactions/history | [context](packages/ui-document/docs/ai-context.md) |
 | `@kurot/ui-runtime` | 0.14.0 | Browser materialization, bindings, actions/transitions | [context](packages/ui-runtime/docs/ai-context.md) |
 | `@kurot/atlas` | 0.6.0 | Packing, portable PNG and optional native ASTC encoding | [context](packages/atlas/docs/ai-context.md) |

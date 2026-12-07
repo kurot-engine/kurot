@@ -10,7 +10,8 @@ import type { BuildContext, BuildPlugin } from '../pipeline.js';
  * ```
  *
  * `initial` lists engine chunks loaded first; `game` lists the compiled Skin
- * script, when present, followed by the application entry. No-op outside
+ * script, when present, followed by the application entry. Optional assets
+ * are deployment dependencies such as workers, never page startup scripts. No-op outside
  * release mode.
  */
 export function writeManifest(): BuildPlugin {
@@ -25,6 +26,7 @@ export function writeManifest(): BuildPlugin {
 
 			const manifest = {
 				initial: Object.values(ctx.outputs.engine),
+				...(ctx.outputs.engineAssets?.length ? { assets: ctx.outputs.engineAssets } : {}),
 				game: [ctx.outputs.skinsScript, ctx.outputs.entryScript].filter(Boolean),
 			};
 

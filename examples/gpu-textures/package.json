@@ -1,0 +1,22 @@
+{
+  "name": "kurot-gpu-textures",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "kurot dev",
+    "build": "kurot build",
+    "release": "kurot build --release",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node browser-check.mjs"
+  },
+  "dependencies": {
+    "@kurot/core": "3.7.0",
+    "@kurot/game": "3.2.0"
+  },
+  "devDependencies": {
+    "@kurot/cli": "link:../../packages/cli",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,6 +1,6 @@
 # @kurot/cli — AI context map
 
-`@kurot/cli@5.2.0` is build-time tooling on Node.js >= 22.12.0, with ordinary
+`@kurot/cli@5.3.0` is build-time tooling on Node.js >= 22.12.0, with ordinary
 ui-document dependency **^0.15.0**. Projects supply their own Core/UI runtime.
 Read [architecture](architecture.md) for the plugin pipeline; the source and
 configuration exports establish current behavior. For TypeScript configs, the CLI ships its own loader; consumers on Node 22 do not install one. Dev reloads only the edited root, not imported helpers.
@@ -8,6 +8,8 @@ configuration exports establish current behavior. For TypeScript configs, the CL
 RichLabel `outlineLayout` is an optional component enum, never a Span style
 or inserted default. KUI support requires document >=0.15.0, CLI >=5.2.0 or
 runtime >=0.14.0, and native UI >=5.3.0. See [text components](text-components.md).
+
+For optional Core GPU imports, shared constructors, worker packaging and deployment, read [GPU textures](gpu-textures.md).
 
 ## Directory map
 

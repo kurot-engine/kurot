@@ -1,54 +1,63 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { bundleGpu, CORE, GPU, type EngineBundle } from './gpu-engine.js';
 import { ensureDir } from '../../utils/fs.js';
 import { logger } from '../../utils/logger.js';
 import type { BuildContext, BuildPlugin } from '../pipeline.js';
 import type { Project } from '../project.js';
 
 /**
- * Bundles each `@kurot/*` engine package into its own chunk under `js/`,
- * externalizing the other engine packages so code is never duplicated.
- *
- * The resulting chunks are wired into the page through an import map (see
- * `generate-html`), so browser-side bare specifiers resolve to shared chunks.
- *
- * Engine chunks change rarely, so in release mode they carry a content hash for
- * long-term caching.
+ * Engine packages normally have one entry. The optional GPU entry shares a
+ * split graph with Core so both exports use the same runtime constructors.
  */
 export function compileEngine(): BuildPlugin {
 	return {
 		name: 'compile engine',
-
-		/**
-		 * Bundles installed engine packages and records import-map chunk paths.
-		 */
 		async apply(ctx: BuildContext): Promise<void> {
-			const { project } = ctx;
-
-			if (project.enginePackages.length === 0) return;
-
-			const jsDir = path.join(project.outputDir, 'js');
-
-			await ensureDir(jsDir);
-
-			// Stub entry files (`export * from '<pkg>'`) keep package resolution
-			// and output naming under our control. They live inside the project's
-			// node_modules so esbuild resolves engine packages correctly.
-			const stubDir = await fs.mkdtemp(path.join(project.root, 'node_modules', '.kurot-engine-'));
-
-			try {
-				for (const pkg of project.enginePackages) {
-					const chunk = await bundlePackage(project, pkg, stubDir, jsDir, project.mode === 'release');
-					ctx.outputs.engine[pkg] = `js/${chunk}`;
-				}
-			} finally {
-				await fs.rm(stubDir, { recursive: true, force: true });
+			const { project, outputs } = ctx;
+			const { entries, assets } = await bundleEngine(project, project.enginePackages, !!outputs.usesGpu);
+			// Application namespace barrels were discovered during source compilation.
+			const namespaces = { ...outputs.engine };
+			for (const pkg of [...project.enginePackages, GPU]) {
+				delete namespaces[pkg];
 			}
-
-			logger.step(`bundled ${project.enginePackages.length} engine chunk(s) → js/`);
+			outputs.engine = { ...entries, ...namespaces };
+			outputs.engineAssets = assets;
+			logger.step(`bundled ${Object.keys(entries).length} engine entry point(s) → js/`);
 		},
 	};
+}
+
+/**
+ * Watch mode can rebuild just Core when a source edit changes the GPU imports.
+ */
+export async function bundleEngine(project: Project, packages: string[], gpuEnabled: boolean): Promise<EngineBundle> {
+	const entries: Record<string, string> = {};
+	let assets: string[] = [];
+	if (!packages.length) {
+		return { entries, assets };
+	}
+
+	const jsDir = path.join(project.outputDir, 'js');
+	await ensureDir(jsDir);
+	// Resolve ordinary package barrels from the consuming project's installation.
+	const stubDir = await fs.mkdtemp(path.join(project.root, 'node_modules', '.kurot-engine-'));
+	try {
+		for (const pkg of packages) {
+			if (pkg === CORE && gpuEnabled) {
+				const gpu = await bundleGpu(project);
+				Object.assign(entries, gpu.entries);
+				assets = gpu.assets;
+				continue;
+			}
+			const chunk = await bundlePackage(project, pkg, stubDir, jsDir, project.mode === 'release');
+			entries[pkg] = `js/${chunk}`;
+		}
+	} finally {
+		await fs.rm(stubDir, { recursive: true, force: true });
+	}
+	return { entries, assets };
 }
 
 /**

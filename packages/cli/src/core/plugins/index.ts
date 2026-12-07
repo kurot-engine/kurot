@@ -29,9 +29,9 @@ export function defaultPlugins(): BuildPlugin[] {
 	return [
 		cleanOutput(),
 		compileKUI(),
-		compileEngine(),
 		writeComponentCatalog(),
 		compileSource(),
+		compileEngine(),
 		generateHtml(),
 		writeManifest(),
 		copyAssets(),

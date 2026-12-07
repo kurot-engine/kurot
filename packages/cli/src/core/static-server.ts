@@ -13,6 +13,7 @@ const MIME_TYPES: Record<string, string> = {
 	'.css': 'text/css',
 	'.json': 'application/json',
 	'.png': 'image/png',
+	'.ktx2': 'image/ktx2',
 	'.jpg': 'image/jpeg',
 	'.jpeg': 'image/jpeg',
 	'.gif': 'image/gif',
