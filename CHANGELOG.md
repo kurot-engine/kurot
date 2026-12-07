@@ -5,6 +5,16 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-07 — Publish native ASTC support
+
+Verified npm latest, registry gitHead and annotated tags against `e4aea41111b228ce801fbf1561db6b371ed5a685`. All three downloaded archives match the tested packages byte for byte.
+
+- `@kurot/atlas@0.6.0` · `sha512-rV0TNOxuWLQwCfCk/v26am1CFycCFodws1GqS4+BaiXZcaCHT4/HuvcGLa4nuYdDsL5elPNJsAb55A6QXg9GBQ==`
+- `@kurot/core@3.7.0` · `sha512-/DWe2d/egjt+I6lS2FACSlTmuZpiak1FPZDavpnPsbJXbaseKE3d7EnUkVXkYo3JbcXZTfXVpyzdgkectAr3qA==`
+- `@kurot/game@3.2.0` · `sha512-fvwSE+ReoiBohDppiYsxTJLK/fZaEkwzHId4ahj3OfsFvpqUETW1zsiMNzJ7ksIFX7wb0gQSoX1jFCRRqVW9fA==`
+
+Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests and Game passed 90. Verified 22 API examples against packed declarations. Game retains its Core ^3.0.0 peer for existing consumers. Native GPU loading requires Core 3.7.0 and the unified MovieClip loader requires Game 3.2.0. Existing PNG consumers, compatible example locks, templates and the private default UI atlas generator need no changes.
+
 ## 2026-12-07 — Publish multi-page Atlas and Game packages
 
 - npm latest and annotated tag `@kurot/atlas@0.5.0` identify `cad054de18752eb69c8821fdbfa90b702e31e643`. The downloaded archive matches the tested package byte for byte. Integrity `sha512-fbUcfNjzD1dd9rTYxyJ3PNHxAlfnhYgREa0sAQdMsTchQ0spgbnHSCVy5xDDlAzsQGVpXHeulTFXFQT/OCAc3A==`.
