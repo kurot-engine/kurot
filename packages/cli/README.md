@@ -1,7 +1,8 @@
 # @kurot/cli
 
 Build-time KUI XML → ESM Skin compilation, game scaffolding and development
-resource watching. Source version: **5.3.0**; publication status is in [CHANGELOG.md](CHANGELOG.md).
+resource watching. This guide covers **@kurot/cli 5.4.0**. See the
+[changelog](CHANGELOG.md) for release details.
 Requires Node.js >= 22.12.0 (develop and test on 22.x) and
 ui-document **^0.15.0**; games supply their own Core/UI runtime packages.
 UI 4 supplies direct part-field binding; TypeScript powers CLI-side contract checks.
@@ -60,7 +61,7 @@ latest when lookup fails. The game template uses Core 3 and Game 3's callback
 API. Existing projects keep their own
 installed SDKs and resources.
 
-Both `game` and `empty` copy the [game project standards](docs/standards/project.md)
+Starting with CLI 5.4, both `game` and `empty` copy the [game project standards](docs/standards/project.md)
 into the new project's `docs/standards/`. The generated README and AGENTS use
 those local files. Installing or upgrading the CLI leaves existing projects unchanged.
 

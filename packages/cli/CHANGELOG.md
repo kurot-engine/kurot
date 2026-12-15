@@ -7,13 +7,19 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
-## Unreleased
+## 5.4.0 — 2026-12-16
 
+- Include project, TypeScript and KUI guidelines in `docs/standards/` when
+  creating a `game` or `empty` project. The generated README and AGENTS files
+  link to the local copies.
 - Replace the new `game` starter's PNG splash with an inline particle animation.
   Wait for the first Player frame and load game resources in parallel with the
   animation. Keep the game's `Preloader` visible if those resources still need
   time. Support reduced motion, static Canvas fallback and startup error reporting.
-  Existing projects and the `empty` starter keep their startup flow.
+  The `empty` starter keeps its Core-only startup flow.
+- Check that the embedded splash matches its TypeScript sources during the CLI
+  build. Existing projects keep their files. The CLI commands, configuration,
+  Node.js minimum and `@kurot/ui-document` dependency are unchanged.
 
 ## 5.3.0 — 2026-12-07
 
