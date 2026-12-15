@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-16 — Publish @kurot/cli 5.4.0
+
+- npm `latest`, the registry `gitHead` and the annotated tag `@kurot/cli@5.4.0` identify `12769f9d24afda92c47171462b776a3a67e6e13c`. The [published archive](https://www.npmjs.com/package/@kurot/cli/v/5.4.0) matches the tested package byte for byte. Integrity `sha512-lDroDZsumtpEo9kdVbzVpE6Z4BTXMIkNn8+kKGSQPRRNx7ptaxi3qYFJRC2Pz1bIusUxnruew4bL2HYxwT78hw==`.
+- Both starters include local project guidelines. The game starter hands off its inline particle animation to the first rendered frame. Existing projects keep their own startup files. Node.js >=22.12.0 and `@kurot/ui-document` ^0.15.0 remain unchanged. No SDK, example or application upgrade is required.
+- All 250 CLI tests passed. The packed CLI created both starters and built development and release output for each. Chromium verified fast and delayed loading, reduced motion, Canvas fallback and a failed manifest request in a release build.
+
 ## 2026-12-07 — Publish @kurot/cli 5.3.0
 
 - npm latest, registry gitHead and the annotated tag `@kurot/cli@5.3.0` identify `813a334c996d4701882e2951959e3a7dcea9b2f5`. The downloaded archive matches the locally tested package. Integrity `sha512-BVwKcektCyCulj0xoCfjnsQ9GDMAuNXp4O0mUWAxtL3tMi41RzAqhC9lXVkf7NBMsGN9XGqbaULPCF0f9Pfimw==`.
