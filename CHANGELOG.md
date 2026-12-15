@@ -5,6 +5,11 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-16 — Adopt CLI 5.4.0 in the examples
+
+- All four examples install the published CLI 5.4.0. The GPU texture example now builds without a local CLI checkout. Runtime dependencies are unchanged.
+- Verified frozen installs, type checks and both builds. Chromium passed six startup checks for Demo and Game, six Star Catcher checks and ten GPU texture cases. All four Star Catcher model tests passed.
+
 ## 2026-12-16 — Publish @kurot/cli 5.4.0
 
 - npm `latest`, the registry `gitHead` and the annotated tag `@kurot/cli@5.4.0` identify `12769f9d24afda92c47171462b776a3a67e6e13c`. The [published archive](https://www.npmjs.com/package/@kurot/cli/v/5.4.0) matches the tested package byte for byte. Integrity `sha512-lDroDZsumtpEo9kdVbzVpE6Z4BTXMIkNn8+kKGSQPRRNx7ptaxi3qYFJRC2Pz1bIusUxnruew4bL2HYxwT78hw==`.

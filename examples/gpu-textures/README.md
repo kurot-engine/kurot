@@ -1,18 +1,15 @@
 # GPU texture loading
 
-This standalone example uses the repository CLI with the published Core 3.7.0
-and Game 3.2.0 packages. It draws the same single-frame MovieClip through the
-native ASTC loader or the PNG fallback. The label reports which path succeeded.
+This example installs CLI 5.4.0, Core 3.7.0 and Game 3.2.0 from npm.
+It draws the same single-frame MovieClip through the native ASTC loader or the
+PNG fallback. The label reports which path succeeded.
 Append `?png` to force PNG. No custom worker URL or build plugin is needed.
 
 From the repository root, use Node 22.12+ and pnpm with package-manager version
 selection enabled.
 
 ```sh
-cd packages/cli
-pnpm install --frozen-lockfile
-pnpm build
-cd ../../examples/gpu-textures
+cd examples/gpu-textures
 pnpm install --frozen-lockfile
 pnpm dev
 ```

@@ -13,6 +13,6 @@
 		"@kurot/core": "^3.6.0"
 	},
 	"devDependencies": {
-		"@kurot/cli": "^5.2.0"
+		"@kurot/cli": "^5.4.0"
 	}
 }

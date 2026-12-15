@@ -22,8 +22,8 @@ importers:
         version: 0.15.0
     devDependencies:
       '@kurot/cli':
-        specifier: ^5.2.0
-        version: 5.2.0
+        specifier: ^5.4.0
+        version: 5.4.0
 
 packages:
 
@@ -195,8 +195,8 @@ packages:
     resolution: {integrity: sha512-SuPSKVtK/RREJdG4gFdij2XjyOFjOo5jm2y/4+xCypqlfL6a1E7SwNqQx+5G023504qSUddyztelzhhULr6XOA==}
     engines: {node: '>=20'}
 
-  '@kurot/cli@5.2.0':
-    resolution: {integrity: sha512-zfw3bm57ggrztrLFTWct4ue0xpw5bGZ/aqCSMLgmDcjE0R23tcsKWphUfZgDwetIpFM/BaZB4Cce1M+VNxaWNA==}
+  '@kurot/cli@5.4.0':
+    resolution: {integrity: sha512-lDroDZsumtpEo9kdVbzVpE6Z4BTXMIkNn8+kKGSQPRRNx7ptaxi3qYFJRC2Pz1bIusUxnruew4bL2HYxwT78hw==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -337,7 +337,7 @@ snapshots:
 
   '@kurot/bitmap-font@0.1.0': {}
 
-  '@kurot/cli@5.2.0':
+  '@kurot/cli@5.4.0':
     dependencies:
       '@kurot/ui-document': 0.15.0
       commander: 13.1.0
