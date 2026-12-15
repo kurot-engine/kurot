@@ -92,7 +92,10 @@ translations register after preload. The `empty` template contains a minimal
 
 Both templates include README/AGENTS entries for commands, authored/generated
 files and installed SDK guides. The game template supplies rounded 2× KUI skins,
-project fonts/colors/translations and a mascot splash with reduced-motion support.
+project fonts/colors/translations and an inline particle splash. The mascot
+waits for the first Player frame. The game's `Preloader` shows resource progress
+if loading continues after the splash. Reduced motion and browsers without
+WebGL 2 use a static mascot.
 The 2× skin kit needs Core >= 2.5.0 within 2.x. Existing project files remain
 project-owned. See [template startup](docs/game-template.md) and
 [default UI skins](docs/default-ui-skins.md).
@@ -333,6 +336,7 @@ my-game/
 │       └── skins/*.kui.xml
 ├── src/
 │   ├── components/
+│   ├── LifecycleHandler.ts
 │   ├── Preloader.ts
 │   ├── StyleManager.ts
 │   ├── LocaleManager.ts

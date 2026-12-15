@@ -19,16 +19,25 @@ For UI organization and component/Skin pairing use
 
 ## Startup order
 
-1. StyleManager reads and validates the stylesheet through published ui-document.
-2. It loads every configured FontFace; only after all succeed does it register
-   faces and publish the default CSS font family and numeric color palette.
-3. Main sets TextField.default_fontFamily, then creates Player and the Preloader.
-4. Main loads the manifest, theme and preload resources.
-5. LocaleManager registers the enabled text files, selects the language and creates
-   the translated scene. Startup errors are reported through console.error.
+1. The page imports the entry module and starts its own particle splash in parallel.
+2. The entry's `prepareGame(reveal)` calls StyleManager. It validates the stylesheet
+   through ui-document and waits for every configured FontFace before registering
+   the faces and publishing the default font family and numeric color palette.
+3. Main sets TextField.default_fontFamily, attaches the project's `Preloader`
+   and starts one Player on a hidden, sized game canvas.
+4. The first post-render `ENTER_FRAME` calls the page's `reveal` callback.
+   It finishes the splash and reveals the Player. In parallel, Main loads the
+   manifest, theme and preload group, reporting progress to `Preloader`.
+5. LocaleManager selects the language. Main replaces the Preloader with the
+   translated scene and starts the sample tween once the canvas is visible.
 
-This ordering includes loading-screen Labels in the project font. The loading
-screen's startup messages stay in English because translations are not loaded yet.
+On a fast load, the first visible frame can already contain the scene. If
+resources are pending at reveal, the player sees their progress immediately.
+The project can extend `src/Preloader.ts` for game-specific artwork, connection
+status or other startup steps. Its initial view must work before theme loading.
+
+If startup fails, the page removes the splash, displays a reload message and
+logs the cause. A failed theme request also rejects startup.
 Templates do not implement live font/theme/language replacement.
 
 The game starter uses UI 5.2's DefaultAssetAdapter with the shared Core Resource;
@@ -50,24 +59,28 @@ for the configuration update and refresh the browser with CLI >= 3.8.0 within
 
 Both starters enable output.versionedAssets. Resource queries use the release
 build number with Core >= 2.7.0 within 2.x and CLI >= 3.8.1 within 3.x. The game
-starter resolves native style/font and Theme requests through resolveResourceUrl
-before Player creation. See [release resources](release-assets.md).
+starter resolves native style/font and Theme requests through resolveResourceUrl.
+Font requests precede Player creation. See [release resources](release-assets.md).
 
 ## HTML brand splash
 
-The game template's `web/index.html` presents `web/logo.png` beneath a small
-"Made with" caption. The mascot makes a gentle entrance, then repeats a playful
-hop and sway every 3.2 seconds while the entry module loads. Sparkles and a soft
-blue glow follow the loop. The splash has no loading text or progress indicator;
-the application's Preloader owns resource progress. Animations stop when the
-browser requests reduced motion. The logo size follows both viewport width and
-height for small screens and landscape.
+The `game` starter's `template/web/index.html` draws the Kurot bird and wordmark
+from paths. The HTML overlay has no logo request, progress bar or pointer interaction.
+The animation lasts about three seconds on a fast load. After two seconds
+the assembled bird holds while the rain continues until the first Player frame
+is ready. The particles then disperse over about one second.
 
-The HTML overlay fades out after the entry module evaluates, without a minimum
-display time or a wait for the entrance animation to finish. It does not wait
-for project font or resource loading. Customize the branding directly in the
-project's HTML. This template update applies to newly scaffolded game projects;
-existing project HTML is project-owned.
+The animation uses a separate WebGL 2 canvas. Hidden tabs pause its clock.
+Reduced motion or unavailable WebGL 2 selects a static Canvas 2D bird with no
+minimum delay. A lost splash context skips the remaining animation. Cleanup
+cancels frame requests, removes listeners and releases the splash canvas.
+
+To replace the splash, keep the entry import and call `prepareGame(reveal)`.
+The async `reveal` callback clears `inert` once the transition ends. The game canvas
+must retain layout dimensions while hidden. In the CLI source checkout,
+`pnpm generate:splash` bundles `splash/` into the marked section of the HTML.
+This step runs during template maintenance only. The CLI build checks that
+the inline code matches its sources.
 
 ## Change fonts and colors
 

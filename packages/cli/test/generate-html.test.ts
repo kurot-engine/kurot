@@ -23,7 +23,10 @@ describe('HTML generation', () => {
 		expect(html).toContain('data-orientation="landscape"');
 		expect(html).toContain('data-frame-rate="60"');
 		expect(html).toContain('"@kurot/core": "./js/kurot.core.js"');
-		expect(html).toContain("import './Main.js';");
+		expect(html).toContain("import('./Main.js')");
+		expect(html).toContain('id="gameCanvas" inert');
+		expect(html).toContain('id="webSplash"');
+		expect(html).not.toContain('logo.png');
 		expect(html).not.toContain('{{KUROT_');
 	});
 

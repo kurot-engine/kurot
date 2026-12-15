@@ -39,8 +39,10 @@ creation, `src/core/template.ts` copies [shared game standards](standards/projec
 from `docs/standards/` into each project. Template README and AGENTS links resolve
 from the generated project root. Maintain the shared rules in one place. The game
 template supplies paired KUI/TS components, default skins, a 2× atlas, palette,
-fonts, translations and splash HTML. See [template startup](game-template.md)
-and [default skins](default-ui-skins.md).
+fonts, translations and splash HTML. In the CLI source checkout, edit the
+particle renderer in `splash/` and run `pnpm generate:splash` to refresh the
+inline script. See [template startup](game-template.md) and
+[default skins](default-ui-skins.md).
 
 ## Native text compilation
 

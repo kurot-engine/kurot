@@ -13,7 +13,9 @@ pnpm dev
 ```
 
 Open the URL printed by the server (default `http://localhost:3000`). Expect the
-loading screen followed by the translated starter interface and animated text.
+particle mascot followed by the translated starter interface and animated text.
+If game resources are still loading when the mascot leaves, the game shows
+its own progress bar until they are ready.
 Refresh the browser manually after a successful rebuild.
 
 ```sh
@@ -35,11 +37,18 @@ requests and the intended interactions in the browser.
 ## Project map
 
 - [Project standards](docs/standards/project.md) cover game code, KUI layout and verification.
-- `src/Main.ts`: application startup and gameplay/UI composition. Preserve the
-  existing font → Player → resources/theme → translations → scene ordering.
-- `src/StyleManager.ts`, `LocaleManager.ts`, `Preloader.ts`
-  and `LifecycleHandler.ts`: startup services; consult them when changing their
-  responsibility rather than reading all of them for every gameplay task.
+- `src/Main.ts` exports `prepareGame(reveal)`. It loads fonts, starts the Player
+  with the Preloader and calls `reveal` after the first rendered frame. The
+  sample tween waits for both the translated scene and the end of the splash.
+- `src/Preloader.ts` shows loading phases and resource progress on the game
+  stage. It can use project branding. Keep it independent of the theme and
+  resources it helps load.
+- `template/web/index.html` starts the inline mascot while importing Main.
+  The bird holds until the Player can render. Reduced motion and browsers
+  without WebGL 2 use a static bird. If you replace the splash, pass an async
+  callback to `prepareGame` that reveals the game canvas by clearing `inert`.
+- `src/StyleManager.ts`, `LocaleManager.ts` and `LifecycleHandler.ts` provide
+  project styles, translations and lifecycle hooks.
 - UI 5.2's default asset adapter uses the same Core `resource` loaded in Main.
   Use Core >= 3.3.0 for complete on-demand frame loading and shared requests.
   Use manifest names, sheet frames or image URLs as Image sources. See

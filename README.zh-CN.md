@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="packages/cli/templates/game/template/web/logo.png" alt="Kurot Game Engine" width="160" height="160">
+  <img src="docs/assets/logo.png" alt="Kurot Game Engine" width="160" height="160">
 </p>
 
 <p align="center">

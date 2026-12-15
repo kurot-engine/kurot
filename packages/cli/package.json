@@ -20,7 +20,8 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "tsc --build",
+		"build": "tsc --build && tsc -p splash && tsx scripts/generate-splash.ts --check",
+		"generate:splash": "tsx scripts/generate-splash.ts",
 		"dev": "tsc --watch",
 		"clean": "rm -rf dist",
 		"test": "vitest run",

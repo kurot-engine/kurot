@@ -7,6 +7,14 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
+## Unreleased
+
+- Replace the new `game` starter's PNG splash with an inline particle animation.
+  Wait for the first Player frame and load game resources in parallel with the
+  animation. Keep the game's `Preloader` visible if those resources still need
+  time. Support reduced motion, static Canvas fallback and startup error reporting.
+  Existing projects and the `empty` starter keep their startup flow.
+
 ## 5.3.0 — 2026-12-07
 
 - Detect runtime imports of `@kurot/core/gpu`, share the Core module graph and ship the SDK worker in development and release builds. Watch updates the import map when GPU usage changes. GPU releases include worker and shared module paths in `manifest.json` under `assets`. Ordinary projects keep their existing output shape.
