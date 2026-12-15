@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseUIStyleSheet } from '@kurot/ui-document';
-import { scaffoldProject } from '../src/core/template.js';
+import { scaffoldProject, TEMPLATES } from '../src/core/template.js';
 import { compileKUI } from '../src/core/kui/index.js';
 
 const originalCwd = process.cwd();
@@ -13,6 +13,22 @@ afterEach(async () => {
 	process.chdir(originalCwd);
 	vi.unstubAllGlobals();
 	await Promise.all(temporaryDirs.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
+});
+
+it.each(TEMPLATES)('includes the shared project standards and local agent links in %s', async template => {
+	const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kurot-template-'));
+	temporaryDirs.push(root);
+	vi.stubGlobal('fetch', async () => ({ ok: false }));
+	const project = path.join(root, template);
+	await scaffoldProject(project, template);
+
+	const agents = await fs.readFile(path.join(project, 'AGENTS.md'), 'utf8');
+	for (const name of ['project.md', 'code-rules.md', 'ui-rules.md']) {
+		const file = `docs/standards/${name}`;
+		const source = await fs.readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+		expect(await fs.readFile(path.join(project, file), 'utf8')).toBe(source);
+		expect(agents).toContain(`](${file})`);
+	}
 });
 
 describe('game template components', () => {

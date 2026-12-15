@@ -30,6 +30,7 @@ browser console, resource requests and intended interactions.
 
 ## Project map
 
+- [Project standards](docs/standards/project.md) cover game code and verification. The KUI guide applies only if you add UI.
 - `src/Main.ts`: creates the single Player and root Sprite; add game objects
   and input/update logic here or in application modules it imports.
 - `kurot.config.ts`: build entry, stage settings and output paths. Keep explicit

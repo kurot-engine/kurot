@@ -8,14 +8,16 @@ contracts for Kurot behavior.
 
 - **Maintain an SDK package:** read its `docs/ai-context.md` below before
   searching source. It maps directories, exports, non-obvious behavior and tasks.
-- **Make a game:** read the [quick guide](packages/core/docs/game-authoring.md)
+- **Make a game:** follow the [game project standards](packages/cli/docs/standards/project.md)
+  and [game code rules](packages/cli/docs/standards/code-rules.md). Read the [quick guide](packages/core/docs/game-authoring.md)
   and [complete Star Catcher example](examples/star-catcher/README.md). For
   scaffolding, use the CLI template's [game](packages/cli/templates/game/README.md)
   or [empty](packages/cli/templates/empty/README.md) README. In a consumer project,
   use its own README/AGENTS and installed SDK docs/types; source may be absent.
 - **Look up an API:** start with Core/Game/UI `docs/api/topics.md`, then read
   only the needed symbol/member pages. Use docs from the installed package version.
-- **Make game UI:** read [standard UI authoring](packages/ui/docs/ui-authoring.md)
+- **Make game UI:** follow the [game UI rules](packages/cli/docs/standards/ui-rules.md)
+  when creating or editing skins. Read [standard UI authoring](packages/ui/docs/ui-authoring.md)
   for directory/TS–Skin pairing, layout, startup and teardown; use its
   [ScoreHUD recipe](packages/ui/docs/recipes/score-hud.md) for a complete pair.
   Use the consumer project's own template README/AGENTS and installed SDK docs.
@@ -68,7 +70,7 @@ do not establish the required implementation.
 
 ## High-signal rules
 
-Full contribution rules: [docs/code-rules.md](docs/code-rules.md).
+For SDK contributions, follow [docs/code-rules.md](docs/code-rules.md).
 
 - TypeScript, ESM, ES2022, `strict: true`; develop and build with Node.js 22.x (22.12.0 or later) and pnpm.
 - Application code uses `undefined`; DOM/WebGL boundaries use spec-required

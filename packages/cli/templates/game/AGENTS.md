@@ -1,5 +1,9 @@
 # Game project agent entry
 
+Follow the [project standards](docs/standards/project.md) and
+[TypeScript rules](docs/standards/code-rules.md). Before creating or changing
+any KUI skin, read and follow the [UI rules](docs/standards/ui-rules.md).
+
 Read [README.md](README.md) for commands, project paths and installed-doc links.
 For a complete game flow, follow its game-authoring/Star Catcher route when available.
 Check package.json, the lock and `pnpm list --depth 0` for the actual SDK baseline.

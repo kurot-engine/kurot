@@ -60,6 +60,10 @@ latest when lookup fails. The game template uses Core 3 and Game 3's callback
 API. Existing projects keep their own
 installed SDKs and resources.
 
+Both `game` and `empty` copy the [game project standards](docs/standards/project.md)
+into the new project's `docs/standards/`. The generated README and AGENTS use
+those local files. Installing or upgrading the CLI leaves existing projects unchanged.
+
 ```bash
 npx @kurot/cli@5 create my-game
 cd my-game

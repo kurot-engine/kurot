@@ -34,6 +34,7 @@ requests and the intended interactions in the browser.
 
 ## Project map
 
+- [Project standards](docs/standards/project.md) cover game code, KUI layout and verification.
 - `src/Main.ts`: application startup and gameplay/UI composition. Preserve the
   existing font → Player → resources/theme → translations → scene ordering.
 - `src/StyleManager.ts`, `LocaleManager.ts`, `Preloader.ts`

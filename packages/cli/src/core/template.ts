@@ -12,6 +12,7 @@ interface PackageJson {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.resolve(__dirname, '../../templates');
+const STANDARDS_DIR = path.resolve(__dirname, '../../docs/standards');
 const CLI_PKG = path.resolve(__dirname, '../../package.json');
 
 /**
@@ -25,7 +26,7 @@ export const TEMPLATES = ['game', 'empty'] as const;
 export type TemplateName = (typeof TEMPLATES)[number];
 
 /**
- * Scaffolds a new project by copying `templates/<template>/` into `./<name>/`,
+ * Scaffolds a new project by copying the template and shared project standards,
  * then writing a fresh `package.json`:
  *
  * - `name` is set to the project name.
@@ -46,6 +47,7 @@ export async function scaffoldProject(name: string, template: TemplateName): Pro
 	}
 
 	await copyDir(templateDir, destDir);
+	await copyDir(STANDARDS_DIR, path.join(destDir, 'docs/standards'));
 
 	if (template === 'game') {
 		await Promise.all([

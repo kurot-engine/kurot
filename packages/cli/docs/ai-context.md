@@ -34,8 +34,10 @@ src/
 └── utils/
 ```
 
-Project templates are under `templates/game` and `templates/empty`, including
-README/AGENTS entries for installed SDK guides and project commands. The game
+Project templates are under `templates/game` and `templates/empty`. During
+creation, `src/core/template.ts` copies [shared game standards](standards/project.md)
+from `docs/standards/` into each project. Template README and AGENTS links resolve
+from the generated project root. Maintain the shared rules in one place. The game
 template supplies paired KUI/TS components, default skins, a 2× atlas, palette,
 fonts, translations and splash HTML. See [template startup](game-template.md)
 and [default skins](default-ui-skins.md).
