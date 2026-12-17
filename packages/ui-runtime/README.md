@@ -4,7 +4,9 @@ Runtime materialization layer for validated Kurot UI documents. It converts
 canonical `kui.*` nodes into real `@kurot/ui` components without moving
 document semantics into the component library.
 
-Version **0.15.0** requires `@kurot/core@^3.0.0`, `@kurot/ui@^5.4.0` and `@kurot/ui-document@^0.16.0`.
+[Version **0.15.0** on npm](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.15.0)
+requires `@kurot/core@^3.0.0`, `@kurot/ui@^5.4.0` and `@kurot/ui-document@^0.16.0`.
+Use one Core installation that also satisfies UI 5.4's `^3.2.1` peer.
 Materialized appearances use UI's atomic complete-skin lifecycle.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history and migration notes.
@@ -19,7 +21,7 @@ even for screens without effect text.
 ## Core/UI integration
 
 Numeric transitions construct Animation with only its update callback argument.
-This release requires Core 3 and UI 5; the semantic document format is unchanged.
+The runtime and CLI 5.5 share the ui-document 0.16 catalog and semantic format 2.
 
 ## Optional RichLabel outline spacing
 
@@ -39,11 +41,7 @@ already provide it. See [outline authoring](../ui-document/docs/text-components.
 pnpm add @kurot/ui-runtime@^0.15.0 @kurot/ui-document@^0.16.0 @kurot/ui@^5.4.0 @kurot/core@^3.2.1
 ```
 
-Use one shared Core installation. UI 5.4 requires `^3.2.1`, which also
-satisfies the runtime's `^3.0.0` peer. Core 3.7.1 adds stage-density support
-for EffectLabel. The semantic document format remains 2.
-
-CLI 5.5 and runtime 0.15 share the document 0.16 catalog. The CLI emits skins
+Core 3.7.1 adds stage-density support for EffectLabel. The CLI emits skins
 that run directly through UI without ui-runtime.
 See the [project style contract](../ui-document/docs/project-styles.md).
 

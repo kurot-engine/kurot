@@ -5,17 +5,38 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Verify CLI 5.5.0 and ui-runtime 0.15.0 publications
+
+Both packages are available under npm `latest`. Their registry `gitHead`
+matches [the release commit](https://github.com/kurot-engine/kurot/commit/085d6a0dea3861d50508400e1698bbfa0b0e52fe).
+Both downloads passed SHA-512 and SHA-1 checks. Clean builds of that commit
+with frozen lockfiles reproduced both archives byte for byte.
+
+| Package | Archive bytes | Files | npm integrity |
+| --- | ---: | ---: | --- |
+| [@kurot/cli 5.5.0](https://www.npmjs.com/package/@kurot/cli/v/5.5.0) | 309,085 | 314 | `sha512-zXjuddsmIo8bcZP8/dkqNIpGQ6JpqXQhNv3b76D65MCJlz1wwwip/CgqUfjOU65XxZe8LdM9JNJFGBfO4/pYCQ==` |
+| [@kurot/ui-runtime 0.15.0](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.15.0) | 57,392 | 171 | `sha512-O7THeZI34ehZql5RAUcZ3/BSq8COq7lSfsBJ70kxOW6ql3t9u7BX7B4WBAymAkaIx5n2brAoJSnUcL6yKrJPQg==` |
+
+- On Node.js 22.24.0 the release source passed all 267 CLI tests and
+  105 ui-runtime tests.
+- A fresh registry installation passed strict peer checks with Core 3.7.1,
+  UI 5.4.0 and ui-document 0.16.0. The published CLI created the `game` and
+  `empty` starters. Each built in development and release modes.
+- All nine Chromium comparisons matched across native EffectLabel, CLI skins
+  and runtime appearances on Canvas 2D, WebGL 1 and WebGL 2 at 1×, 2× and 3×.
+  Returning to the initial state differed by at most one channel level.
+
 ## 2026-12-18 — Verify Core, UI and ui-document for EffectLabel
 
 - npm `latest` resolves to Core 3.7.1, UI 5.4.0 and ui-document 0.16.0.
   Each downloaded archive matched the registry SHA-512 and the package
   rebuilt from the release source byte for byte. All three npm records
-  report `gitHead` `d135b314d`, the preceding roadmap commit. The release
-  source is in the commit introducing this entry.
+  report `gitHead` `d135b314d`, the preceding roadmap commit. The matching
+  release source is in `085d6a0de`.
 - Core 3.7.1 also corrects high-refresh frame pacing and the order of stage
   fitting and resize notifications. All 1,207 Core tests passed.
-- CLI 5.5.0 and ui-runtime 0.15.0 remain release candidates. Their locks
-  match the published archives. The candidates passed 372 tests, both
+- Before publication, the CLI and runtime locks matched the published
+  UI and ui-document archives. The candidates passed 372 tests, both
   starter builds in development and release mode, and nine browser pixel
   comparisons with the three published SDKs.
 

@@ -1,12 +1,14 @@
 # @kurot/ui-runtime — AI context map
 
-The package `@kurot/ui-runtime@0.15.0` turns validated `UIDocument`
+[`@kurot/ui-runtime@0.15.0`](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.15.0)
+turns validated `UIDocument`
 data into Kurot display objects for browser execution and editor preview.
 See the [changelog](../CHANGELOG.md) for release details.
 
 It peer-depends on `@kurot/ui-document@^0.16.0`, `@kurot/ui@^5.4.0`, and
-`@kurot/core@^3.0.0`. It does not
-own component behavior, rendering, document schemas, or Stage lifecycle.
+`@kurot/core@^3.0.0`. UI 5.4 also requires Core `^3.2.1`. Resolve both
+Core peers to the same installation. The runtime does not own component
+behavior, rendering, document schemas, or Stage lifecycle.
 
 Document XML string attributes are literal, including state text and
 numeric/boolean-looking strings. Materialize those values unchanged. The runtime

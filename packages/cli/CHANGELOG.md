@@ -9,6 +9,12 @@ format changes are documented explicitly in each release.
 
 ## 5.5.0 — 2026-12-18
 
+[Published on npm](https://www.npmjs.com/package/@kurot/cli/v/5.5.0).
+The registry `gitHead` identifies `085d6a0de`. The 314-file download passed
+SHA-512 verification and matched a clean build of that commit byte for byte.
+The published CLI created both starters and built each in development and
+release modes.
+
 - Compile `EffectLabel` as a native skin part. Resolve project fonts and
   gradient colors through `@kurot/ui-document@^0.16.0`. Emit ordinary stop
   arrays and clear a gradient with `undefined` for explicit empty elements.

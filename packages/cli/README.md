@@ -1,11 +1,13 @@
 # @kurot/cli
 
 Build-time KUI XML → ESM Skin compilation, game scaffolding and development
-resource watching. This guide covers **@kurot/cli 5.5.0**. See the
+resource watching. This guide covers
+[@kurot/cli 5.5.0 on npm](https://www.npmjs.com/package/@kurot/cli/v/5.5.0). See the
 [changelog](CHANGELOG.md) for release details.
-Requires Node.js >= 22.12.0 (develop and test on 22.x) and
-ui-document **^0.16.0**; games supply their own Core/UI runtime packages.
-UI 4 supplies direct part-field binding; TypeScript powers CLI-side contract checks.
+
+The CLI requires Node.js >= 22.12.0 and installs `@kurot/ui-document@^0.16.0`.
+Develop and test on Node.js 22.x. Games supply their own Core and UI packages.
+UI 4 introduced direct part-field binding. The CLI checks these fields with TypeScript.
 
 For UI production use the installed UI [authoring guide](../ui/docs/ui-authoring.md)
 and [ScoreHUD recipe](../ui/docs/recipes/score-hud.md). Legacy EXML projects use

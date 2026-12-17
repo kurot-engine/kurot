@@ -6,6 +6,12 @@ All notable changes to `@kurot/ui-runtime` are documented here.
 
 ## 0.15.0 — 2026-12-18
 
+[Published on npm](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.15.0).
+The registry `gitHead` identifies `085d6a0de`. The 171-file download passed
+SHA-512 verification and matched a clean build of that commit byte for byte.
+The published runtime produced the same EffectLabel pixels as native UI
+and CLI 5.5.0 skins on Canvas 2D, WebGL 1 and WebGL 2 at 1×, 2× and 3×.
+
 - Materialize `EffectLabel` and restore gradient lists or solid fills on
   state exit. Validate resolved color stops and interpolate effect colors
   per RGB channel during numeric transitions.
