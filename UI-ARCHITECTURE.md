@@ -853,6 +853,24 @@ without the Agent overwriting manual changes.
 Exit condition: the representative screen ships without its authoring document
 or dynamic document walker unless the project explicitly selects dynamic UI.
 
+### Proposed component — GradientLabel
+
+The proposed `@kurot/ui` component would render single-line titles and amounts
+with a solid fill or vertical gradient, an outline, a depth layer, an outer
+glow and letter spacing. Keep the existing text controls and default skins
+unchanged. The name and authoring syntax are provisional.
+
+1. Follow [Label layout](packages/ui/docs/label-text-layout.md) for alignment,
+   fitting and font readiness. Reserve space for effects and reuse the rendered
+   texture while only the display transform changes.
+2. Define typed color stops and state overrides in `@kurot/ui-document`. Check
+   that KUI round trips, editor previews and CLI builds preserve the same
+   [project font and color references](packages/ui-document/docs/project-styles.md).
+3. Verify a gold title beside a white running total on WebGL and Canvas 2D at
+   multiple pixel densities. Updating the amount must keep the baseline stable
+   and leave the title texture intact. Scaling the amount must reuse its pixels.
+   The application owns formatting, layout of the pair and animation timing.
+
 ## 15. Decided and open questions
 
 ### Decided
