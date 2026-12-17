@@ -1,11 +1,13 @@
 # labels
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-labels?: EgretMovieClipLabelData[];
+labels?: MovieClipLabelData[];
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `labels`; shown with this receiver's substituted types.
 
-Related types: [EgretMovieClipLabelData](../EgretMovieClipLabelData-interface.md).
+Named ranges on the expanded timeline.
+
+Related types: [MovieClipLabelData](../MovieClipLabelData-interface.md).

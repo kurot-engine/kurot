@@ -1,20 +1,23 @@
 # EgretMovieClipLabelData
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-interface EgretMovieClipLabelData
+interface EgretMovieClipLabelData extends MovieClipLabelData
 ```
 
-A named Egret playback range.
+Compatibility name for MovieClipLabelData.
 
-frame and end are 1-based logical frame numbers after key-frame durations
-have been expanded. end is inclusive and defaults to frame.
+**deprecated**
+
+Use MovieClipLabelData.
+
+Related types: [MovieClipLabelData](MovieClipLabelData-interface.md).
 
 ## Members
 
 | Member | Scope | Reference |
 | --- | --- | --- |
-| `end` | public | [open](EgretMovieClipLabelData-interface/end-property.md) |
-| `frame` | public | [open](EgretMovieClipLabelData-interface/frame-property.md) |
-| `name` | public | [open](EgretMovieClipLabelData-interface/name-property.md) |
+| `end` | public, inherited | [open](EgretMovieClipLabelData-interface/end-property.md) |
+| `frame` | public, inherited | [open](EgretMovieClipLabelData-interface/frame-property.md) |
+| `name` | public, inherited | [open](EgretMovieClipLabelData-interface/name-property.md) |

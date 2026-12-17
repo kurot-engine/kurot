@@ -21,14 +21,18 @@ export interface MovieClipTextureParser {
 }
 
 /**
- * Converts frame metadata emitted by Egret's MovieClip exporter.
+ * Converts frame metadata from native and legacy MovieClip descriptors.
  *
- * Egret frame x/y values are registration-point-relative drawing offsets, not
+ * Frame x/y values are registration-point-relative drawing offsets, not
  * transparent padding. The cropped bitmap dimensions therefore remain the
  * frame's drawable dimensions even when either offset is negative.
  */
-export class EgretMovieClipTextureParser implements MovieClipTextureParser {
-	createFrameTexture(spriteSheet: SpriteSheet, source: MovieClipTextureSource): Texture {
+export class DefaultMovieClipTextureParser implements MovieClipTextureParser {
+	/**
+	 * Creates a subtexture on the supplied sheet. Registration offsets move
+	 * the drawing origin while the logical size stays equal to the crop.
+	 */
+	public createFrameTexture(spriteSheet: SpriteSheet, source: MovieClipTextureSource): Texture {
 		return spriteSheet.createTexture(
 			source.name,
 			source.bitmapX,
@@ -42,3 +46,8 @@ export class EgretMovieClipTextureParser implements MovieClipTextureParser {
 		);
 	}
 }
+
+/**
+ * @deprecated Use DefaultMovieClipTextureParser.
+ */
+export { DefaultMovieClipTextureParser as EgretMovieClipTextureParser };

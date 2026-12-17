@@ -1,11 +1,13 @@
 # res
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-res?: Record<string, EgretMovieClipResourceData>;
+res?: Record<string, MovieClipRegion>;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `res`; shown with this receiver's substituted types.
 
-Related types: [EgretMovieClipResourceData](../EgretMovieClipResourceData-interface.md).
+Legacy resource rectangles on one sheet.
+
+Related types: [MovieClipRegion](../MovieClipRegion-interface.md).

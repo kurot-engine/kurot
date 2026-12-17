@@ -1,11 +1,13 @@
 # frames
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-frames?: EgretMovieClipFrameData[];
+frames?: MovieClipKeyframe[];
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `frames`; shown with this receiver's substituted types.
 
-Related types: [EgretMovieClipFrameData](../EgretMovieClipFrameData-interface.md).
+Keyframes in playback order.
+
+Related types: [MovieClipKeyframe](../MovieClipKeyframe-interface.md).

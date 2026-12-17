@@ -1,21 +1,24 @@
 # EgretMovieClipData
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-interface EgretMovieClipData
+interface EgretMovieClipData extends MovieClipDefinition
 ```
 
-Exported data for one named Egret MovieClip animation.
+Compatibility name for MovieClipDefinition.
 
-frameRate becomes MovieClipData.frameRate timing metadata; the external
-scheduler decides when MovieClip.advanceFrame() is called.
+**deprecated**
+
+Use MovieClipDefinition.
+
+Related types: [MovieClipDefinition](MovieClipDefinition-interface.md).
 
 ## Members
 
 | Member | Scope | Reference |
 | --- | --- | --- |
-| `events` | public | [open](EgretMovieClipData-interface/events-property.md) |
-| `frameRate` | public | [open](EgretMovieClipData-interface/frameRate-property.md) |
-| `frames` | public | [open](EgretMovieClipData-interface/frames-property.md) |
-| `labels` | public | [open](EgretMovieClipData-interface/labels-property.md) |
+| `events` | public, inherited | [open](EgretMovieClipData-interface/events-property.md) |
+| `frameRate` | public, inherited | [open](EgretMovieClipData-interface/frameRate-property.md) |
+| `frames` | public, inherited | [open](EgretMovieClipData-interface/frames-property.md) |
+| `labels` | public, inherited | [open](EgretMovieClipData-interface/labels-property.md) |

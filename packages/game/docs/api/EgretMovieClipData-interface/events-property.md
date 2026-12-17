@@ -1,11 +1,13 @@
 # events
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-events?: EgretMovieClipEventData[];
+events?: MovieClipEventData[];
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `events`; shown with this receiver's substituted types.
 
-Related types: [EgretMovieClipEventData](../EgretMovieClipEventData-interface.md).
+Custom events on the expanded timeline.
+
+Related types: [MovieClipEventData](../MovieClipEventData-interface.md).

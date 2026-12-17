@@ -1,17 +1,22 @@
 # EgretMovieClipEventData
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-interface EgretMovieClipEventData
+interface EgretMovieClipEventData extends MovieClipEventData
 ```
 
-A custom event emitted when an Egret logical frame becomes current.
-frame is a 1-based logical frame number after duration expansion.
+Compatibility name for MovieClipEventData.
+
+**deprecated**
+
+Use MovieClipEventData.
+
+Related types: [MovieClipEventData](MovieClipEventData-interface.md).
 
 ## Members
 
 | Member | Scope | Reference |
 | --- | --- | --- |
-| `frame` | public | [open](EgretMovieClipEventData-interface/frame-property.md) |
-| `name` | public | [open](EgretMovieClipEventData-interface/name-property.md) |
+| `frame` | public, inherited | [open](EgretMovieClipEventData-interface/frame-property.md) |
+| `name` | public, inherited | [open](EgretMovieClipEventData-interface/name-property.md) |

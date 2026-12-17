@@ -1,9 +1,11 @@
 # w
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
 w: number;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `w`; shown with this receiver's substituted types.
+
+Cropped width in pixels.

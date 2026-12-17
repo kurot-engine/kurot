@@ -8,10 +8,16 @@ export type { TweenOptions, EaseFunction } from './kurot/tween/types.js';
 export { MovieClip } from './kurot/display/MovieClip.js';
 export { MovieClipData } from './kurot/display/MovieClipData.js';
 export { MovieClipDataFactory } from './kurot/display/MovieClipDataFactory.js';
-export { EgretMovieClipTextureParser } from './kurot/display/MovieClipTextureParser.js';
+export { DefaultMovieClipTextureParser, EgretMovieClipTextureParser } from './kurot/display/MovieClipTextureParser.js';
 export { MovieClipEvent } from './kurot/display/types.js';
 export { ScrollView, ScrollPolicy } from './kurot/display/ScrollView.js';
 export type {
+	MovieClipRegion,
+	MovieClipKeyframe,
+	MovieClipLabelData,
+	MovieClipEventData,
+	LegacyMovieClipDataSet,
+	MovieClipDefinition,
 	EgretMovieClipData,
 	MovieClipAtlas,
 	MovieClipGpuPage,

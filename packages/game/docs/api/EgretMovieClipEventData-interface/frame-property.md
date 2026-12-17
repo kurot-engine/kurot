@@ -1,9 +1,11 @@
 # frame
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
 frame: number;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `frame`; shown with this receiver's substituted types.
+
+One-based logical frame after duration expansion.

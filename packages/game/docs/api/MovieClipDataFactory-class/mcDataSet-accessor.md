@@ -1,12 +1,12 @@
 # mcDataSet
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get mcDataSet(): EgretMovieClipDataSet | undefined;
-set mcDataSet(value: EgretMovieClipDataSet | undefined);
+get mcDataSet(): LegacyMovieClipDataSet | undefined;
+set mcDataSet(value: LegacyMovieClipDataSet | undefined);
 ```
 
-Egret MovieClip JSON data set containing top-level `mc` and `res` maps.
+Legacy view, materialized lazily for callers that inspect mc/res.
 
-Related types: [EgretMovieClipDataSet](../EgretMovieClipDataSet-interface.md).
+Related types: [LegacyMovieClipDataSet](../LegacyMovieClipDataSet-interface.md).

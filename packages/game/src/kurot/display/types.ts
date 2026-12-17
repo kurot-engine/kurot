@@ -45,24 +45,36 @@ export interface MovieClipLabel {
 }
 
 /**
- * A rectangular atlas region in an Egret MovieClip data set's top-level `res` map.
+ * A rectangular atlas region in pixels.
  * x/y are atlas coordinates; w/h are the cropped bitmap dimensions.
  */
-export interface EgretMovieClipResourceData {
+export interface MovieClipRegion {
+	/**
+	 * Left edge of the cropped bitmap in page pixels.
+	 */
 	x: number;
+	/**
+	 * Top edge of the cropped bitmap in page pixels.
+	 */
 	y: number;
+	/**
+	 * Cropped width in pixels.
+	 */
 	w: number;
+	/**
+	 * Cropped height in pixels.
+	 */
 	h: number;
 }
 
 /**
- * A key frame in the Egret MovieClip exporter schema.
+ * A key frame in a MovieClip timeline.
  *
  * MovieClipDataFactory expands duration into that many logical runtime frames.
  */
-export interface EgretMovieClipFrameData {
+export interface MovieClipKeyframe {
 	/**
-	 * Name of an entry in the top-level `res` map; omit it for a blank frame.
+	 * Key in the atlas regions table; omit it for a blank frame.
 	 */
 	res?: string;
 	/**
@@ -80,12 +92,15 @@ export interface EgretMovieClipFrameData {
 }
 
 /**
- * A named Egret playback range.
+ * A named playback range.
  *
  * frame and end are 1-based logical frame numbers after key-frame durations
  * have been expanded. end is inclusive and defaults to frame.
  */
-export interface EgretMovieClipLabelData {
+export interface MovieClipLabelData {
+	/**
+	 * Name accepted by the playback methods.
+	 */
 	name: string;
 	/**
 	 * First 1-based logical frame in the range.
@@ -98,25 +113,43 @@ export interface EgretMovieClipLabelData {
 }
 
 /**
- * A custom event emitted when an Egret logical frame becomes current.
+ * A custom event emitted when a logical frame becomes current.
  * frame is a 1-based logical frame number after duration expansion.
  */
-export interface EgretMovieClipEventData {
+export interface MovieClipEventData {
+	/**
+	 * One-based logical frame after duration expansion.
+	 */
 	frame: number;
+	/**
+	 * Custom event dispatched on entering the frame.
+	 */
 	name: string;
 }
 
 /**
- * Exported data for one named Egret MovieClip animation.
+ * Exported data for one named MovieClip animation.
  *
  * frameRate becomes MovieClipData.frameRate timing metadata; the external
  * scheduler decides when MovieClip.advanceFrame() is called.
  */
-export interface EgretMovieClipData {
+export interface MovieClipDefinition {
+	/**
+	 * Playback rate in frames per second. Defaults to 24.
+	 */
 	frameRate?: number;
-	frames?: EgretMovieClipFrameData[];
-	labels?: EgretMovieClipLabelData[];
-	events?: EgretMovieClipEventData[];
+	/**
+	 * Keyframes in playback order.
+	 */
+	frames?: MovieClipKeyframe[];
+	/**
+	 * Named ranges on the expanded timeline.
+	 */
+	labels?: MovieClipLabelData[];
+	/**
+	 * Custom events on the expanded timeline.
+	 */
+	events?: MovieClipEventData[];
 }
 
 /**
@@ -153,13 +186,19 @@ export interface MovieClipGpuPage {
  * Egret MovieClip exporter JSON accepted by MovieClipDataFactory.
  * mc maps animation names to timelines; res maps frame resource names to atlas regions.
  */
-export interface EgretMovieClipDataSet {
+export interface LegacyMovieClipDataSet {
 	/**
 	 * Optional single-page variant. Omit it to load the original PNG only.
 	 */
 	gpuPages?: MovieClipGpuPage[];
-	mc?: Record<string, EgretMovieClipData>;
-	res?: Record<string, EgretMovieClipResourceData>;
+	/**
+	 * Legacy animation definitions by clip name.
+	 */
+	mc?: Record<string, MovieClipDefinition>;
+	/**
+	 * Legacy resource rectangles on one sheet.
+	 */
+	res?: Record<string, MovieClipRegion>;
 }
 
 /**
@@ -185,20 +224,68 @@ export const MovieClipEvent = {
  */
 export type MovieClipEventType = (typeof MovieClipEvent)[keyof typeof MovieClipEvent];
 
-/** One logical animation atlas. Region coordinates are local to the named PNG page. */
+/**
+ * One logical animation atlas. Region coordinates are local to the named PNG page.
+ */
 export interface MovieClipAtlas {
 	/**
 	 * Optional variants in PNG page order. Each failed or unsupported page falls back to its corresponding PNG.
 	 */
 	gpuPages?: MovieClipGpuPage[];
-	/** Identifies the native multi-page descriptor. */
+	/**
+	 * Identifies the native multi-page descriptor.
+	 */
 	format: 'kurot.movieclip';
-	/** Schema revision understood by the loader. */
+	/**
+	 * Schema revision understood by the loader.
+	 */
 	version: 1;
-	/** Sibling PNG files in page order, with their exact pixel dimensions. */
+	/**
+	 * Sibling PNG files in page order, with their exact pixel dimensions.
+	 */
 	pages: { file: string; width: number; height: number }[];
-	/** Named timelines with registration-relative offsets and one-based labels. */
-	clips: Record<string, EgretMovieClipData>;
-	/** Page-local pixel rectangles with a zero-based page index. */
-	regions: Record<string, EgretMovieClipResourceData & { page: number }>;
+	/**
+	 * Named timelines with registration-relative offsets and one-based labels.
+	 */
+	clips: Record<string, MovieClipDefinition>;
+	/**
+	 * Page-local pixel rectangles with a zero-based page index.
+	 */
+	regions: Record<string, MovieClipRegion & { page: number }>;
 }
+
+/**
+ * Compatibility name for MovieClipRegion.
+ * @deprecated Use MovieClipRegion.
+ */
+export interface EgretMovieClipResourceData extends MovieClipRegion {}
+
+/**
+ * Compatibility name for MovieClipKeyframe.
+ * @deprecated Use MovieClipKeyframe.
+ */
+export interface EgretMovieClipFrameData extends MovieClipKeyframe {}
+
+/**
+ * Compatibility name for MovieClipLabelData.
+ * @deprecated Use MovieClipLabelData.
+ */
+export interface EgretMovieClipLabelData extends MovieClipLabelData {}
+
+/**
+ * Compatibility name for MovieClipEventData.
+ * @deprecated Use MovieClipEventData.
+ */
+export interface EgretMovieClipEventData extends MovieClipEventData {}
+
+/**
+ * Compatibility name for LegacyMovieClipDataSet.
+ * @deprecated Use LegacyMovieClipDataSet.
+ */
+export interface EgretMovieClipDataSet extends LegacyMovieClipDataSet {}
+
+/**
+ * Compatibility name for MovieClipDefinition.
+ * @deprecated Use MovieClipDefinition.
+ */
+export interface EgretMovieClipData extends MovieClipDefinition {}

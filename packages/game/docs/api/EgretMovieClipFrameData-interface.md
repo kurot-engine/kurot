@@ -1,20 +1,24 @@
 # EgretMovieClipFrameData
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-interface EgretMovieClipFrameData
+interface EgretMovieClipFrameData extends MovieClipKeyframe
 ```
 
-A key frame in the Egret MovieClip exporter schema.
+Compatibility name for MovieClipKeyframe.
 
-MovieClipDataFactory expands duration into that many logical runtime frames.
+**deprecated**
+
+Use MovieClipKeyframe.
+
+Related types: [MovieClipKeyframe](MovieClipKeyframe-interface.md).
 
 ## Members
 
 | Member | Scope | Reference |
 | --- | --- | --- |
-| `duration` | public | [open](EgretMovieClipFrameData-interface/duration-property.md) |
-| `res` | public | [open](EgretMovieClipFrameData-interface/res-property.md) |
-| `x` | public | [open](EgretMovieClipFrameData-interface/x-property.md) |
-| `y` | public | [open](EgretMovieClipFrameData-interface/y-property.md) |
+| `duration` | public, inherited | [open](EgretMovieClipFrameData-interface/duration-property.md) |
+| `res` | public, inherited | [open](EgretMovieClipFrameData-interface/res-property.md) |
+| `x` | public, inherited | [open](EgretMovieClipFrameData-interface/x-property.md) |
+| `y` | public, inherited | [open](EgretMovieClipFrameData-interface/y-property.md) |

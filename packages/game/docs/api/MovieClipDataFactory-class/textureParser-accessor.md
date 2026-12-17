@@ -1,12 +1,12 @@
 # textureParser
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
 get textureParser(): MovieClipTextureParser;
 set textureParser(value: MovieClipTextureParser);
 ```
 
-Strategy used to translate Egret frame offsets and atlas regions.
+Strategy used to translate frame offsets and atlas regions.
 
 Related types: [MovieClipTextureParser](../MovieClipTextureParser-interface.md).

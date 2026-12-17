@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Texture } from '@kurot/core';
 import { MovieClip } from '../src/kurot/display/MovieClip.js';
 import { MovieClipDataFactory } from '../src/kurot/display/MovieClipDataFactory.js';
+import { DefaultMovieClipTextureParser, EgretMovieClipTextureParser } from '../src/index.js';
 import { MovieClipEvent } from '../src/kurot/display/types.js';
 
 function createFactory(): MovieClipDataFactory {
@@ -30,6 +31,14 @@ function createFactory(): MovieClipDataFactory {
 }
 
 describe('MovieClipDataFactory', () => {
+	it('keeps the legacy parser import and constructor compatible', () => {
+		const factory = createFactory();
+		expect(factory.atlas).toBeUndefined();
+		expect(factory.textureParser).toBeInstanceOf(DefaultMovieClipTextureParser);
+		expect(EgretMovieClipTextureParser).toBe(DefaultMovieClipTextureParser);
+		expect(factory.mcDataSet?.mc?.hero.frameRate).toBe(20);
+	});
+
 	it('parses Egret MC data into expanded frames with atlas regions, offsets, labels, and events', () => {
 		const data = createFactory().generateMovieClipData('hero')!;
 
@@ -181,6 +190,10 @@ describe('paged MovieClip ownership', () => {
 			},
 			release,
 		);
+		expect(loaded.factory.atlas).toBe(atlas);
+		expect(loaded.factory.mcDataSet?.mc).toBe(atlas.clips);
+		expect(loaded.factory.mcDataSet?.res).toBe(atlas.regions);
+		expect(loaded.factory.mcDataSet).toBe(loaded.factory.mcDataSet);
 		const data = loaded.factory.generateMovieClipData()!;
 		expect(data.getFrame(0)?.texture?.bitmapData).not.toBe(data.getFrame(1)?.texture?.bitmapData);
 		expect(data.getFrame(1)?.texture?.offsetX).toBe(-4);

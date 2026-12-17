@@ -1,11 +1,12 @@
 # createFrameTexture
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
 createFrameTexture(spriteSheet: SpriteSheet, source: MovieClipTextureSource): Texture;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Creates a subtexture on the supplied sheet. Registration offsets move
+the drawing origin while the logical size stays equal to the crop.
 
 Related types: [Texture](../../../../core/docs/api/Texture-class.md), [SpriteSheet](../../../../core/docs/api/SpriteSheet-class.md), [MovieClipTextureSource](../MovieClipTextureSource-interface.md).

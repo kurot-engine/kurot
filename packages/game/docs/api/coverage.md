@@ -1,10 +1,10 @@
 # @kurot/game API coverage
 
-Version: 3.2.0. Public export names: 35. Public/protected member entries: 494.
+Version: 3.3.0. Public export names: 42. Public/protected member entries: 516.
 
 Missing declaration references: **0**. Inventory is independently read through the TypeScript checker.
 
-Entries without additional behavioral JSDoc: **102** (see [machine report](coverage.json)).
+Entries without additional behavioral JSDoc: **88** (see [machine report](coverage.json)).
 
 Complete declaration coverage does not imply every behavior has prose documentation.
 Simple declarations may be self-explanatory; the comment inventory keeps remaining gaps explicit.

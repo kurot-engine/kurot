@@ -1,11 +1,13 @@
 # mc
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
-mc?: Record<string, EgretMovieClipData>;
+mc?: Record<string, MovieClipDefinition>;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `mc`; shown with this receiver's substituted types.
 
-Related types: [EgretMovieClipData](../EgretMovieClipData-interface.md).
+Legacy animation definitions by clip name.
+
+Related types: [MovieClipDefinition](../MovieClipDefinition-interface.md).

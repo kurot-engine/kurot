@@ -1,9 +1,11 @@
 # frameRate
 
-Package: `@kurot/game@3.2.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/game@3.3.0`. Generated from public declarations and JSDoc.
 
 ```ts
 frameRate?: number;
 ```
 
-The declaration above is the available reference; no additional behavioral JSDoc is present.
+Inherited from `frameRate`; shown with this receiver's substituted types.
+
+Playback rate in frames per second. Defaults to 24.

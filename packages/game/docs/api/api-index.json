@@ -1,8 +1,28 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/game",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "symbols": [
+    {
+      "name": "DefaultMovieClipTextureParser",
+      "kind": "Class",
+      "file": "DefaultMovieClipTextureParser-class.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "constructor",
+          "file": "DefaultMovieClipTextureParser-class/constructor-constructor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "createFrameTexture",
+          "file": "DefaultMovieClipTextureParser-class/createFrameTexture-method.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
     {
       "name": "Ease",
       "kind": "Variable",
@@ -280,25 +300,25 @@
           "name": "events",
           "file": "EgretMovieClipData-interface/events-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "frameRate",
           "file": "EgretMovieClipData-interface/frameRate-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "frames",
           "file": "EgretMovieClipData-interface/frames-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "labels",
           "file": "EgretMovieClipData-interface/labels-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
@@ -312,19 +332,19 @@
           "name": "gpuPages",
           "file": "EgretMovieClipDataSet-interface/gpuPages-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "mc",
           "file": "EgretMovieClipDataSet-interface/mc-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "res",
           "file": "EgretMovieClipDataSet-interface/res-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
@@ -338,13 +358,13 @@
           "name": "frame",
           "file": "EgretMovieClipEventData-interface/frame-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "name",
           "file": "EgretMovieClipEventData-interface/name-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
@@ -358,25 +378,25 @@
           "name": "duration",
           "file": "EgretMovieClipFrameData-interface/duration-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "res",
           "file": "EgretMovieClipFrameData-interface/res-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "x",
           "file": "EgretMovieClipFrameData-interface/x-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "y",
           "file": "EgretMovieClipFrameData-interface/y-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
@@ -390,19 +410,19 @@
           "name": "end",
           "file": "EgretMovieClipLabelData-interface/end-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "frame",
           "file": "EgretMovieClipLabelData-interface/frame-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "name",
           "file": "EgretMovieClipLabelData-interface/name-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
@@ -416,43 +436,43 @@
           "name": "h",
           "file": "EgretMovieClipResourceData-interface/h-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "w",
           "file": "EgretMovieClipResourceData-interface/w-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "x",
           "file": "EgretMovieClipResourceData-interface/x-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         },
         {
           "name": "y",
           "file": "EgretMovieClipResourceData-interface/y-property.md",
           "protected": false,
-          "inherited": false
+          "inherited": true
         }
       ]
     },
     {
       "name": "EgretMovieClipTextureParser",
-      "kind": "Class",
-      "file": "EgretMovieClipTextureParser-class.md",
+      "kind": "Reference",
+      "file": "EgretMovieClipTextureParser-reference.md",
       "topic": "display",
       "members": [
         {
           "name": "constructor",
-          "file": "EgretMovieClipTextureParser-class/constructor-constructor.md",
+          "file": "EgretMovieClipTextureParser-reference/constructor-constructor.md",
           "protected": false,
           "inherited": false
         },
         {
           "name": "createFrameTexture",
-          "file": "EgretMovieClipTextureParser-class/createFrameTexture-method.md",
+          "file": "EgretMovieClipTextureParser-reference/createFrameTexture-method.md",
           "protected": false,
           "inherited": false
         }
@@ -987,6 +1007,32 @@
           "file": "GravityParticleSystem-class/willTrigger-method.md",
           "protected": false,
           "inherited": true
+        }
+      ]
+    },
+    {
+      "name": "LegacyMovieClipDataSet",
+      "kind": "Interface",
+      "file": "LegacyMovieClipDataSet-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "gpuPages",
+          "file": "LegacyMovieClipDataSet-interface/gpuPages-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "mc",
+          "file": "LegacyMovieClipDataSet-interface/mc-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "res",
+          "file": "LegacyMovieClipDataSet-interface/res-property.md",
+          "protected": false,
+          "inherited": false
         }
       ]
     },
@@ -1633,6 +1679,12 @@
           "inherited": false
         },
         {
+          "name": "atlas",
+          "file": "MovieClipDataFactory-class/atlas-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "mcDataSet",
           "file": "MovieClipDataFactory-class/mcDataSet-accessor.md",
           "protected": false,
@@ -1689,6 +1741,38 @@
       ]
     },
     {
+      "name": "MovieClipDefinition",
+      "kind": "Interface",
+      "file": "MovieClipDefinition-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "events",
+          "file": "MovieClipDefinition-interface/events-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "frameRate",
+          "file": "MovieClipDefinition-interface/frameRate-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "frames",
+          "file": "MovieClipDefinition-interface/frames-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "labels",
+          "file": "MovieClipDefinition-interface/labels-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
       "name": "MovieClipEvent",
       "kind": "Variable",
       "file": "MovieClipEvent-variable.md",
@@ -1709,6 +1793,26 @@
         {
           "name": "LOOP_COMPLETE",
           "file": "MovieClipEvent-variable/LOOP_COMPLETE-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "MovieClipEventData",
+      "kind": "Interface",
+      "file": "MovieClipEventData-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "frame",
+          "file": "MovieClipEventData-interface/frame-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "name",
+          "file": "MovieClipEventData-interface/name-property.md",
           "protected": false,
           "inherited": false
         }
@@ -1798,6 +1902,38 @@
       ]
     },
     {
+      "name": "MovieClipKeyframe",
+      "kind": "Interface",
+      "file": "MovieClipKeyframe-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "duration",
+          "file": "MovieClipKeyframe-interface/duration-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "res",
+          "file": "MovieClipKeyframe-interface/res-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "x",
+          "file": "MovieClipKeyframe-interface/x-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "y",
+          "file": "MovieClipKeyframe-interface/y-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
       "name": "MovieClipLabel",
       "kind": "Interface",
       "file": "MovieClipLabel-interface.md",
@@ -1818,6 +1954,64 @@
         {
           "name": "startFrame",
           "file": "MovieClipLabel-interface/startFrame-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "MovieClipLabelData",
+      "kind": "Interface",
+      "file": "MovieClipLabelData-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "end",
+          "file": "MovieClipLabelData-interface/end-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "frame",
+          "file": "MovieClipLabelData-interface/frame-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "name",
+          "file": "MovieClipLabelData-interface/name-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "MovieClipRegion",
+      "kind": "Interface",
+      "file": "MovieClipRegion-interface.md",
+      "topic": "display",
+      "members": [
+        {
+          "name": "h",
+          "file": "MovieClipRegion-interface/h-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "w",
+          "file": "MovieClipRegion-interface/w-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "x",
+          "file": "MovieClipRegion-interface/x-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "y",
+          "file": "MovieClipRegion-interface/y-property.md",
           "protected": false,
           "inherited": false
         }

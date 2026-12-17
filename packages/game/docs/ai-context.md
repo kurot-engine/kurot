@@ -7,7 +7,7 @@ unfamiliar with Kurot does not need to re-derive the architecture from
 scratch each session. It describes the current source and public exports;
 internal plans and reviews are not required context.
 
-Package identity: `@kurot/game@3.2.0`, published on npm. Peer-depends on `@kurot/core@^3.0.0`.
+Package identity: `@kurot/game@3.3.0`. Peer-depends on `@kurot/core@^3.0.0`.
 
 Source root: `src/kurot/`. Public API: `src/index.ts` groups exports into
 tween / display / particle / net — see §4.
@@ -81,18 +81,15 @@ src/kurot/
 
 ### MovieClip / MovieClipData / MovieClipDataFactory
 
-- **Internal frame index is 0-based; public `currentFrame` is 1-based**
-  (`currentFrame` returns `_currentFrameIndex + 1`). Hand-built
-  `MovieClipData.setFrameLabel()`/`setFrameEvent()` calls take 0-based
-  indices — but Egret JSON label/event frame numbers are 1-based and get
-  `-1`'d during conversion in `MovieClipDataFactory`. Two different indexing
-  conventions coexist depending on which API you're using.
-- `MovieClipDataFactory` expands each Egret key-frame's integer `duration`
-  into that many repeated runtime frames (one JSON frame with `duration: 3`
-  becomes 3 identical `MovieClipData` frames). Label/event frame numbers in
-  the Egret schema refer to these **post-expansion logical frames**, not raw
-  JSON array indices — a common source of off-by-N label errors if you
-  assume 1 JSON frame = 1 runtime frame.
+- `MovieClipDataFactory.fromPages(atlas, textures)` reads Kurot MovieClip
+  v1 `clips` and `regions` directly. The `atlas` getter returns the borrowed
+  descriptor. The legacy `mcDataSet` getter creates a compatibility view on
+  first access. Use the constructor for old single-page `mc/res` files.
+- **Internal frame indices are 0-based and public `currentFrame` is 1-based.**
+  Hand-built `MovieClipData.setFrameLabel()` and `setFrameEvent()` calls take
+  0-based indices. Both native and legacy JSON use 1-based frame numbers.
+- `MovieClipDataFactory` expands each integer keyframe `duration` into that
+  many logical frames. Labels and events refer to the expanded timeline.
 - `gotoAndPlay(label)` scopes subsequent looping to that label's declared
   range until a numeric `gotoAndPlay`/`gotoAndStop` clears the range — a
   "sub-animation" concept not obvious from the method name alone.
@@ -116,7 +113,7 @@ src/kurot/
   `MovieClip.advanceFrame()` never reads it. It exists solely for an
   external scheduler's own accumulator math (see the README's scheduler
   example).
-- Egret frame `x`/`y` are registration-offsets, not crop padding — the
+- MovieClip frame `x`/`y` are registration offsets. The
   cropped bitmap size stays the same as the atlas region even for negative
   offsets; offsets only shift the registration point.
 
@@ -209,7 +206,7 @@ ticker-registration behavior from one subsystem to the other.
 ## 4. Public API surface (`src/index.ts`)
 
 - **Tween**: `Tween`, `TweenGroup`, `Ease`, types `TweenOptions`, `EaseFunction`.
-- **Display**: `MovieClip`, `MovieClipData`, `MovieClipDataFactory`, `EgretMovieClipTextureParser`, `MovieClipEvent` (plain const object, not a class), `ScrollView`, `ScrollPolicy`, plus types `EgretMovieClipData`/`EgretMovieClipDataSet`/`EgretMovieClipEventData`/`EgretMovieClipFrameData`/`EgretMovieClipLabelData`/`EgretMovieClipResourceData`, `MovieClipFrame`, `MovieClipEventType`, `MovieClipLabel`, `MovieClipTextureParser`, `MovieClipTextureSource`.
+- **Display** includes `MovieClip`, `MovieClipData`, `MovieClipDataFactory`, `DefaultMovieClipTextureParser`, `MovieClipEvent`, `ScrollView` and `ScrollPolicy`. Native files use `MovieClipAtlas`, `MovieClipDefinition`, `MovieClipRegion`, `MovieClipKeyframe`, `MovieClipLabelData`, `MovieClipEventData` and `MovieClipGpuPage`. Legacy files use `LegacyMovieClipDataSet`. Older Egret-prefixed imports remain available.
 - **Particle**: `Particle`, `GravityParticle`, `ParticleSystem`, `GravityParticleSystem`.
 - **Net**: `URLLoader`, `URLRequest`, `URLLoaderDataFormat`, `URLRequestHeader`, `URLRequestMethod`, `URLVariables`.
 

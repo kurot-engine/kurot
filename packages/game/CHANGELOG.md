@@ -4,6 +4,11 @@ All notable changes to `@kurot/game` are documented here.
 
 ---
 
+## 3.3.0 — 2026-12-17
+
+- Read the native MovieClip v1 clip and region tables directly. The new `MovieClipDataFactory.atlas` getter exposes the borrowed descriptor. The legacy `mcDataSet` view is created on first access.
+- Export native MovieClip types and `DefaultMovieClipTextureParser`. Existing parser imports, legacy `mc/res` data and the Core peer dependency remain supported.
+
 ## 3.2.0 — 2026-12-07
 
 - Add MovieClipDataFactory.loadAtlas for single-page and multi-page animation sets with optional GPU variants, per-page PNG fallback, cancellation and explicit release. The base Core peer stays compatible. The native GPU loader requires Core 3.7 or later.
