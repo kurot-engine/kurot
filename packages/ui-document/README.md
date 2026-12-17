@@ -1,8 +1,11 @@
 # @kurot/ui-document
 
 Headless semantic UI documents, canonical Skin KUI XML, validation, reusable
-assets and transactional editing. Source version: **0.15.0**; publication status is recorded in [CHANGELOG.md](CHANGELOG.md).
-The semantic format is **2**; the package has no Kurot runtime dependency.
+assets and transactional editing.
+
+[Version **0.15.0** on npm](https://www.npmjs.com/package/@kurot/ui-document/v/0.15.0)
+uses semantic format **2** and has no Kurot runtime dependency.
+See the [changelog](CHANGELOG.md) for release details.
 
 Read [KUI XML](docs/kui-xml.md), [text components](docs/text-components.md),
 [project styles](docs/project-styles.md) and

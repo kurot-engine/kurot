@@ -3,9 +3,9 @@
 Read this before exploring `src/`. The source and `src/index.ts` remain the
 authority for current behavior and public exports.
 
-Package identity: `@kurot/ui-document@0.15.0` (source version; publication is recorded in CHANGELOG.md). This is a headless,
-runtime-independent semantic asset package for Kurot UI authoring. It has no
-runtime dependencies. The semantic format version is 2.
+The published package `@kurot/ui-document@0.15.0` provides headless semantic
+asset authoring for Kurot UI. It uses semantic format version 2 and has no
+runtime dependencies. See the [changelog](../CHANGELOG.md) for release details.
 
 RichLabel `outlineLayout` is an optional component enum, never a Span style
 or inserted default. KUI support requires document >=0.15.0, CLI >=5.2.0 or

@@ -1,8 +1,8 @@
 # @kurot/ui-runtime — AI context map
 
-Package identity: `@kurot/ui-runtime@0.14.0` (source version; publication is recorded in CHANGELOG.md). This package consumes validated
-`UIDocument` data and creates real Kurot display objects for browser execution
-and editor preview.
+The published package `@kurot/ui-runtime@0.14.0` turns validated `UIDocument`
+data into Kurot display objects for browser execution and editor preview.
+See the [changelog](../CHANGELOG.md) for release details.
 
 It peer-depends on `@kurot/ui-document@^0.15.0`, `@kurot/ui@^5.0.0`, and
 `@kurot/core@^3.0.0`. It does not

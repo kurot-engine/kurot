@@ -5,6 +5,18 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Verify UI document and runtime publications
+
+- [@kurot/ui-document 0.15.0](https://www.npmjs.com/package/@kurot/ui-document/v/0.15.0)
+  and [@kurot/ui-runtime 0.14.0](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.14.0)
+  were published on 2026-11-11. Both remain npm `latest` and share registry
+  `gitHead` `3745afe3ae3fd70a2c19f90b82e8c7be2f990a01`.
+- Both downloads passed SHA-512 verification and matched clean builds from
+  that commit byte for byte. All 341 document tests and 99 runtime tests
+  passed on Node.js 22 with frozen lockfiles and strict peer checks.
+- This update corrects the repository documentation. The published archives
+  retain the original release preparation notes.
+
 ## 2026-12-17 — Publish @kurot/atlas 0.7.0
 
 - Atlas adds `findAtlasSpace` for placing edits on fixed pages. Existing SDKs, templates, examples and tools may retain their current dependencies. The desktop editor can adopt the new minor without a runtime migration.
@@ -140,9 +152,9 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   ~5.0.0 line require explicit selection. Studio's older major baseline remains
   separate migration work. Game/empty starters already select public latest;
   examples, Templates, SAO, Skia and Studio declarations/locks are unchanged.
-- Editor adoption is deferred until these SDKs are published. Its formal
-  dependency pins and lock are unchanged; browser integration uses an isolated
-  copy with the actual packed candidates and published Core 3.6.0 / UI 5.3.0.
+- Release preparation left the Editor's dependency pins and lockfile unchanged.
+  Browser integration used an isolated copy with the packed candidates and
+  published Core 3.6.0 / UI 5.3.0.
   Core, UI, Game, DragonBones, Atlas and bitmap-font need no new release.
 - Node 22.23.4 builds and all 669 tests pass: document 341, CLI 229, runtime 99.
   Frozen strict-peer installations pass; locks contain normal registry identities
@@ -151,10 +163,9 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   Eleven Chromium checks cover Editor save/state/history/native preview and
   compiled-game/runtime/Editor parity: 54 state drawings match in Canvas and
   WebGL 1/2 at 1x/2x. Editor type checking and repository diff checks pass.
-- Publish ui-document 0.15.0 first, then CLI 5.2.0 and ui-runtime 0.14.0 in either
-  order. These are prepared source versions, not publication claims. npm artifact
-  verification and annotated tags follow after publication. Registry-based CI
-  consumers can resolve the new document dependency once its publication lands.
+- The release plan put ui-document 0.15.0 first so CLI 5.2.0 and ui-runtime
+  0.14.0 could resolve the new document dependency from npm. See the
+  [document and runtime verification](#2026-12-18--verify-ui-document-and-runtime-publications).
 
 ## 2026-11-11 — Core 3.6.0 / UI 5.3.0 release preparation
 

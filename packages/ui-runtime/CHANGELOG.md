@@ -6,9 +6,12 @@ All notable changes to `@kurot/ui-runtime` are documented here.
 
 ## 0.14.0 — 2026-11-11
 
-Source release prepared; npm publication and artifact verification are pending.
+Published to npm on 2026-11-11. We verified the `latest` tag and SHA-512
+integrity on 2026-12-18. The downloaded archive matched the package rebuilt
+from `3745afe3a` byte for byte, including all 167 files.
 
-Validation: 99 package tests pass with the matching candidate dependencies; Editor save/state/history browser coverage and Canvas/WebGL parity at 1x/2x also pass.
+The release checks passed all 99 package tests, Editor save, state and history
+tests, and Canvas/WebGL comparisons at 1× and 2×.
 
 - Apply optional RichLabel `outlineLayout` through the native setter, retain construction defaults when omitted, and restore them through native states. Reject explicit base/state use on a host lacking the UI >=5.3.0 property. Require document ^0.15.0 and test with Core 3.6.0 / UI 5.3.0. Native peers remain Core ^3.0.0 / UI ^5.0.0; explicit outline settings require UI >=5.3.0, while omission remains supported on older hosts.
 

@@ -4,9 +4,9 @@ Runtime materialization layer for validated Kurot UI documents. It converts
 canonical `kui.*` nodes into real `@kurot/ui` components without moving
 document semantics into the component library.
 
-> **Current version: 0.14.0 (source release; publication pending).** Requires `@kurot/core@^3.0.0`,
-> `@kurot/ui@^5.0.0`, and `@kurot/ui-document@^0.15.0`. Uses UI's atomic
-> complete-skin lifecycle for materialized appearances.
+[Version **0.14.0** on npm](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.14.0)
+requires `@kurot/core@^3.0.0`, `@kurot/ui@^5.0.0` and `@kurot/ui-document@^0.15.0`.
+Materialized appearances use UI's atomic complete-skin lifecycle.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history and migration notes.
 
