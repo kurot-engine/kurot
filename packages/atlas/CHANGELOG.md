@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 — 2026-12-17
+
+- Add `findAtlasSpace` to locate the first free rectangle on a fixed atlas page without moving existing slices. It leaves the mask unchanged so editors can plan a batch before applying it.
+- Existing packing defaults, page formats and native ASTC encoding are unchanged. No migration is required for existing callers.
+
 ## 0.6.0 — 2026-12-07
 
 - Add optional block-aligned packing, ASTC memory and shared-block estimates, and a native KTX2 encoder with a Node adapter. PNG remains lossless and existing layouts keep their defaults.

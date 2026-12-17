@@ -1,6 +1,6 @@
 # @kurot/atlas
 
-**0.6.0** · Deterministic packing, lossless PNG and optional native ASTC pages.
+**0.7.0** · Deterministic packing, fixed-page placement, lossless PNG and optional native ASTC pages.
 
 Existing 0.2 and 0.3 callers can keep their options. Search can produce new coordinates,
 so regenerate PNG and JSON together. Identical sprites retain independent
@@ -252,3 +252,23 @@ apply to each page, and maxBytes covers the combined PNGs. A sprite that cannot
 fit on its own fails the export. Existing single-sheet APIs still reject overflow.
 
 GPU page encoding and optional block isolation are documented in [GPU pages](docs/gpu.md).
+
+### Place one edit on a fixed page
+
+`findAtlasSpace(mask, stride, width, height)` returns the first free top-left coordinate
+in row-major order, or `undefined` when the rectangle does not fit. The stride is the
+page width in pixels. Use one byte per pixel and mark all reserved pixels with nonzero
+bytes, including transparent areas of existing frames, extrusion and padding.
+
+```ts
+import { findAtlasSpace } from '@kurot/atlas';
+
+const mask = new Uint8Array(8 * 4);
+mask.fill(1, 0, 8); // Reserve the top row.
+const position = findAtlasSpace(mask, 8, 4, 3); // { x: 0, y: 1 }
+```
+
+Include extrusion and padding in the requested size. The mask stays unchanged, so
+reserve each result before placing another edit. Invalid input throws `AtlasError`.
+Each dimension must be an integer from 1 to 16,384. The mask may contain up to
+67,108,864 bytes and must hold a whole number of rows.

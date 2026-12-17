@@ -1,6 +1,6 @@
 # @kurot/atlas — AI context map
 
-Version 0.6.0. Independent build-time
+Version 0.7.0. Independent build-time
 atlas library; no Kurot package dependencies. Private tools/default-ui-assets
 consumes registry 0.1.0 to generate the committed KUI default atlas. No published
 SDK or browser runtime gains an atlas dependency.
@@ -16,6 +16,7 @@ src/
   options.ts        Bounds and pixel/source validation
   trim.ts           Alpha crop, retained margins, transparent placeholder
   max-rects.ts      Nonrotated placement, split/prune free rectangles
+  find-space.ts     First free rectangle on a fixed page, using a read-only occupancy mask
   layout.ts         Bounded MaxRects candidate search and deterministic sorting
   ranking.ts        Shape preference and bounded area shortlist
   deduplicate.ts    Optional exact rendered-pixel aliases after trimming
@@ -25,6 +26,7 @@ src/
   png/index.ts      Node-only static PNG decode/encode and batch adapter
 test/
   helpers.ts        Synthetic RGBA sources and pixel access
+  find-space.test.ts Fixed-page placement against exhaustive search and input limits
   pack-atlas.test.ts Pixel geometry, packing invariants, validation
   optimization.test.ts Search, constraints, deduplication and compression budgets
   encoding.test.ts      Sampled PNG selection and exact RGBA checks
@@ -36,6 +38,7 @@ scripts/
 
 ## Public API
 
+- `findAtlasSpace` checks a byte mask in row-major order. Callers reserve the result and account for extrusion and padding.
 - `packEncodedAtlas` in `@kurot/atlas/encode` compares a bounded shortlist using real PNG byte counts. See README for goals and independent search/compression budgets.
 
 - `packAtlasPages` and `packEncodedAtlasPages` return one or more page results. Input order is the playback order hint.
