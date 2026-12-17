@@ -1,6 +1,6 @@
 # GPU texture loading
 
-This example installs CLI 5.4.0, Core 3.7.0 and Game 3.2.0 from npm.
+This example installs CLI 5.4.0, Core 3.7.0 and Game 3.3.0 from npm.
 It draws the same single-frame MovieClip through the native ASTC loader or the
 PNG fallback. The label reports which path succeeded.
 Append `?png` to force PNG. No custom worker URL or build plugin is needed.

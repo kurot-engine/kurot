@@ -10,7 +10,7 @@
 		"clean": "kurot clean"
 	},
 	"dependencies": {
-		"@kurot/core": "^3.6.0"
+		"@kurot/core": "^3.7.0"
 	},
 	"devDependencies": {
 		"@kurot/cli": "^5.4.0"

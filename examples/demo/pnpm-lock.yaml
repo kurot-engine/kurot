@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@kurot/core':
-        specifier: ^3.6.0
-        version: 3.6.0
+        specifier: ^3.7.0
+        version: 3.7.0
     devDependencies:
       '@kurot/cli':
         specifier: ^5.4.0
@@ -191,8 +191,8 @@ packages:
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@kurot/core@3.6.0':
-    resolution: {integrity: sha512-mY2AInGE9qPXK8vKxqajbWtqoC+U2SUTKEfUgY6s9Afu1dbiWXetyW2UHe4HprBH0Guixp5JSMDZtK7vWecwKA==}
+  '@kurot/core@3.7.0':
+    resolution: {integrity: sha512-/DWe2d/egjt+I6lS2FACSlTmuZpiak1FPZDavpnPsbJXbaseKE3d7EnUkVXkYo3JbcXZTfXVpyzdgkectAr3qA==}
 
   '@kurot/ui-document@0.15.0':
     resolution: {integrity: sha512-Ph8dIF10uV8zwYWtk4uAaUaQ3sh43dFct7coEmnacmxopYzIwn7BmAENu8D37+b5jcGYesTMgHzVjpECrZDn9w==}
@@ -227,6 +227,9 @@ packages:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
     hasBin: true
+
+  zstddec@0.3.4:
+    resolution: {integrity: sha512-3Y/NMP6MNdp9b0fWhjCUGiybog7RC3EbUSIJLWnfjylOvnbuGykeu4zYUuH4IRLy5xI7NytXTHN3CWQKIN3cSg==}
 
 snapshots:
 
@@ -328,10 +331,11 @@ snapshots:
       postcss-value-parser: 4.2.0
       typescript: 5.9.3
 
-  '@kurot/core@3.6.0':
+  '@kurot/core@3.7.0':
     dependencies:
       '@cto.af/linebreak': 4.0.3
       '@kurot/bitmap-font': 0.1.0
+      zstddec: 0.3.4
 
   '@kurot/ui-document@0.15.0': {}
 
@@ -379,3 +383,5 @@ snapshots:
   postcss-value-parser@4.2.0: {}
 
   typescript@5.9.3: {}
+
+  zstddec@0.3.4: {}

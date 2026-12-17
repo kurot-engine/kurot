@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@kurot/core':
-        specifier: ^3.6.0
-        version: 3.6.0
+        specifier: ^3.7.0
+        version: 3.7.0
       '@kurot/game':
-        specifier: ^3.0.1
-        version: 3.0.1(@kurot/core@3.6.0)
+        specifier: ^3.3.0
+        version: 3.3.0(@kurot/core@3.7.0)
       '@kurot/ui':
         specifier: ^5.3.0
-        version: 5.3.0(@kurot/core@3.6.0)
+        version: 5.3.0(@kurot/core@3.7.0)
       '@kurot/ui-document':
         specifier: ^0.15.0
         version: 0.15.0
@@ -200,11 +200,11 @@ packages:
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@kurot/core@3.6.0':
-    resolution: {integrity: sha512-mY2AInGE9qPXK8vKxqajbWtqoC+U2SUTKEfUgY6s9Afu1dbiWXetyW2UHe4HprBH0Guixp5JSMDZtK7vWecwKA==}
+  '@kurot/core@3.7.0':
+    resolution: {integrity: sha512-/DWe2d/egjt+I6lS2FACSlTmuZpiak1FPZDavpnPsbJXbaseKE3d7EnUkVXkYo3JbcXZTfXVpyzdgkectAr3qA==}
 
-  '@kurot/game@3.0.1':
-    resolution: {integrity: sha512-5CMQhw1Wj2+6ccosG/Q6UMNeh1A7y+L//J+tiDgIyhlRY5bRJXDi0ZieKfAzeq4yXiRUYbmwdn2VLdeKaM3YHQ==}
+  '@kurot/game@3.3.0':
+    resolution: {integrity: sha512-/+fBHh4mCpPkYmSwjjByyI0kARlGYxRWLVby84KlU1Zo13n/P7JrPIk32v3DVf6RekChCAUFkqZG+BEA9ZTisA==}
     peerDependencies:
       '@kurot/core': ^3.0.0
 
@@ -246,6 +246,9 @@ packages:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
     hasBin: true
+
+  zstddec@0.3.4:
+    resolution: {integrity: sha512-3Y/NMP6MNdp9b0fWhjCUGiybog7RC3EbUSIJLWnfjylOvnbuGykeu4zYUuH4IRLy5xI7NytXTHN3CWQKIN3cSg==}
 
 snapshots:
 
@@ -347,20 +350,21 @@ snapshots:
       postcss-value-parser: 4.2.0
       typescript: 5.9.3
 
-  '@kurot/core@3.6.0':
+  '@kurot/core@3.7.0':
     dependencies:
       '@cto.af/linebreak': 4.0.3
       '@kurot/bitmap-font': 0.1.0
+      zstddec: 0.3.4
 
-  '@kurot/game@3.0.1(@kurot/core@3.6.0)':
+  '@kurot/game@3.3.0(@kurot/core@3.7.0)':
     dependencies:
-      '@kurot/core': 3.6.0
+      '@kurot/core': 3.7.0
 
   '@kurot/ui-document@0.15.0': {}
 
-  '@kurot/ui@5.3.0(@kurot/core@3.6.0)':
+  '@kurot/ui@5.3.0(@kurot/core@3.7.0)':
     dependencies:
-      '@kurot/core': 3.6.0
+      '@kurot/core': 3.7.0
 
   commander@13.1.0: {}
 
@@ -406,3 +410,5 @@ snapshots:
   postcss-value-parser@4.2.0: {}
 
   typescript@5.9.3: {}
+
+  zstddec@0.3.4: {}

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@kurot/core": "3.7.0",
-    "@kurot/game": "3.2.0"
+    "@kurot/game": "3.3.0"
   },
   "devDependencies": {
     "@kurot/cli": "5.4.0",

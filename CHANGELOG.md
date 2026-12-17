@@ -5,6 +5,16 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Update example runtime dependencies
+
+- All four examples now resolve Core 3.7.0. Game and GPU Textures use
+  Game 3.3.0. CLI stays at 5.4.0. Each project keeps its existing pin or
+  caret convention and its own lockfile.
+- Verified clean frozen installs, type checks and strict development and
+  release builds. Chromium passed 12 Demo and Game startup checks including
+  the UI gallery and Canvas fallback, six Star Catcher gameplay and lifecycle
+  checks, and ten GPU texture cases. All four Star Catcher model tests passed.
+
 ## 2026-12-18 — Verify SDK publication records
 
 - All nine SDK manifests match npm `latest`. The seven packages checked alongside
