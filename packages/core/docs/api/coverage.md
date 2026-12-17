@@ -1,6 +1,6 @@
 # @kurot/core API coverage
 
-Version: 3.7.0. Public export names: 174. Public/protected member entries: 2248.
+Version: 3.7.1. Public export names: 174. Public/protected member entries: 2251.
 
 Missing declaration references: **0**. Inventory is independently read through the TypeScript checker.
 

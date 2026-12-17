@@ -35,11 +35,10 @@ export function parseKUISkin(
 	colors?: Readonly<Record<string, number>>,
 	styleSheet?: UIStyleSheet,
 ): SkinIR {
-	const document = resolveUIStyleColors(
-		resolveUILabelStyles(resolveUIResourceDefaults(parseUIDocument(source), resources), styleSheet),
-		colors ?? styleSheet?.colors ?? {},
-	);
-	validateTextComponents(document);
+	const styled = resolveUILabelStyles(resolveUIResourceDefaults(parseUIDocument(source), resources), styleSheet);
+	// Validate token kinds before a palette entry such as black becomes a valid numeric zero.
+	validateTextComponents(styled);
+	const document = resolveUIStyleColors(styled, colors ?? styleSheet?.colors ?? {});
 	validateFlipProperties(document);
 	return new KUIParseContext(source, document, className ?? document.id, customNamespaces).parse();
 }

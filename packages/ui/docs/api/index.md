@@ -1,6 +1,6 @@
 # @kurot/ui API
 
-Version: **5.3.0**. Read the installed package's matching documentation.
+Version: **5.4.0**. Read the installed package's matching documentation.
 
 Choose a capability in [topics](topics.md), then open a symbol and only the members needed.
 Parameter/result helpers are in [supporting types](supporting/index.md); machine lookup is in [api-index.json](api-index.json).
@@ -34,6 +34,8 @@ Coverage of declarations and coverage of behavioral comments are reported separa
 | `DefaultThemeAdapter` | Class | [open](DefaultThemeAdapter-class.md) |
 | `Direction` | Class | [open](Direction-class.md) |
 | `EditableText` | Class | [open](EditableText-class.md) |
+| `EffectColorStop` | Interface | [open](EffectColorStop-interface.md) |
+| `EffectLabel` | Class | [open](EffectLabel-class.md) |
 | `getAssetAdapter` | Function | [open](getAssetAdapter-function.md) |
 | `getTheme` | Function | [open](getTheme-function.md) |
 | `getUIContext` | Function | [open](getUIContext-function.md) |

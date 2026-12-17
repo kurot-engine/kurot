@@ -1,6 +1,6 @@
 # Native text materialization
 
-The runtime requires Core `^3.0.0`, UI `^5.0.0` and document `^0.15.0`.
+Runtime 0.15.0 requires Core `^3.0.0`, UI `^5.4.0` and document `^0.16.0`.
 It materializes BitmapLabel and RichLabel with their real native constructors;
 both remain independent of Label. RichLabel exposes seven component typography
 properties; Label presets, fitting and plain text remain separate contracts.
@@ -47,8 +47,7 @@ text are not RichLabel properties.
 `outlineLayout` is an optional RichLabel scalar: `render-only` preserves the
 standard content frame; `reserve-space` delegates outline/italic-safe insets to
 native UI >=5.3.0. Omission never assigns a catalog default, so the constructor's
-startup/context policy survives. Explicit settings on an older UI host fail
-with `invalid-property`, including settings authored only in a Skin state.
+startup/context policy survives. All supported UI 5.4 hosts provide this option.
 State restoration uses the native captured value and never rewrites textFlow.
 This support requires document >=0.15.0 and runtime >=0.14.0. Existing 0.x
 consumers must explicitly adopt the new minor ranges.
@@ -68,3 +67,31 @@ properties fail instead of being attached as arbitrary object fields.
 
 Use the runtime's declared peer ranges and the chosen UI's Core requirements.
 Editor-specific font controls and rich-text editing belong to consumer tooling.
+
+## EffectLabel
+
+The runtime imports `EffectLabel` from UI 5.4 and `isUIGradientStops` from
+ui-document 0.16. Use the [KUI example](../../ui-document/docs/text-components.md#effectlabel).
+Given KUI text `xml` and a parsed project stylesheet `style`, prepare each
+root and each registered appearance or component before materialization.
+
+```ts
+import { parseUIDocument, resolveUILabelStyles, resolveUIStyleColors } from '@kurot/ui-document';
+import { createKurotUI } from '@kurot/ui-runtime';
+
+const authored = parseUIDocument(xml);
+const prepared = resolveUIStyleColors(resolveUILabelStyles(authored, style), style.colors);
+const result = createKurotUI(prepared);
+// Mount result.root in the application. Dispose the result during teardown.
+```
+
+Keep `authored` for save and history. As an alternative to expanding the
+palette, register color tokens in `UIAssetRegistry` and pass `{ assets }` to
+`createKurotUI`. Project font roles still require `resolveUILabelStyles`.
+
+For live states, register the prepared skin as an appearance with the host's
+`contract.targetType` (for example `kui.Button`) and mount the host. A state
+replaces all stops or clears them with `[]`. The adapter translates a clear
+to `undefined`. Exiting restores the previous list or solid fill. Programmatic
+numeric transitions on `textColor`, `strokeColor`, `depthColor` and `glowColor`
+interpolate rounded RGB channels separately. Gradient lists switch as a unit.

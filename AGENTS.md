@@ -34,12 +34,12 @@ installation establish its baseline. Package versions are independent.
 
 | Package | Version | Role | Read first |
 | --- | --- | --- | --- |
-| `@kurot/core` | 3.7.0 | Display, rendering, events, text, resources, media | [context](packages/core/docs/ai-context.md) |
-| `@kurot/ui` | 5.3.0 | Components, layouts, skins, theming, binding | [context](packages/ui/docs/ai-context.md) |
+| `@kurot/core` | 3.7.1 | Display, rendering, events, text, resources, media | [context](packages/core/docs/ai-context.md) |
+| `@kurot/ui` | 5.4.0 | Components, layouts, skins, theming, binding | [context](packages/ui/docs/ai-context.md) |
 | `@kurot/game` | 3.3.0 | Tween, MovieClip, particles, ScrollView, URLLoader | [context](packages/game/docs/ai-context.md) |
-| `@kurot/cli` | 5.4.0 | Build-time KUI XML → ESM and project tooling | [context](packages/cli/docs/ai-context.md) |
-| `@kurot/ui-document` | 0.15.0 | Headless UI authoring, validation, transactions/history | [context](packages/ui-document/docs/ai-context.md) |
-| `@kurot/ui-runtime` | 0.14.0 | Browser materialization, bindings, actions/transitions | [context](packages/ui-runtime/docs/ai-context.md) |
+| `@kurot/cli` | 5.5.0 | Build-time KUI XML → ESM and project tooling | [context](packages/cli/docs/ai-context.md) |
+| `@kurot/ui-document` | 0.16.0 | Headless UI authoring, validation, transactions/history | [context](packages/ui-document/docs/ai-context.md) |
+| `@kurot/ui-runtime` | 0.15.0 | Browser materialization, bindings, actions/transitions | [context](packages/ui-runtime/docs/ai-context.md) |
 | `@kurot/atlas` | 0.7.0 | Packing, fixed-page placement, portable PNG and optional native ASTC encoding | [context](packages/atlas/docs/ai-context.md) |
 | `@kurot/dragonbones` | 0.2.0 | DragonBones 5.7 runtime and native adapter | [context](packages/dragonbones/docs/ai-context.md) |
 | `@kurot/bitmap-font` | 0.1.0 | Headless font parsing, validation and layout | [context](packages/bitmap-font/docs/ai-context.md) |

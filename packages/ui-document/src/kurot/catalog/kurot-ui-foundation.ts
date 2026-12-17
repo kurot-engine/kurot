@@ -1,6 +1,6 @@
 import type { UIComponentDefinition } from '../schema/UIComponentDefinition.js';
 import { UIComponentRegistry } from '../schema/UIComponentRegistry.js';
-import { BITMAP_LABEL_PROPERTIES, RICH_LABEL_PROPERTIES } from './properties/text-component-properties.js';
+import { BITMAP_LABEL_PROPERTIES, EFFECT_LABEL_PROPERTIES, RICH_LABEL_PROPERTIES } from './properties/text-component-properties.js';
 import {
 	COMPONENT_PROPERTIES,
 	DISPLAY_OBJECT_PROPERTIES,
@@ -71,6 +71,13 @@ const DEFINITIONS: readonly UIComponentDefinition[] = [
 		children: 'none',
 		events: ['change'],
 		properties: EDITABLE_TEXT_PROPERTIES,
+	},
+	{
+		type: 'kui.EffectLabel',
+		extends: 'kui.Component',
+		displayName: 'Effect Label',
+		children: 'none',
+		properties: EFFECT_LABEL_PROPERTIES,
 	},
 	{
 		type: 'kui.BitmapLabel',

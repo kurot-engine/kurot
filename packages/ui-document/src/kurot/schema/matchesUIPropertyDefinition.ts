@@ -2,12 +2,16 @@ import type { UIPropertyObject, UIPropertyValue } from '../model/UIPropertyValue
 import { isUIAssetReference, isUIDesignTokenReference, isUIResourceReference } from '../model/UIReference.js';
 import type { UIPropertyDefinition, UIPropertyValueType } from './UIComponentDefinition.js';
 import { toValueTypes } from './UIComponentDefinition.js';
+import { isUIGradientStops } from '../model/UIGradientStops.js';
 import { isUITextFlow } from '../model/UITextFlow.js';
 
 /**
  * Reports whether a serializable value satisfies one semantic property definition.
  */
 export function matchesUIPropertyDefinition(value: UIPropertyValue, property: UIPropertyDefinition): boolean {
+	if (property.format === 'gradient-stops' && !isUIGradientStops(value)) {
+		return false;
+	}
 	if (property.format === 'text-flow' && !isUITextFlow(value)) return false;
 	if (property.format === 'rectangle' && typeof value === 'boolean' && value !== false) return false;
 	const valueTypes = toValueTypes(property.valueType);

@@ -4,6 +4,16 @@ All notable changes to `@kurot/ui` are documented here.
 
 ---
 
+## 5.4.0 — 2026-12-18
+
+- Add [EffectLabel](docs/effect-label.md) and `EffectColorStop` for single-line
+  gradient fills, outline, depth, glow, numeric font weight and tracking.
+  Use `Stage.renderScale` on Core 3.7.1 or later and a 1× raster on older
+  supported hosts. Keep the Core `^3.2.1` peer and existing text controls.
+- Support KUI through ui-document 0.16 with CLI 5.5 or ui-runtime 0.15.
+  Compare compiled skins and runtime appearances with native instances on Canvas
+  2D, WebGL 1 and WebGL 2 at three raster densities.
+
 ## 5.3.0 — 2026-11-11
 
 [Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.3.0). The archive passed SHA-512

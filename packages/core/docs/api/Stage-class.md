@@ -1,6 +1,6 @@
 # Stage
 
-Package: `@kurot/core@3.7.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.7.1`. Generated from public declarations and JSDoc.
 
 ```ts
 class Stage extends DisplayObjectContainer
@@ -40,6 +40,9 @@ Related types: [DisplayObjectContainer](DisplayObjectContainer-class.md).
 | `numChildren` | public, inherited | [open](Stage-class/numChildren-accessor.md) |
 | `orientation` | public | [open](Stage-class/orientation-accessor.md) |
 | `parent` | public, inherited | [open](Stage-class/parent-accessor.md) |
+| `renderScale` | public | [open](Stage-class/renderScale-accessor.md) |
+| `renderScaleX` | public | [open](Stage-class/renderScaleX-accessor.md) |
+| `renderScaleY` | public | [open](Stage-class/renderScaleY-accessor.md) |
 | `rotation` | public, inherited | [open](Stage-class/rotation-accessor.md) |
 | `scaleMode` | public | [open](Stage-class/scaleMode-accessor.md) |
 | `scaleX` | public, inherited | [open](Stage-class/scaleX-accessor.md) |

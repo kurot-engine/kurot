@@ -4,11 +4,17 @@ Runtime materialization layer for validated Kurot UI documents. It converts
 canonical `kui.*` nodes into real `@kurot/ui` components without moving
 document semantics into the component library.
 
-[Version **0.14.0** on npm](https://www.npmjs.com/package/@kurot/ui-runtime/v/0.14.0)
-requires `@kurot/core@^3.0.0`, `@kurot/ui@^5.0.0` and `@kurot/ui-document@^0.15.0`.
+Version **0.15.0** requires `@kurot/core@^3.0.0`, `@kurot/ui@^5.4.0` and `@kurot/ui-document@^0.16.0`.
 Materialized appearances use UI's atomic complete-skin lifecycle.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history and migration notes.
+
+## EffectLabel
+
+[Materialize effect text](docs/text-components.md#effectlabel) with project
+colors, gradient states and native sizing. This module imports `EffectLabel`
+from UI 5.4 and `isUIGradientStops` from ui-document 0.16. Both are required
+even for screens without effect text.
 
 ## Core/UI integration
 
@@ -24,24 +30,21 @@ and runtime never insert or enable the setting. Named-state overrides and
 ordinary save/history operations preserve explicit choices and local Span styles.
 Reserving space can add wrapping and automatic height inside a fixed outer frame.
 
-Use document >=0.15.0 with CLI >=5.2.0 (compiled skins) or runtime >=0.14.0
-(materialized documents), plus UI >=5.3.0. The semantic format stays 2. Older
-accepted UI hosts still work when this property is omitted. See
-[outline authoring](../ui-document/docs/text-components.md#optional-outline-spacing).
+This option is available in UI 5.3 and later. The peers of runtime 0.15
+already provide it. See [outline authoring](../ui-document/docs/text-components.md#optional-outline-spacing).
 
 ## Installation
 
 ```bash
-pnpm add @kurot/ui-runtime@^0.14.0 @kurot/ui-document@^0.15.0 @kurot/ui@^5.0.0 @kurot/core@^3.0.0
+pnpm add @kurot/ui-runtime@^0.15.0 @kurot/ui-document@^0.16.0 @kurot/ui@^5.4.0 @kurot/core@^3.2.1
 ```
 
-Install all peers explicitly and satisfy the chosen UI package's Core peer
-as well as runtime's own peers. For example, UI 5.3.0 requires Core ^3.2.1; runtime itself requires Core ^3.0.0.
-Semantic format version is 2.
+Use one shared Core installation. UI 5.4 requires `^3.2.1`, which also
+satisfies the runtime's `^3.0.0` peer. Core 3.7.1 adds stage-density support
+for EffectLabel. The semantic document format remains 2.
 
-CLI 5.2 uses document ^0.15.0 for build-time validation, typography and styles,
-and emits skins that run directly through UI. That compilation path does not
-require ui-runtime. Runtime 0.14 and CLI 5.2 use the same document 0.15.x contract.
+CLI 5.5 and runtime 0.15 share the document 0.16 catalog. The CLI emits skins
+that run directly through UI without ui-runtime.
 See the [project style contract](../ui-document/docs/project-styles.md).
 
 ## Centered flips
@@ -154,7 +157,7 @@ const result = createKurotUI(document, { assets });
 stage.addChild(result.root);
 ```
 
-The runtime supports `kui.Group`, `kui.Label`, `kui.BitmapLabel`, `kui.RichLabel`,
+The runtime supports `kui.Group`, `kui.Label`, `kui.BitmapLabel`, `kui.EffectLabel`, `kui.RichLabel`,
 `kui.EditableText`, `kui.Image`,
 `kui.Rect`, `kui.Button`, `kui.ToggleButton`, `kui.ProgressBar`, and
 `kui.TextInput`, including their audited inherited properties, children, layout

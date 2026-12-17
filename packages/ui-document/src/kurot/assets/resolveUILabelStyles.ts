@@ -1,5 +1,7 @@
 import type { UIDocument } from '../model/UIDocument.js';
 import type { UINode } from '../model/UINode.js';
+import type { UIStateDefinition } from '../model/UIAssetContract.js';
+import { getUIStyleFontFamily } from './UIStyleSheet.js';
 import type { UIStyleSheet } from './UIStyleSheet.js';
 import type { UILabelStyle } from './UILabelStyle.js';
 
@@ -21,7 +23,7 @@ export function getUILabelStyle(style: UIStyleSheet | undefined, reference: unkn
 }
 
 /**
- * 在编译或预览副本里展开 Label 预设。保存、XML 与历史必须继续使用原文档。
+ * 在编译或预览副本中展开 Label 预设和 EffectLabel 项目字体。保存、XML 与历史必须继续使用原文档。
  */
 export function resolveUILabelStyles(document: UIDocument, style?: UIStyleSheet): UIDocument {
 	for (const definitions of [document.contract.states, document.contract.variants]) {
@@ -43,6 +45,22 @@ export function resolveUILabelStyles(document: UIDocument, style?: UIStyleSheet)
 		);
 	}
 
+	const effects = new Set<string>();
+	function resolveFamily(id: string, value: string, state?: string): string {
+		if (!value.startsWith('@style:')) {
+			return value;
+		}
+		const path = state ? `${id}.fontFamily.${state}` : `${id}.fontFamily`;
+		if (!style || !/^@style:fonts:[a-z][a-z0-9-]*$/.test(value)) {
+			throw new Error(`${path} requires a configured @style:fonts:<role>.`);
+		}
+		try {
+			return getUIStyleFontFamily(style, value.slice('@style:fonts:'.length));
+		} catch (cause) {
+			throw new Error(`${path} ${String(cause)}`, { cause });
+		}
+	}
+
 	function visit(node: UINode): UINode {
 		if (node.instance?.overrides.some(override => override.property === 'textStyle')) {
 			throw new Error(
@@ -50,6 +68,12 @@ export function resolveUILabelStyles(document: UIDocument, style?: UIStyleSheet)
 			);
 		}
 		let properties = node.properties;
+		if (node.type === 'kui.EffectLabel') {
+			effects.add(node.id);
+			if (typeof properties.fontFamily === 'string') {
+				properties = { ...properties, fontFamily: resolveFamily(node.id, properties.fontFamily) };
+			}
+		}
 		if (Object.hasOwn(node.properties, 'textStyle')) {
 			if (node.type !== 'kui.Label') {
 				throw new Error(`Node ${node.id}: textStyle is supported only on Label.`);
@@ -80,5 +104,29 @@ export function resolveUILabelStyles(document: UIDocument, style?: UIStyleSheet)
 				: {}),
 		};
 	}
-	return { ...document, root: visit(document.root) };
+	const root = visit(document.root);
+	if (effects.size === 0) {
+		return { ...document, root };
+	}
+
+	function resolveModes(modes: Readonly<Record<string, UIStateDefinition>>): Readonly<Record<string, UIStateDefinition>> {
+		return Object.fromEntries(Object.entries(modes).map(([name, mode]) => [
+			name, {
+				...mode,
+				overrides: mode.overrides.map(override => {
+					const { targetId, property, value } = override;
+					if (effects.has(targetId) && property === 'fontFamily' && typeof value === 'string') {
+						return { ...override, value: resolveFamily(targetId, value, name) };
+					}
+					return override;
+				}),
+			},
+		]));
+	}
+	const { contract } = document;
+	return {
+		...document,
+		root,
+		contract: { ...contract, states: resolveModes(contract.states), variants: resolveModes(contract.variants) },
+	};
 }

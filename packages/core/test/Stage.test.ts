@@ -31,6 +31,20 @@ describe('Stage', () => {
 		expect(fn).not.toHaveBeenCalled();
 	});
 
+	it('preserves axis scales on logical resize and handles uniform or invalid input', () => {
+		const stage = new Stage();
+		const scales = (): number[] => [stage.renderScale, stage.renderScaleX, stage.renderScaleY];
+		stage.resize(800, 600, 2, 1.5);
+		stage.resize(400, 300);
+		expect(scales()).toEqual([2, 2, 1.5]);
+		stage.resize(400, 300, 0.5);
+		expect(scales()).toEqual([0.5, 0.5, 0.5]);
+		stage.resize(400, 300, Number.NaN, 2);
+		expect(scales()).toEqual([2, 1, 2]);
+		stage.resize(400, 300, 0, Infinity);
+		expect(scales()).toEqual([1, 1, 1]);
+	});
+
 	it('orientation no-ops on same value', () => {
 		const stage = new Stage();
 		const fn = vi.fn();

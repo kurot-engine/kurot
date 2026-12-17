@@ -4,6 +4,7 @@ export { Rect } from './Rect.js';
 export { Backdrop } from './Backdrop.js';
 export { Image } from './Image.js';
 export { Label, type TextFitMode } from './Label.js';
+export { EffectLabel, type EffectColorStop } from './EffectLabel.js';
 export { Button } from './Button.js';
 export { ToggleButton } from './ToggleButton.js';
 export { CheckBox } from './CheckBox.js';

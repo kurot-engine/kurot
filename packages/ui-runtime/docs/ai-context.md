@@ -1,10 +1,10 @@
 # @kurot/ui-runtime — AI context map
 
-The published package `@kurot/ui-runtime@0.14.0` turns validated `UIDocument`
+The package `@kurot/ui-runtime@0.15.0` turns validated `UIDocument`
 data into Kurot display objects for browser execution and editor preview.
 See the [changelog](../CHANGELOG.md) for release details.
 
-It peer-depends on `@kurot/ui-document@^0.15.0`, `@kurot/ui@^5.0.0`, and
+It peer-depends on `@kurot/ui-document@^0.16.0`, `@kurot/ui@^5.4.0`, and
 `@kurot/core@^3.0.0`. It does not
 own component behavior, rendering, document schemas, or Stage lifecycle.
 
@@ -39,6 +39,12 @@ runtime >=0.14.0, and native UI >=5.3.0. See [text components](text-components.m
 
 ## Text integration
 
+[EffectLabel](text-components.md#effectlabel) requires UI 5.4 and
+ui-document 0.16. Expand font roles before materialization.
+`builtins/applyEffectLabelProperties.ts` normalizes resolved gradient lists
+and explicit clears for both regular setters and appearance states.
+Only this component's four RGB fields use per-channel transitions.
+
 BitmapLabel/RichLabel are independent Component subclasses. Explicit handlers
 under `builtins/` share only text layout; Label typography is not inherited.
 RichLabel flows use `isUITextFlow` and native owned copies. BitmapLabel font
@@ -51,7 +57,7 @@ native/transactional restoration, including undefined base fonts. See
 ## Built-in boundary
 
 The audited built-in types are `kui.Group`, `kui.Label`, `kui.BitmapLabel`,
-`kui.RichLabel`, `kui.EditableText`,
+`kui.RichLabel`, `kui.EffectLabel`, `kui.EditableText`,
 `kui.Image`, `kui.Rect`, `kui.Button`, `kui.ToggleButton`, `kui.ProgressBar`,
 and `kui.TextInput`. Layout descriptors accept `kui.BasicLayout`,
 `kui.HorizontalLayout`,

@@ -4,6 +4,17 @@ All notable changes to `@kurot/core` are documented here.
 
 ---
 
+## 3.7.1 — 2026-12-18
+
+- Fix [foreground frame pacing](docs/ticker.md#scheduling) on high-refresh
+  displays. Scheduled rendering and ENTER_FRAME now follow elapsed time up to
+  60 FPS. Tick callbacks, explicit redraws and continuous logic retain their contracts.
+- Expose [Stage.renderScale, renderScaleX and renderScaleY](docs/render-quality.md#rasterizing-a-stage-sized-surface).
+  RESIZE listeners see the fitted backing size and transform, including changes
+  to density alone. A nested resize keeps the latest fit.
+- No migration required. Check animations that counted excess ENTER_FRAME
+  events on high-refresh displays. Use elapsed time for duration-based motion.
+
 ## 3.7.0 — 2026-12-07
 
 - Add the optional @kurot/core/gpu entry point, Player.textureContext and native ASTC upload with integrity checks, worker decompression and context restoration.

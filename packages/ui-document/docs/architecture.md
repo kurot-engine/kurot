@@ -119,7 +119,8 @@ example, `kui.Image.source` accepts typed image or sprite-frame references,
 accept color tokens.
 
 The foundation catalog remains curated rather than reflective. It includes
-`kui.Group`, `kui.Label`, `kui.EditableText`, `kui.Image`, `kui.Rect`,
+`kui.Group`, `kui.Label`, `kui.EffectLabel`, `kui.BitmapLabel`, `kui.RichLabel`,
+`kui.EditableText`, `kui.Image`, `kui.Rect`,
 `kui.Button`, `kui.ToggleButton`, `kui.ProgressBar`, and `kui.TextInput` plus
 their abstract bases. `EditableText` is cataloged for appearance composition;
 ordinary application UI should prefer the complete `TextInput` control.
@@ -132,9 +133,9 @@ the asset registry instead.
 
 The kernel validates project fonts, colors and Label appearance presets
 without configuration I/O or native rendering. `resolveUILabelStyles()` expands
-Default-only `textStyle` references into a disposable copy before
-`resolveUIStyleColors()`. Local properties and individual state fields take
-precedence. XML and editing history retain the original references. The CLI
+Default-only Label `textStyle` references and EffectLabel font roles in a
+disposable copy before `resolveUIStyleColors()`. Local properties and
+individual state fields take precedence. XML and editing history retain the original references. The CLI
 uses this expansion order at build time; ui-runtime callers prepare every root
 and registered appearance/component before materialization. See
 [project styles](./project-styles.md).
@@ -145,8 +146,8 @@ This package never imports `@kurot/core` or `@kurot/ui`. Runtime construction,
 resource loading, Canvas/WebGL work, editor UI, filesystem access, and model
 provider calls stay outside it.
 
-`@kurot/ui-runtime@0.14.0` consumes format version 2 with ui-document
-`^0.15.0`. Shared fixtures define component, screen and appearance conformance.
+`@kurot/ui-runtime@0.15.0` consumes format version 2 with ui-document
+`^0.16.0`. Shared fixtures define component, screen and appearance conformance.
 The runtime expands reusable instances, executes bounded data bindings and
 semantic actions, dispatches
 typed resources, and installs native appearance skins/states with selected

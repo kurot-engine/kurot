@@ -136,8 +136,6 @@ export class ScreenAdapter {
 		const renderWidth = fitted?.width ?? Math.max(1, Math.round(size.displayWidth * this._resolution));
 		const renderHeight = fitted?.height ?? Math.max(1, Math.round(size.displayHeight * this._resolution));
 
-		this._player.updateStageSize(size.stageWidth, size.stageHeight, renderWidth, renderHeight);
-
 		Capabilities.boundingClientWidth = size.displayWidth;
 		Capabilities.boundingClientHeight = size.displayHeight;
 
@@ -146,6 +144,9 @@ export class ScreenAdapter {
 		const scaleX = size.stageWidth / innerW;
 		const scaleY = size.stageHeight / innerH;
 		this._touchHandler.updateScale(scaleX, scaleY);
+
+		// RESIZE can trigger another fit. Complete input scaling before listeners run.
+		this._player.updateStageSize(size.stageWidth, size.stageHeight, renderWidth, renderHeight);
 	}
 
 	public dispose(): void {

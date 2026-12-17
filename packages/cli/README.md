@@ -1,10 +1,10 @@
 # @kurot/cli
 
 Build-time KUI XML → ESM Skin compilation, game scaffolding and development
-resource watching. This guide covers **@kurot/cli 5.4.0**. See the
+resource watching. This guide covers **@kurot/cli 5.5.0**. See the
 [changelog](CHANGELOG.md) for release details.
 Requires Node.js >= 22.12.0 (develop and test on 22.x) and
-ui-document **^0.15.0**; games supply their own Core/UI runtime packages.
+ui-document **^0.16.0**; games supply their own Core/UI runtime packages.
 UI 4 supplies direct part-field binding; TypeScript powers CLI-side contract checks.
 
 For UI production use the installed UI [authoring guide](../ui/docs/ui-authoring.md)
@@ -15,6 +15,12 @@ The game starter uses UI 5.2's default asset adapter with Core 3.3 for shared
 image loading and caching. Load the manifest before creating named-image skins;
 preloading is optional. Existing project adapters continue to work. See
 [the game template](docs/game-template.md) for startup order.
+
+## EffectLabel
+
+[Compile EffectLabel](docs/text-components.md#effectlabel) with ui-document 0.16.
+Skins using this component require UI 5.4 or later in the game. Generated skin
+modules use native properties and state overrides without ui-runtime.
 
 ## GPU textures
 
@@ -47,8 +53,8 @@ ordinary save/history operations preserve explicit choices and local Span styles
 Reserving space can add wrapping and automatic height inside a fixed outer frame.
 
 Use document >=0.15.0 with CLI >=5.2.0 (compiled skins) or runtime >=0.14.0
-(materialized documents), plus UI >=5.3.0. The semantic format stays 2. Older
-accepted UI hosts still work when this property is omitted. See
+(materialized documents), plus UI >=5.3.0. Also satisfy the selected
+runtime's peer ranges. The semantic format stays 2. See
 [outline authoring](../ui-document/docs/text-components.md#optional-outline-spacing).
 
 ## Usage
@@ -252,7 +258,7 @@ use `property.state` on the affected node, so internal graphics remain unnamed.
 Image sources use their resource key directly, for example
 `source="button_up_png"`.
 
-The CLI uses `@kurot/ui-document@^0.15.0` and its literal-string XML rules.
+The CLI uses `@kurot/ui-document@^0.16.0` and its literal-string XML rules.
 For example, `<Label text="100.80" text.down="false" size="48" />` compiles
 the exact strings `100.80` and `false`, while the font size stays numeric.
 String properties no longer add or remove backslash type escapes. Remove old
@@ -357,7 +363,7 @@ KUI builds validate `resource/default.res.json` and inherit image or sheet-frame
 `scale9grid` values into compiled `Image.scale9Grid` when XML does not set one.
 Local grids and `scale9Grid="false"` take priority. Development mode rebuilds
 skins after manifest edits; a malformed manifest leaves the last good Skin
-bundle in place. The current CLI requires `@kurot/ui-document@^0.15.0`.
+bundle in place. The current CLI requires `@kurot/ui-document@^0.16.0`.
 
 Sheet `subkeys` must be an object-valued frame map. Refresh old sheets in the
 Editor before upgrading a KUI project; string-valued subkeys now fail the build.

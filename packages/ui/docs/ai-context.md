@@ -8,7 +8,7 @@ For named textures, atlas frames, URL caches and ownership, read
 For game UI, read [standard authoring](ui-authoring.md) and the
 [ScoreHUD pair](recipes/score-hud.md). For API lookup, use
 [topics](api/topics.md) and the [symbol/member index](api/index.md).
-This maintainer map covers `@kurot/ui@5.3.0`,
+This maintainer map covers `@kurot/ui@5.4.0`,
 with Core peer **^3.2.1** for stable text frames and native BackdropBlur.
 Inherited defaults follow the installed Core; set important alignment explicitly.
 Source and its public barrel define the current API.
@@ -32,7 +32,7 @@ src/kurot/
 │                   Validator/validator (render-preparation validation scheduler),
 │                   Theme/getTheme()/setTheme(), IViewport, IAssetAdapter/IThemeAdapter.
 ├── components/     Group, Component (delegation core — see §2), Skin, and
-│                   concrete widgets: Button, Label, BitmapLabel, RichLabel, CheckBox, RadioButton,
+│                   concrete widgets: Button, Label, EffectLabel, BitmapLabel, RichLabel, CheckBox, RadioButton,
 │                   ToggleButton/ToggleSwitch, ProgressBar, HSlider/VSlider,
 │                   Rect, Image, EditableText, TextInput, Panel, ViewStack,
 │                   Scroller, UILayer, DataGroup, List, TabBar, ComboBox,
@@ -245,6 +245,12 @@ optional `ILineElement.hasEmergencyBreak` (Core >= 3.6.0); hosts without it reta
 legacy fitting. RichLabel outline layout itself keeps the Core ^3.2.1 minimum.
 Font readiness requires `label.invalidateSize()` even when the family name is
 unchanged. See [Label layout](label-text-layout.md).
+
+[EffectLabel](effect-label.md) is a single-line Component available in TypeScript and KUI.
+The text folder owns measurement, style validation and its cached Bitmap.
+Core 3.7.1 adds Stage.renderScale for raster density. Earlier hosts use 1×. A detached label
+releases its private pixels. KUI `gradientStops` elements contain `ColorStop` data.
+The CLI and runtime translate an explicit empty list to native `undefined`.
 
 BitmapLabel uses Core BitmapText and borrows a configured BitmapFont/resource.
 Superseded loads cannot overwrite a new font; asynchronous failures dispatch

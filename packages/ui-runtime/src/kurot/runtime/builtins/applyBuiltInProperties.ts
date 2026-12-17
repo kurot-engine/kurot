@@ -4,6 +4,7 @@ import {
 	Button,
 	Component,
 	EditableText,
+	EffectLabel,
 	Group,
 	Image,
 	Label,
@@ -18,6 +19,7 @@ import { applyButtonProperty } from './applyButtonProperties.js';
 import { applyComponentProperty } from './applyComponentProperties.js';
 import { applyEditableTextProperty } from './applyEditableTextProperties.js';
 import { applyDisplayObjectProperty } from './applyDisplayObjectProperties.js';
+import { applyEffectLabelProperty } from './applyEffectLabelProperties.js';
 import { applyGroupProperty } from './applyGroupProperties.js';
 import { applyImageProperty } from './applyImageProperties.js';
 import { applyLabelProperty } from './applyLabelProperties.js';
@@ -43,6 +45,9 @@ export function applyBuiltInProperty(target: DisplayObject, name: string, value:
 	}
 	if (target instanceof Label) {
 		if (applyLabelProperty(target, name, value, path)) return true;
+	}
+	if (target instanceof EffectLabel && applyEffectLabelProperty(target, name, value, path)) {
+		return true;
 	}
 	if (target instanceof BitmapLabel) {
 		if (applyBitmapLabelProperty(target, name, value, path)) {

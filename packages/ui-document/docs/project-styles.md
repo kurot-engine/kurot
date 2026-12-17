@@ -53,6 +53,15 @@ design tokens. Label preset support in 0.11.0 is specified below.
 An enabled control restores its own normal color rather than a
 hardcoded universal white. Build-time expansion does not add live game theme switching.
 
+## EffectLabel font and color references
+
+`resolveUILabelStyles()` expands `EffectLabel.fontFamily` roles such as
+`@style:fonts:primary` in the base properties, states and variants of a
+disposable copy. CSS family strings pass through. `resolveUIStyleColors()`
+then expands palette references in the four color fields and every
+[gradient stop](text-components.md#effectlabel). Keep the original document
+for XML and editing history. `textStyle` remains exclusive to Label.
+
 ## Label typography presets
 
 The optional `labels` section contains sparse, non-inheriting presets. Names use

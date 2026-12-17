@@ -292,9 +292,12 @@ class CodeGenerator {
 	}
 
 	/**
-	 * Converts nine-slice values to runtime rectangles or cleared defaults.
+	 * Converts explicit clears and nine-slice rectangles to their native values.
 	 */
 	private propertyValueToJS(prop: string, value: PropertyValue): string {
+		if (prop === 'gradientStops' && value.type === 'literal' && Array.isArray(value.value) && !value.value.length) {
+			return 'undefined';
+		}
 		if (prop === 'scale9Grid' && value.type === 'literal' && value.value === false) {
 			return 'undefined';
 		}

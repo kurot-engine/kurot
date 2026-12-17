@@ -1,7 +1,7 @@
 # @kurot/cli — AI context map
 
-`@kurot/cli@5.4.0` is build-time tooling on Node.js >= 22.12.0, with ordinary
-ui-document dependency **^0.15.0**. Projects supply their own Core/UI runtime.
+`@kurot/cli@5.5.0` is build-time tooling on Node.js >= 22.12.0, with ordinary
+ui-document dependency **^0.16.0**. Projects supply their own Core/UI runtime.
 Read [architecture](architecture.md) for the plugin pipeline; the source and
 configuration exports establish current behavior. For TypeScript configs, the CLI ships its own loader; consumers on Node 22 do not install one. Dev reloads only the edited root, not imported helpers.
 
@@ -46,12 +46,13 @@ inline script. See [template startup](game-template.md) and
 
 ## Native text compilation
 
-The compiler registers BitmapLabel and RichLabel through ui-document. `kui/validate-text-components.ts` applies
-strict shared property/state validation only to these new built-ins, preserving
-existing CLI-only and custom class contracts. Text flows remain literal arrays;
-Span data does not create nodes/parts. Only width/height use percent conversion.
-See [text-components.md](text-components.md). Apps need Core ^2.3.0/UI ^3.3.0
-when using the new tags; other controls need no incidental engine upgrade.
+The compiler registers BitmapLabel, EffectLabel and RichLabel through
+ui-document. `kui/validate-text-components.ts` validates their properties and
+states before palette expansion. Project classes keep their own contracts.
+`Span` and `ColorStop` are data. Only component IDs become parts. Explicit
+empty gradients emit `undefined`, empty text flows remain arrays. Only
+width/height use percent conversion. EffectLabel requires document 0.16 and UI 5.4
+or later. See [native text](text-components.md).
 
 ## KUI compilation
 
@@ -79,7 +80,7 @@ The compiler validates centered-flip booleans on display nodes and named-state
 overrides, including CLI-only controls. Malformed values and flags on the
 nonvisual Skin root fail compilation. Negative scales are preserved.
 
-The CLI requires `@kurot/ui-document@^0.15.0`. Schema-defined strings, including
+The CLI requires `@kurot/ui-document@^0.16.0`. Schema-defined strings, including
 numeric/boolean-looking text and state text, are literal attributes without
 backslash type escaping. Old synthetic prefixes become literal characters;
 do not migrate them silently. Numeric/boolean properties and schema-free

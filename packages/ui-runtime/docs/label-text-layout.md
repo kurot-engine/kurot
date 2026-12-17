@@ -1,9 +1,9 @@
 # Label text layout
 
-Runtime 0.14.0 requires Core `^3.0.0`, UI `^5.0.0` and document `^0.15.0`.
-UI 5 uses the same Core ^3.0.0 contract; satisfy all peers.
-It applies authored text properties to native Labels rather than measuring text
-or fitting fonts itself. The CLI compiles the same properties into KUI skins.
+Runtime 0.15.0 requires Core `^3.0.0`, UI `^5.4.0` and document `^0.16.0`.
+Use a shared Core installation satisfying the `^3.2.1` peer of UI 5.4.
+The runtime applies authored text properties to native Labels. UI measures and
+fits the text. The CLI compiles the same properties into KUI skins.
 
 Callers expand Label presets with `resolveUILabelStyles()` before color resolution
 and materialization. Presets supply appearance defaults; local and state fields

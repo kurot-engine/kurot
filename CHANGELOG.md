@@ -5,6 +5,43 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Verify Core, UI and ui-document for EffectLabel
+
+- npm `latest` resolves to Core 3.7.1, UI 5.4.0 and ui-document 0.16.0.
+  Each downloaded archive matched the registry SHA-512 and the package
+  rebuilt from the release source byte for byte. All three npm records
+  report `gitHead` `d135b314d`, the preceding roadmap commit. The release
+  source is in the commit introducing this entry.
+- Core 3.7.1 also corrects high-refresh frame pacing and the order of stage
+  fitting and resize notifications. All 1,207 Core tests passed.
+- CLI 5.5.0 and ui-runtime 0.15.0 remain release candidates. Their locks
+  match the published archives. The candidates passed 372 tests, both
+  starter builds in development and release mode, and nine browser pixel
+  comparisons with the three published SDKs.
+
+## 2026-12-18 — Prepare EffectLabel across four SDKs
+
+- UI 5.4.0 adds the native [EffectLabel](packages/ui/docs/effect-label.md).
+  The Core peer stays at `^3.2.1`. Core 3.7.1 adds stage density for sharper
+  text. Earlier supported hosts use a 1× raster.
+- ui-document 0.16.0 adds [KUI color stops](packages/ui-document/docs/text-components.md#effectlabel),
+  project references and whole-list state overrides in semantic format 2.
+  CLI 5.5.0 depends on document `^0.16.0`. ui-runtime 0.15.0 uses UI `^5.4.0`
+  and document `^0.16.0` as peers and development dependencies.
+- Consumers with direct 0.x ranges must select the new minors explicitly.
+  Existing application and Editor dependencies are unchanged.
+- Node 22.24.0 passed four clean builds, 1,443 tests (713 UI, 358 document,
+  267 CLI and 105 runtime), the runtime preview build and 15 EffectLabel
+  browser tests. All four archives reproduced byte for byte. Frozen installs
+  passed with strict peers and the candidates cached locally. API checks
+  compiled 22 examples against declarations and again against packed SDKs.
+- The packed CLI built game and empty starters in development and release
+  modes with current and simulated post-release version lookups. All four
+  candidates together produced matching native, compiled and materialized
+  pixels on Canvas 2D, WebGL 1 and WebGL 2 at 1×, 2× and 3× with Core 3.2.1,
+  3.6.0 and checkout 3.7.1. State restoration differed by at most one channel
+  level after texture growth.
+
 ## 2026-12-18 — Update example runtime dependencies
 
 - All four examples now resolve Core 3.7.0. Game and GPU Textures use

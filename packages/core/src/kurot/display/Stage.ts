@@ -15,6 +15,8 @@ export class Stage extends DisplayObjectContainer {
 
 	private _stageWidth = 0;
 	private _stageHeight = 0;
+	private _renderScaleX = 1;
+	private _renderScaleY = 1;
 	private _scaleMode: StageScaleMode = StageScaleMode.SHOW_ALL;
 	private _orientation: OrientationMode = OrientationMode.AUTO;
 	private _maxTouches = 99;
@@ -44,6 +46,31 @@ export class Stage extends DisplayObjectContainer {
 	 */
 	public get stageHeight(): number {
 		return this._stageHeight;
+	}
+
+	/**
+	 * Backing pixels per logical stage unit, defaulting to 1. Uses the larger
+	 * axis after stage adaptation and pixel rounding, before display transforms.
+	 * Read during RESIZE to refresh density-dependent raster content.
+	 */
+	public get renderScale(): number {
+		return Math.max(this._renderScaleX, this._renderScaleY);
+	}
+
+	/**
+	 * Backing pixels per logical stage unit along X, initially 1. Multiply
+	 * by a width in stage coordinates to estimate its horizontal pixel footprint.
+	 */
+	public get renderScaleX(): number {
+		return this._renderScaleX;
+	}
+
+	/**
+	 * Backing pixels per logical stage unit along Y, initially 1. This can
+	 * differ from renderScaleX after pixel rounding or nonuniform fitting.
+	 */
+	public get renderScaleY(): number {
+		return this._renderScaleY;
 	}
 
 	/**
@@ -136,11 +163,19 @@ export class Stage extends DisplayObjectContainer {
 
 	/**
 	 * Stores logical viewport dimensions and dispatches Event.RESIZE, even if
-	 * the dimensions are unchanged. Used by screen adaptation after layout.
+	 * the dimensions are unchanged. Omitted scales preserve the previous fit.
+	 * A single supplied scale applies to both axes. Invalid scales fall back to 1.
 	 */
-	resize(width: number, height: number): void {
+	resize(width: number, height: number, renderScaleX?: number, renderScaleY?: number): void {
 		this._stageWidth = width;
 		this._stageHeight = height;
+		renderScaleY ??= renderScaleX;
+		if (renderScaleX !== undefined) {
+			this._renderScaleX = Number.isFinite(renderScaleX) && renderScaleX > 0 ? renderScaleX : 1;
+		}
+		if (renderScaleY !== undefined) {
+			this._renderScaleY = Number.isFinite(renderScaleY) && renderScaleY > 0 ? renderScaleY : 1;
+		}
 		this.dispatchEventWith(Event.RESIZE);
 	}
 

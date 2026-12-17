@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/core",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "symbols": [
     {
       "name": "AnalyzerBase",
@@ -11369,6 +11369,24 @@
           "file": "Stage-class/parent-accessor.md",
           "protected": false,
           "inherited": true
+        },
+        {
+          "name": "renderScale",
+          "file": "Stage-class/renderScale-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "renderScaleX",
+          "file": "Stage-class/renderScaleX-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "renderScaleY",
+          "file": "Stage-class/renderScaleY-accessor.md",
+          "protected": false,
+          "inherited": false
         },
         {
           "name": "rotation",

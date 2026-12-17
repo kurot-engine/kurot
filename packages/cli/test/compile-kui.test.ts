@@ -18,6 +18,27 @@ afterEach(async () => {
 });
 
 describe('compile KUI', () => {
+	it('publishes only the EffectLabel part and keeps the last good bundle after invalid state stops', async () => {
+		const xml = `<Skin xmlns="https://kurot.dev/ui/1" class="EffectSkin" states="disabled">
+			<EffectLabel id="title" text="HEIST"><gradientStops.disabled>
+				<ColorStop offset="0" color="#000000"/><ColorStop offset="1" color="#FFFFFF"/>
+			</gradientStops.disabled></EffectLabel>
+		</Skin>`;
+		const { context, root, outputDirectory } = await createFixture([xml]);
+		await compileKUI().apply(context);
+		const output = path.join(outputDirectory, 'js/default.thm.js');
+		const parts = path.join(root, '.kurot/skin-parts.d.ts');
+		const lastGood = await fs.readFile(output, 'utf8');
+		const declaration = await fs.readFile(parts, 'utf8');
+		expect(lastGood).toContain('new EffectLabel()');
+		expect(declaration).toContain('SkinPartModule0.EffectLabel');
+		expect(declaration).not.toContain('ColorStop');
+		await fs.writeFile(path.join(root, 'resource/ui/Document0.kui.xml'), xml.replace('offset="1"', 'offset="2"'));
+		await expect(compileKUI().apply(context)).rejects.toThrow();
+		expect(await fs.readFile(output, 'utf8')).toBe(lastGood);
+		expect(await fs.readFile(parts, 'utf8')).toBe(declaration);
+	});
+
 	it('builds text components and typed parts, keeping the last good bundle after invalid rich text', async () => {
 		const xml =
 			'<Skin xmlns="https://kurot.dev/ui/1" class="TextSkin" states="disabled"><BitmapLabel id="score" text="100%" font="score_font" /><RichLabel id="notice"><textFlow><Span text="Balance: " /><Span text="100.80" bold="true" /></textFlow><textFlow.disabled /></RichLabel></Skin>';

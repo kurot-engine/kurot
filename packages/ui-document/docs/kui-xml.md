@@ -142,6 +142,13 @@ observations and cannot be authored. Omitted catalog defaults stay omitted.
 See [text authoring](text-layout.md) for the complete contract and matching
 compiler/runtime requirements.
 
+## EffectLabel fill
+
+[EffectLabel](text-components.md#effectlabel) uses `<gradientStops>` and
+`<gradientStops.stateName>` property elements. Each holds an ordered list of
+`<ColorStop offset="0" color="#FFFFFF" />` entries. An empty element explicitly
+selects solid fill. A scalar `gradientStops` attribute is invalid.
+
 ## Parts and states
 
 BitmapLabel and RichLabel are independent text components in 0.12.0. BitmapLabel

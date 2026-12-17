@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPlayer } from '../src/kurot/player/createPlayer.js';
+import { Event } from '../src/kurot/events/Event.js';
 import { Player } from '../src/kurot/player/Player.js';
 import { ScreenAdapter } from '../src/kurot/player/ScreenAdapter.js';
 import { TouchHandler } from '../src/kurot/player/TouchHandler.js';
@@ -19,6 +20,73 @@ describe('createPlayer lifecycle', () => {
 	});
 
 	afterEach(() => vi.restoreAllMocks());
+
+	it('publishes physical pixels per stage unit before RESIZE, including density-only changes', () => {
+		const canvas = document.createElement('canvas');
+		const player = new Player(canvas);
+		const { stage } = player;
+		const scales: number[][] = [];
+		try {
+			expect([stage.renderScale, stage.renderScaleX, stage.renderScaleY]).toEqual([1, 1, 1]);
+			stage.addEventListener(Event.RESIZE, () => {
+				scales.push([stage.renderScale, stage.renderScaleX, stage.renderScaleY, canvas.width, canvas.height]);
+			});
+			player.updateStageSize(320, 180, 640, 361);
+			player.updateStageSize(320, 180, 240, 135);
+			player.updateStageSize(320, 180);
+			expect(scales).toEqual([
+				[361 / 180, 2, 361 / 180, 640, 361],
+				[0.75, 0.75, 0.75, 240, 135],
+				[1, 1, 1, 320, 180],
+			]);
+		} finally {
+			player.destroy();
+		}
+	});
+
+	it('uses fitted pixels per axis and preserves a nested density change during RESIZE', () => {
+		const canvas = document.createElement('canvas');
+		const parent = document.createElement('div');
+		parent.appendChild(canvas);
+		Object.defineProperties(parent, { clientWidth: { value: 480 }, clientHeight: { value: 180 } });
+		const app = createPlayer({ canvas, contentWidth: 320, contentHeight: 180, scaleMode: 'exactFit', resolution: 1 });
+		const { stage, screenAdapter } = app;
+		try {
+			expect([stage.renderScaleX, stage.renderScaleY]).toEqual([1.5, 1]);
+			stage.once(Event.RESIZE, () => {
+				expect([stage.renderScaleX, stage.renderScaleY]).toEqual([3, 2]);
+				screenAdapter.resolution = 1.5;
+			});
+			screenAdapter.resolution = 2;
+			expect([stage.renderScale, stage.renderScaleX, stage.renderScaleY]).toEqual([2.25, 2.25, 1.5]);
+			expect([canvas.width, canvas.height]).toEqual([720, 270]);
+		} finally {
+			app.destroy();
+		}
+	});
+
+	it('reports the capped pixel size and updates touch scaling before a nested refit', () => {
+		const canvas = document.createElement('canvas');
+		const parent = document.createElement('div');
+		parent.appendChild(canvas);
+		Object.defineProperties(parent, { clientWidth: { value: 400 }, clientHeight: { value: 200 } });
+		const app = createPlayer({ canvas, contentWidth: 800, contentHeight: 400, resolution: 2 });
+		const { stage, screenAdapter } = app;
+		const touch = vi.spyOn(app.touchHandler, 'updateScale');
+		try {
+			expect(stage.renderScale).toBe(1);
+			stage.once(Event.RESIZE, () => {
+				expect(stage.renderScale).toBe(0.25);
+				expect(touch).toHaveBeenLastCalledWith(2, 2);
+				screenAdapter.setContentSize(400, 200);
+			});
+			screenAdapter.resolutionPolicy = { maxPixels: 20_000 };
+			expect([stage.renderScaleX, stage.renderScaleY]).toEqual([0.5, 0.5]);
+			expect(touch).toHaveBeenLastCalledWith(1, 1);
+		} finally {
+			app.destroy();
+		}
+	});
 
 	it('keeps stop resumable and reserves cleanup for destroy', () => {
 		const disposeTouch = vi.spyOn(TouchHandler.prototype, 'dispose');

@@ -4,6 +4,17 @@ All notable changes to `@kurot/ui-document` are documented here.
 
 ---
 
+## 0.16.0 — 2026-12-18
+
+- Add `kui.EffectLabel`, `UIGradientStop`, `UIGradientStops` and
+  `isUIGradientStops`. Check ordered gradient values and typed bindings.
+  Preserve project colors and whole-list state overrides in KUI format 2.
+- Expand EffectLabel project font roles on compilation and preview copies,
+  including state and variant overrides. Keep authored references in history.
+- Use `^0.16.0` in CLI 5.5 and ui-runtime 0.15. Exhaustive `UIPropertyFormat`
+  handlers must account for `gradient-stops`. Existing XML stays valid and
+  the document package remains independent of the native engine.
+
 ## 0.15.0 — 2026-11-11
 
 Published to npm on 2026-11-11. We verified the `latest` tag and SHA-512

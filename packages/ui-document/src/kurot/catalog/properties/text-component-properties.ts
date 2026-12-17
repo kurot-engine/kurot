@@ -63,3 +63,31 @@ export const RICH_LABEL_PROPERTIES: Readonly<Record<string, UIPropertyDefinition
 		description: 'True uses Unicode line-break opportunities; false uses character wrapping.',
 	},
 };
+
+/**
+ * Single-line effect text has its own fitting and paint properties, independent of Label presets.
+ */
+export const EFFECT_LABEL_PROPERTIES: Readonly<Record<string, UIPropertyDefinition>> = {
+	text: { valueType: 'string', defaultValue: '', description: 'Only the first line is painted.' },
+	fontFamily: { valueType: 'string', description: 'CSS stack or @style:fonts:<role>.' },
+	fontWeight: { valueType: 'number', minimum: 1, maximum: 1000, defaultValue: 400 },
+	size: { valueType: 'number', minimum: 1, defaultValue: 30 },
+	letterSpacing: BITMAP_LABEL_PROPERTIES.letterSpacing!,
+	textAlign: TEXT_LAYOUT_PROPERTIES.textAlign!,
+	verticalAlign: TEXT_LAYOUT_PROPERTIES.verticalAlign!,
+	textFit: { valueType: 'string', enumValues: ['none', 'shrink'], defaultValue: 'none' },
+	minFontSize: LABEL_PROPERTIES.minFontSize!,
+	textColor: LABEL_PROPERTIES.textColor!,
+	stroke: LABEL_PROPERTIES.stroke!,
+	strokeColor: LABEL_PROPERTIES.strokeColor!,
+	depth: { valueType: 'number', minimum: 0, defaultValue: 0 },
+	depthColor: { ...LABEL_PROPERTIES.strokeColor!, description: 'Downward extrusion RGB color.' },
+	glow: { valueType: 'number', minimum: 0, defaultValue: 0 },
+	glowColor: { ...LABEL_PROPERTIES.textColor!, description: 'Outer glow RGB color.' },
+	glowAlpha: { valueType: 'number', minimum: 0, maximum: 1, defaultValue: 1 },
+	gradientStops: {
+		valueType: 'array',
+		format: 'gradient-stops',
+		description: 'Two or more ordered vertical color stops. An empty list selects solid textColor.',
+	},
+};

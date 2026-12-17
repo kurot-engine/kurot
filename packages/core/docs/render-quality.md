@@ -44,6 +44,25 @@ media-query changes. Read `screenAdapter.resolution` for the scale before
 integer rounding and `canvas.width` and `canvas.height` for the actual size.
 Call `app.destroy()` when leaving the view to detach listeners.
 
+### Rasterizing a stage-sized surface
+
+In Core 3.7.1 or later, read these values on attachment and on `Event.RESIZE`.
+The player updates the backing buffer and render transform before dispatch,
+including changes that leave the logical stage unchanged.
+
+| Stage property | Value | Typical use |
+| --- | --- | --- |
+| `renderScaleX` | Backing width / logical stage width | Width of a horizontal span in pixels |
+| `renderScaleY` | Backing height / logical stage height | Height of a vertical span in pixels |
+| `renderScale` | Larger of the two scales | Uniform density for a text or graphics surface |
+
+For example, a 320 × 180 logical stage fitted into 640 × 361 backing pixels
+has scales 2 and 361/180. A 100-unit horizontal span covers 200 pixels.
+Stage adaptation and pixel rounding are included. Apply local transforms
+separately when estimating an object's footprint. Multiplying by device DPR
+again would count display density twice. A standalone Stage starts at 1
+on each axis. Logical-only resizes preserve the last supplied scales.
+
 ## Reduce aliasing on small static images
 
 Set `texture.bitmapData!.minification = 'trilinear'` on an isolated image

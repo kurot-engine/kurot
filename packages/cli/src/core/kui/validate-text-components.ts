@@ -1,7 +1,7 @@
 import { createKurotUIFoundationRegistry, matchesUIPropertyDefinition } from '@kurot/ui-document';
 import type { UIDocument, UINode, UIPropertyValue } from '@kurot/ui-document';
 
-const TEXT_COMPONENTS = new Set(['kui.BitmapLabel', 'kui.RichLabel']);
+const TEXT_COMPONENTS = new Set(['kui.BitmapLabel', 'kui.EffectLabel', 'kui.RichLabel']);
 
 /**
  * Keeps new text components within their native contract without imposing the

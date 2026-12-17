@@ -18,6 +18,7 @@ describe('Kurot UI foundation catalog', () => {
 			'kui.Button',
 			'kui.Component',
 			'kui.EditableText',
+			'kui.EffectLabel',
 			'kui.Group',
 			'kui.Image',
 			'kui.Label',

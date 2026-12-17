@@ -3,8 +3,7 @@
 Native skinnable components, layout, collections, binding and view states for
 Kurot games.
 
-[Version **5.3.0** on npm](https://www.npmjs.com/package/@kurot/ui/v/5.3.0) ·
-[Release notes](CHANGELOG.md)
+Version **5.4.0** · [Release notes](CHANGELOG.md)
 
 Requires Core **^3.2.1** for stable font-frame text layout and native BackdropBlur.
 
@@ -23,6 +22,16 @@ ProgressBar keeps displayed progress and its pending target within the current
 range. Default animated labels suppress floating-point noise while custom
 formatters retain full precision. See [progress values and animation](docs/progress-bar.md)
 for range changes, fractional values and the existing event contract.
+
+## EffectLabel
+
+Create [EffectLabel](docs/effect-label.md) in TypeScript or KUI for single-line
+titles and amounts. It combines an optional vertical gradient, outline, depth
+and glow in one cached bitmap. Separate labels can animate independently.
+Core 3.7.1 or later supplies stage density for high-resolution text. Older
+supported Core versions render at 1×. Compile KUI with CLI 5.5 or materialize
+with ui-runtime 0.15. Both paths use ui-document 0.16 and semantic format 2.
+The visual Editor has no dedicated controls yet.
 
 ## Background blur
 
@@ -72,7 +81,7 @@ semantic materialization uses runtime 0.11. See the
 ## Installation
 
 ```sh
-pnpm add @kurot/ui@^5.3.0 @kurot/core@^3.6.0
+pnpm add @kurot/ui@^5.4.0 @kurot/core@^3.6.0
 ```
 
 Install Core explicitly so the application controls its shared engine instance.

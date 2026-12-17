@@ -10,15 +10,17 @@ export class TransitionSetProperty implements IOverride {
 	private readonly _name: string;
 	private readonly _value: unknown;
 	private readonly _transition: UIPropertyTransition;
+	private readonly _rgb: boolean;
 	private _animation?: Animation;
 	private _oldValue: unknown;
 	private _applied = false;
 
-	public constructor(target: string, name: string, value: unknown, transition: UIPropertyTransition) {
+	public constructor(target: string, name: string, value: unknown, transition: UIPropertyTransition, rgb = false) {
 		this._target = target;
 		this._name = name;
 		this._value = value;
 		this._transition = transition;
+		this._rgb = rgb;
 	}
 
 	public apply(_host: Component, skin: Skin): void {
@@ -61,7 +63,8 @@ export class TransitionSetProperty implements IOverride {
 			const fraction =
 				duration === 0 ? (elapsed >= delay ? 1 : 0) : Math.max(0, Math.min(1, (elapsed - delay) / duration));
 			const eased = ease(fraction, this._transition.easing ?? 'linear');
-			Reflect.set(target, this._name, from + (to - from) * eased);
+			const value = this._rgb ? interpolateRGB(from, to, eased) : from + (to - from) * eased;
+			Reflect.set(target, this._name, value);
 		});
 		animation.duration = total;
 		animation.from = 0;
@@ -96,4 +99,15 @@ function ease(value: number, type: NonNullable<UIPropertyTransition['easing']>):
 		case 'linear':
 			return value;
 	}
+}
+
+// Packed RGB integers need independent channels to avoid fractional colors and carries between channels.
+function interpolateRGB(from: number, to: number, fraction: number): number {
+	let result = 0;
+	for (const shift of [16, 8, 0]) {
+		const a = (from >> shift) & 255;
+		const b = (to >> shift) & 255;
+		result |= Math.round(a + (b - a) * fraction) << shift;
+	}
+	return result;
 }

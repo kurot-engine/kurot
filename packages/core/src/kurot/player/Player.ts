@@ -185,7 +185,8 @@ export class Player implements Renderable {
 	}
 
 	/**
-	 * Updates the logical Stage size and the physical render-target size.
+	 * Updates the backing buffer and stage transform before dispatching RESIZE.
+	 * Physical dimensions round up to whole pixels, with a minimum of one.
 	 */
 	public updateStageSize(
 		width: number,
@@ -193,10 +194,10 @@ export class Player implements Renderable {
 		renderWidth: number = width,
 		renderHeight: number = height,
 	): void {
-		this.stage.resize(width, height);
-
-		const scaleX = renderWidth / width;
-		const scaleY = renderHeight / height;
+		renderWidth = Number.isFinite(renderWidth) ? Math.max(1, Math.ceil(renderWidth)) : 1;
+		renderHeight = Number.isFinite(renderHeight) ? Math.max(1, Math.ceil(renderHeight)) : 1;
+		const scaleX = width > 0 && Number.isFinite(width) ? renderWidth / width : 1;
+		const scaleY = height > 0 && Number.isFinite(height) ? renderHeight / height : 1;
 		const transformChanged = this._renderMatrix.a !== scaleX || this._renderMatrix.d !== scaleY;
 		this._renderMatrix.setTo(scaleX, 0, 0, scaleY, 0, 0);
 
@@ -210,6 +211,8 @@ export class Player implements Renderable {
 		} else {
 			this._canvas2dBuffer?.resize(renderWidth, renderHeight);
 		}
+		// A listener can synchronously change resolution. Do not overwrite its fit on return.
+		this.stage.resize(width, height, scaleX, scaleY);
 	}
 
 	// ── Public methods (Renderable) ───────────────────────────────────────────

@@ -7,7 +7,7 @@ Use [render quality](render-quality.md), [text layout](text-layout.md), [texture
 [audio playback](audio-playback.md) and [centered flips](../../../docs/centered-flips.md)
 when changing those contracts.
 
-Package identity: `@kurot/core@3.7.0`. It provides Kurot's
+Package identity: `@kurot/core@3.7.1`. It provides Kurot's
 scene graph, events, rendering, text, resource, network and media runtime. Rendering uses a
 flat `InstructionSet + RenderPipe` pipeline. ES2022 / evergreen browsers only
 with `strict: true`. Two
@@ -29,6 +29,9 @@ Use [ticker ownership](ticker.md) for callback identity, release and the optiona
 `backgroundPolicy: continue` logical clock. Default lifecycle behavior remains
 paused while hidden; business pause is independent of visibility. See also
 [texture alpha testing](texture-density.md#texture-alpha-testing) for sampling.
+Core 3.7.1 paces default scheduled frames by elapsed time. Tick callbacks
+still run at host cadence. Use Stage.renderScale for uniform raster density
+or renderScaleX/Y for axis-specific sizes after fitting.
 
 ## 1. Directory map
 

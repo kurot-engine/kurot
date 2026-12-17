@@ -3,7 +3,7 @@
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
 for browser games.
 
-[Version **3.7.0** on npm](https://www.npmjs.com/package/@kurot/core/v/3.7.0) ·
+Source version **3.7.1** · [npm package](https://www.npmjs.com/package/@kurot/core) ·
 [Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
@@ -290,6 +290,14 @@ the application is running through `app.screenAdapter.resolution`; automatic
 text and `cacheAsTexture(true)` caches will be regenerated at the new density.
 WebGL vector graphics are also re-rasterized when their display scale increases;
 their cached sampling scale is capped at 8× to bound zoom-related memory use.
+
+Core 3.7.1 exposes the [fitted backing scale](docs/render-quality.md#rasterizing-a-stage-sized-surface)
+on `app.stage`. Read `renderScale` for uniform raster density or `renderScaleX`
+and `renderScaleY` for precise dimensions when handling `Event.RESIZE`.
+The default [ticker](docs/ticker.md#scheduling) paces scheduled draws and
+`ENTER_FRAME` by elapsed time on high-refresh displays. No configuration
+change is needed. Use elapsed time for animations and return `false` from
+`startTick` callbacks unless an extra draw is intentional.
 
 The Core 2.5.0 [texture density API](docs/texture-density.md) adds independent
 source density through `new Texture(2)` and sheet JSON `resolution: 2`.

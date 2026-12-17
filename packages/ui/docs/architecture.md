@@ -3,7 +3,7 @@
 For production game UI and project directories, use
 [standard authoring](ui-authoring.md); this document explains engine internals.
 
-> Package version: 5.3.0, with Core peer ^3.2.1.
+> Package version: 5.4.0, with Core peer ^3.2.1.
 > No local Core override is needed for builds or centered-flip checks.
 > See [CHANGELOG.md](../CHANGELOG.md) for release-by-release changes.
 > The [AI context map](./ai-context.md) provides directory, behavior, terminology
@@ -402,6 +402,7 @@ including intermediate base classes.
 | `Rect`                              | Rectangle graphics with fill and stroke                                                           |
 | `Image`                             | Displays bitmap data resolved through IAssetAdapter                                               |
 | `Label`                             | Text display wrapping one TextField                                                               |
+| [EffectLabel](effect-label.md)       | Single-line effect text with one mutable raster per component                                      |
 | `BitmapLabel`                       | Bitmap-font label wrapping one BitmapText; requires Core 2.2.0 or later                           |
 | `RichLabel`                         | Independent Component with textFlow content and pure, cached TextField measurement                |
 | `EditableText extends Label`        | Editable text with prompt support                                                                 |

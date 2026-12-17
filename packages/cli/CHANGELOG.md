@@ -7,6 +7,17 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
+## 5.5.0 — 2026-12-18
+
+- Compile `EffectLabel` as a native skin part. Resolve project fonts and
+  gradient colors through `@kurot/ui-document@^0.16.0`. Emit ordinary stop
+  arrays and clear a gradient with `undefined` for explicit empty elements.
+- Validate native text fields before expanding palette references so a color
+  cannot act as a numeric effect size or opacity. Preserve the previous build
+  and part declarations on invalid input.
+- Require UI 5.4 or later only in games that use the new tag. Generated skins
+  keep their existing runtime model. Node.js >=22.12.0 remains supported.
+
 ## 5.4.0 — 2026-12-16
 
 - Include project, TypeScript and KUI guidelines in `docs/standards/` when

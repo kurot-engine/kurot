@@ -6,6 +6,7 @@ import { compareStrings } from '../../shared/strings.js';
 import type { XMLElement } from './xml-parser.js';
 import { decodeXMLValue, encodeXMLValue, escapeXML } from './xml-values.js';
 import { parseArrayCollection, serializeArrayCollection, supportsArrayCollection } from './xml-array-collection.js';
+import { parseGradientStops, serializeGradientStops } from './xml-gradient-stops.js';
 import { parseTextFlow, serializeTextFlow } from './xml-text-flow.js';
 import { createXMLComponentRegistry } from './xml-component-registry.js';
 
@@ -58,11 +59,11 @@ export function serializeNode(
 ): string[] {
 	const indent = '    '.repeat(depth);
 	const tag = componentTag(node.type);
-	const { attributes, layout, dataProvider, textFlows } = serializeNodeMetadata(node, states, true);
+	const { attributes, layout, dataProvider, elements } = serializeNodeMetadata(node, states, true);
 
 	const attributeSuffix = attributes.length === 0 ? '' : ` ${attributes.join(' ')}`;
 
-	if (layout === undefined && dataProvider === undefined && textFlows.length === 0 && node.children.length === 0) {
+	if (layout === undefined && dataProvider === undefined && elements.length === 0 && node.children.length === 0) {
 		return [`${indent}<${tag}${attributeSuffix} />`];
 	}
 
@@ -73,8 +74,9 @@ export function serializeNode(
 	if (dataProvider !== undefined) {
 		lines.push(...serializeArrayCollection(dataProvider, depth + 1));
 	}
-	for (const [name, value] of textFlows) {
-		lines.push(...serializeTextFlow(value, depth + 1, name));
+	for (const [name, value] of elements) {
+		const serialize = name.split('.')[0] === 'gradientStops' ? serializeGradientStops : serializeTextFlow;
+		lines.push(...serialize(value, depth + 1, name));
 	}
 	for (const child of node.children) {
 		lines.push(...serializeNode(child, depth + 1, states));
@@ -119,6 +121,9 @@ export function parseNode(element: XMLElement, context: XMLNodeParseContext, pat
 
 	for (const [name, value] of Object.entries(element.attributes)) {
 		if (RESERVED_ATTRIBUTES.has(name) || name.startsWith('xmlns:')) continue;
+		if (name.split('.')[0] === 'gradientStops' && xmlComponents.resolve(type)) {
+			throw new Error(`${id}.${name} requires a <gradientStops> property element.`);
+		}
 		if (name.split('.')[0] === 'textFlow') {
 			throw new Error('Rich text uses a <textFlow> property element, not an attribute.');
 		}
@@ -149,24 +154,25 @@ export function parseNode(element: XMLElement, context: XMLNodeParseContext, pat
 	}
 
 	let childIndex = 0;
-	const textFlowNames = new Set<string>();
+	const elementNames = new Set<string>();
 	for (const child of element.children) {
-		if (child.name === 'textFlow' || child.name.startsWith('textFlow.')) {
-			assertTextFlowTarget(type);
-			if (textFlowNames.has(child.name)) {
-				throw new Error(`<${element.name}> contains duplicate ${child.name} metadata.`);
+		const property = child.name.split('.')[0];
+		if (property === 'textFlow' || property === 'gradientStops') {
+			assertElementTarget(type, property);
+			if (elementNames.has(child.name) || Object.hasOwn(element.attributes, child.name)) {
+				throw new Error(`<${element.name}> "${id}" contains duplicate ${child.name} metadata.`);
 			}
-			textFlowNames.add(child.name);
-			const value = parseTextFlow(child);
-			if (child.name === 'textFlow') {
-				properties.textFlow = value;
+			elementNames.add(child.name);
+			const value = property === 'gradientStops' ? parseGradientStops(child, id) : parseTextFlow(child);
+			if (child.name === property) {
+				properties[property] = value;
 			} else {
-				const stateName = child.name.slice('textFlow.'.length);
+				const stateName = child.name.slice(property.length + 1);
 				const overrides = context.stateOverrides.get(stateName);
 				if (!context.states.has(stateName) || !overrides) {
-					throw new Error(`State property "${child.name}" references an undeclared state.`);
+					throw new Error(`State property "${id}.${child.name}" references an undeclared state.`);
 				}
-				overrides.push({ targetId: id, property: 'textFlow', value });
+				overrides.push({ targetId: id, property, value });
 			}
 		} else if (child.name === 'layout') {
 			if (properties.layout !== undefined) {
@@ -216,22 +222,22 @@ function serializeNodeMetadata(
 	attributes: string[];
 	layout?: UIPropertyValue;
 	dataProvider?: UIPropertyValue;
-	textFlows: [string, UIPropertyValue][];
+	elements: [string, UIPropertyValue][];
 } {
 	const attributes = includeId && !isSyntheticNodeId(node.id) ? [`id="${escapeXML(node.id)}"`] : [];
 	const stateProperties = new Set<string>();
 	let layout: UIPropertyValue | undefined;
 	let dataProvider: UIPropertyValue | undefined;
-	const textFlows: [string, UIPropertyValue][] = [];
+	const elements: [string, UIPropertyValue][] = [];
 
 	if (node.appearance !== undefined || node.instance !== undefined) {
 		throw new Error('Skin XML nodes do not serialize semantic asset composition metadata.');
 	}
 
 	for (const [name, value] of sortedEntries(node.properties)) {
-		if (name === 'textFlow') {
-			assertTextFlowTarget(node.type);
-			textFlows.push([name, value]);
+		if (isPropertyElement(node.type, name, value)) {
+			assertElementTarget(node.type, name);
+			elements.push([name, value]);
 			continue;
 		}
 		if (name === 'layout') {
@@ -271,9 +277,9 @@ function serializeNodeMetadata(
 			if (override.transition !== undefined) {
 				throw new Error(`Skin XML does not serialize transitions for state "${stateName}".`);
 			}
-			if (override.property === 'textFlow') {
-				assertTextFlowTarget(node.type);
-				textFlows.push([stateProperty, override.value]);
+			if (isPropertyElement(node.type, override.property, override.value)) {
+				assertElementTarget(node.type, override.property);
+				elements.push([stateProperty, override.value]);
 				continue;
 			}
 			if (property.value === undefined) {
@@ -285,17 +291,24 @@ function serializeNodeMetadata(
 
 	return {
 		attributes,
-		textFlows,
+		elements,
 		...(layout === undefined ? {} : { layout }),
 		...(dataProvider === undefined ? {} : { dataProvider }),
 	};
 }
 
-function assertTextFlowTarget(type: string): void {
+// A project component may already use gradientStops as a scalar attribute.
+// Project subclasses can opt into the same array syntax as the built-in EffectLabel.
+function isPropertyElement(type: string, name: string, value: UIPropertyValue): name is 'textFlow' | 'gradientStops' {
+	return name === 'textFlow' || (name === 'gradientStops' && (Array.isArray(value) || !!xmlComponents.resolve(type)));
+}
+
+function assertElementTarget(type: string, name: 'textFlow' | 'gradientStops'): void {
+	const format = name === 'textFlow' ? 'text-flow' : 'gradient-stops';
 	const definition = xmlComponents.resolve(type);
 	// Project subclasses are validated later against their project component registry.
-	if (definition && definition.properties.textFlow?.format !== 'text-flow') {
-		throw new Error(`Component "${type}" does not support textFlow.`);
+	if (definition && definition.properties[name]?.format !== format) {
+		throw new Error(`Component "${type}" does not support ${name}.`);
 	}
 }
 

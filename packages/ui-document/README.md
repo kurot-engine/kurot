@@ -3,8 +3,7 @@
 Headless semantic UI documents, canonical Skin KUI XML, validation, reusable
 assets and transactional editing.
 
-[Version **0.15.0** on npm](https://www.npmjs.com/package/@kurot/ui-document/v/0.15.0)
-uses semantic format **2** and has no Kurot runtime dependency.
+Version **0.16.0** uses semantic format **2** and has no Kurot runtime dependency.
 See the [changelog](CHANGELOG.md) for release details.
 
 Read [KUI XML](docs/kui-xml.md), [text components](docs/text-components.md),
@@ -12,6 +11,12 @@ Read [KUI XML](docs/kui-xml.md), [text components](docs/text-components.md),
 [resource defaults](docs/resource-nine-slice.md) for authoring contracts.
 Native components own layout/rendering; this kernel validates data and preserves
 authored property/state intent without loading fonts, images or engine code.
+
+## EffectLabel
+
+[Author single-line effect text](docs/text-components.md#effectlabel) with
+project fonts, solid colors or vertical gradients. Format 2 preserves ordered
+color stops, palette references and explicit clears through XML and history.
 
 ## RichLabel component typography
 
@@ -32,22 +37,21 @@ ordinary save/history operations preserve explicit choices and local Span styles
 Reserving space can add wrapping and automatic height inside a fixed outer frame.
 
 Use document >=0.15.0 with CLI >=5.2.0 (compiled skins) or runtime >=0.14.0
-(materialized documents), plus UI >=5.3.0. The semantic format stays 2. Older
-accepted UI hosts still work when this property is omitted. See
+(materialized documents), plus UI >=5.3.0. Also satisfy the selected
+runtime's peer ranges. The semantic format stays 2. See
 [outline authoring](../ui-document/docs/text-components.md#optional-outline-spacing).
 
 ## Installation
 
 ```bash
-pnpm add @kurot/ui-document@^0.15.0
+pnpm add @kurot/ui-document@^0.16.0
 ```
 
 The package has no runtime dependency on `@kurot/core` or `@kurot/ui`. It
 models UI documents but does not instantiate or render runtime components.
-CLI 5.2 and ui-runtime 0.14 adopt document `^0.15.0` for optional RichLabel
-outline layout. Older consumers can retain their accepted document versions until
-they adopt the new attributes. Semantic format 2 and existing authored values
-remain unchanged; no document migration is required.
+CLI 5.5 and ui-runtime 0.15 require document `^0.16.0`. Use UI 5.4 or later
+for EffectLabel. Projects on `^0.15.0` must select the new minor explicitly
+to adopt this catalog. Existing format 2 assets need no conversion.
 
 ## Quick Start
 
@@ -289,7 +293,7 @@ const registry = createKurotUIFoundationRegistry();
 
 It defines the abstract semantic bases `kurot.DisplayObject`,
 `kui.UIComponent`, and `kui.Component`, plus the concrete `kui.Group`,
-`kui.Label`, `kui.EditableText`, `kui.BitmapLabel`, `kui.RichLabel`, `kui.Image`,
+`kui.Label`, `kui.EditableText`, `kui.BitmapLabel`, `kui.EffectLabel`, `kui.RichLabel`, `kui.Image`,
 `kui.Rect`, `kui.Button`, `kui.ToggleButton`, `kui.ProgressBar`, and `kui.TextInput` nodes. `Group`
 accepts ordered children; the other concrete nodes are leaves.
 
@@ -340,7 +344,7 @@ or network I/O, or model-provider integration. Those concerns belong to
 `@kurot/ui`, the visual builder, CLI orchestration, and Agent adapters
 respectively.
 
-`@kurot/ui-runtime@0.14.0` uses document `^0.15.0` and validates/materializes
+`@kurot/ui-runtime@0.15.0` uses document `^0.16.0` and validates/materializes
 format-version-2 assets,
 including reusable instances, parameter bindings, Slots, component variants,
 part overrides, design tokens, resource hooks, and native appearance
@@ -412,7 +416,7 @@ colors report the semantic path, and other token categories stay unresolved.
 Authored palette references use `@style:colors:<key>`; other XML prefixes are
 rejected. Authoring files remain unchanged by resolution. The CLI compiler
 resolves stylesheet colors and Label presets during KUI compilation. Its
-document `^0.15.0` dependency adopts this catalog. Runtime 0.14.0 requires the same range;
+document `^0.16.0` dependency matches runtime 0.15.0. Runtime
 consumers resolve colors in preview copies or register palette entries in the
 runtime asset registry. Editor and application dependencies must also adopt the same parser.
 No Core/UI rendering change is required. See
@@ -429,7 +433,6 @@ retaining authored XML/history references. `getUILabelStyle()`, `UILabelStyle`,
 The `UIStyleSheet` type requires a `labels` map; `parseUIStyleSheet()`
 supplies an empty map when the optional JSON section is absent.
 See [project styles](docs/project-styles.md) for configuration and resolution order.
-CLI's document `^0.15.0` dependency and runtime 0.14.0's matching requirements
-adopt this catalog. Runtime 0.14.0 also requires UI `^5.0.0` and Core `^3.0.0`;
-satisfy the chosen UI's Core peer as well (UI 5.3 requires Core ^3.2.1). Preset expansion
-itself does not introduce a new native rendering requirement.
+Runtime 0.15 requires UI `^5.4.0` and Core `^3.0.0`. The shared Core installation
+must also satisfy UI 5.4's `^3.2.1` peer. Preset expansion itself adds no native
+rendering requirements.

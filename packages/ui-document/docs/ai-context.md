@@ -3,7 +3,7 @@
 Read this before exploring `src/`. The source and `src/index.ts` remain the
 authority for current behavior and public exports.
 
-The published package `@kurot/ui-document@0.15.0` provides headless semantic
+The package `@kurot/ui-document@0.16.0` provides headless semantic
 asset authoring for Kurot UI. It uses semantic format version 2 and has no
 runtime dependencies. See the [changelog](../CHANGELOG.md) for release details.
 
@@ -114,7 +114,7 @@ src/
   deterministic and detects missing bases and cycles.
 - The foundation catalog contains abstract `kurot.DisplayObject`,
   `kui.UIComponent`, and `kui.Component`, plus concrete `kui.Group`,
-  `kui.Label`, `kui.BitmapLabel`, `kui.RichLabel`, `kui.EditableText`, `kui.Image`, `kui.Rect`, `kui.Button`,
+  `kui.Label`, `kui.BitmapLabel`, `kui.EffectLabel`, `kui.RichLabel`, `kui.EditableText`, `kui.Image`, `kui.Rect`, `kui.Button`,
   `kui.ToggleButton`, `kui.ProgressBar`, and `kui.TextInput`.
 - `kui.ToggleButton` inherits the Button contract and changes the authored
   `toggle` default to `true`. `kui.ProgressBar` directly extends
@@ -145,6 +145,10 @@ src/
 - Label's catalog default for `multiline` is true; EditableText's is false.
   Omitted default properties are not inserted into XML. Core interprets
   explicit false as one unwrapped first line.
+- [EffectLabel](text-components.md#effectlabel) is a childless Component.
+  `model/UIGradientStops.ts` validates `gradient-stops` arrays. The XML codec
+  preserves color references and explicit empty lists across state changes.
+  Expand project fonts with `resolveUILabelStyles` before resolving colors.
 - BitmapLabel and RichLabel extend Component directly, not Label. BitmapLabel
   uses literal text and a typed font resource. RichLabel uses only validated
   textFlow arrays with literal per-run appearance; neither accepts Label presets
@@ -201,7 +205,7 @@ src/
 - Authored fixed and percentage sizes share `width`/`height`; a `%` suffix maps
   to the semantic `percentWidth`/`percentHeight` properties. Do not emit those
   internal property names as XML attributes.
-- `@kurot/ui-runtime@0.14.0` consumes format version 2 with ui-document ^0.15.0
+- `@kurot/ui-runtime@0.15.0` consumes format version 2 with ui-document ^0.16.0
   and executes the current reuse, appearance, data-binding, semantic-action,
   transition, and typed resource-adapter slice. Incremental reconciliation
   remains pending.

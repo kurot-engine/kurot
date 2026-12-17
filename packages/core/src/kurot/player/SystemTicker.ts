@@ -35,6 +35,9 @@ export function setRequestRenderingFlag(value: boolean): void {
 
 type TickCallback = (timeStamp: number) => boolean;
 
+// getTimer() uses integer milliseconds. Allow rounding without advancing the next deadline.
+const CLOCK_PRECISION_MS = 1;
+
 /**
  * Render callback — called by SystemTicker each frame to render a player.
  */
@@ -51,10 +54,8 @@ export class SystemTicker {
 	private _players: Renderable[] = [];
 	private _ticks: TickCallback[] = [];
 	private _frameRate = 30;
-	private _frameDeltaTime: number;
-	private _frameInterval: number;
-	private _lastCount: number;
-	private _lastTimeStamp = 0;
+	private _frameDeltaTime = 1000 / this._frameRate;
+	private _lastFrameTime = 0;
 	private _costEnterFrame = 0;
 	private _isPaused = false;
 	private _pageHidden = false;
@@ -75,13 +76,6 @@ export class SystemTicker {
 	private _running = false;
 
 	private _callLaterList: Array<{ fn: (...args: unknown[]) => void; args: unknown[] }> = [];
-
-	// ── Constructor ───────────────────────────────────────────────────────────
-
-	public constructor() {
-		this._frameDeltaTime = 1000 / this._frameRate;
-		this._lastCount = this._frameInterval = Math.round(60000 / this._frameRate);
-	}
 
 	// ── Getters / Setters ─────────────────────────────────────────────────────
 
@@ -104,7 +98,8 @@ export class SystemTicker {
 		}
 		this._generation++;
 		this._backgroundPolicy = value;
-		this._clock = value === 'continue' ? new LogicClock(wallTime()) : undefined;
+		this._lastFrameTime = wallTime();
+		this._clock = value === 'continue' ? new LogicClock(this._lastFrameTime) : undefined;
 	}
 
 	/**
@@ -125,7 +120,8 @@ export class SystemTicker {
 	/**
 	 * Requested rendered frame rate in frames per second, initially 30 for a
 	 * standalone ticker. createPlayer() normally sets the shared rate to 60.
-	 * Actual frame scheduling caps at 60 and remains browser-timing dependent.
+	 * Scheduled frames use elapsed time and cap at 60, including on high-refresh
+	 * displays. Explicit render requests can draw between scheduled frames.
 	 */
 	public get frameRate(): number {
 		return this._frameRate;
@@ -141,9 +137,8 @@ export class SystemTicker {
 			return false;
 		}
 		this._frameRate = value;
-		const capped = Math.min(value, 60);
-		this._frameDeltaTime = 1000 / capped;
-		this._lastCount = this._frameInterval = Math.round(60000 / capped);
+		this._frameDeltaTime = 1000 / Math.min(value, 60);
+		this._lastFrameTime = wallTime();
 		return true;
 	}
 
@@ -220,8 +215,8 @@ export class SystemTicker {
 	public start(): void {
 		if (this._running) return;
 		this._running = true;
-		this._lastTimeStamp = wallTime();
-		this._clock?.rebase(wallTime());
+		this._lastFrameTime = wallTime();
+		this._clock?.rebase(this._lastFrameTime);
 		this.schedule();
 	}
 
@@ -255,6 +250,9 @@ export class SystemTicker {
 	 */
 	public resume(): void {
 		this._clock?.sample(wallTime(), this._isPaused);
+		if (this._isPaused) {
+			this._lastFrameTime = wallTime();
+		}
 		this._isPaused = false;
 		this.schedule();
 	}
@@ -291,6 +289,7 @@ export class SystemTicker {
 		}
 		this._clock?.sample(wallTime(), this._isPaused);
 		this._pageHidden = hidden;
+		this._lastFrameTime = wallTime();
 		this.schedule();
 	}
 
@@ -342,7 +341,6 @@ export class SystemTicker {
 		const timeStamp = getTimer();
 
 		if (this._isPaused || this._pageHidden) {
-			this._lastTimeStamp = timeStamp;
 			return;
 		}
 
@@ -355,20 +353,22 @@ export class SystemTicker {
 		}
 
 		const t2 = Date.now();
-		const deltaTime = timeStamp - this._lastTimeStamp;
-		this._lastTimeStamp = timeStamp;
-
-		if (deltaTime >= this._frameDeltaTime || forceUpdate) {
-			this._lastCount = this._frameInterval;
-		} else {
-			this._lastCount -= 1000;
-			if (this._lastCount > 0) {
-				if (needRender) this.render(false, this._costEnterFrame + t2 - t1);
-				return;
+		const elapsed = timeStamp - this._lastFrameTime;
+		if (!forceUpdate && elapsed + CLOCK_PRECISION_MS < this._frameDeltaTime) {
+			if (elapsed < -CLOCK_PRECISION_MS) {
+				this._lastFrameTime = timeStamp;
 			}
-			this._lastCount += this._frameInterval;
+			if (needRender) {
+				this.render(false, this._costEnterFrame + t2 - t1);
+			}
+			return;
 		}
 
+		// Carry fractional time across normal frames. After a stall, drop missed
+		// frames instead of replaying them on subsequent high-refresh callbacks.
+		this._lastFrameTime = forceUpdate || elapsed >= 2 * this._frameDeltaTime
+			? timeStamp
+			: this._lastFrameTime + this._frameDeltaTime;
 		this.render(true, this._costEnterFrame + t2 - t1);
 
 		const t3 = Date.now();

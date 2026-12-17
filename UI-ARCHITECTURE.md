@@ -191,7 +191,7 @@ their narrower programmatic/runtime boundary.
 
 The existing `@kurot/ui` package already owns the real UI behavior: measurement,
 layout, validation, skins, states, bindings, collections, themes, and controls.
-The CLI parses canonical KUI XML through document ^0.15.0 and emits ESM Skin
+The CLI parses canonical KUI XML through document ^0.16.0 and emits ESM Skin
 factories, theme output and typed skin-part declarations. It also handles project
 namespace components and development resource synchronization. Editor implementation and application lifecycle belong to their own
 integration repository.
@@ -853,23 +853,19 @@ without the Agent overwriting manual changes.
 Exit condition: the representative screen ships without its authoring document
 or dynamic document walker unless the project explicitly selects dynamic UI.
 
-### Proposed component — GradientLabel
+### EffectLabel
 
-The proposed `@kurot/ui` component would render single-line titles and amounts
-with a solid fill or vertical gradient, an outline, a depth layer, an outer
-glow and letter spacing. Keep the existing text controls and default skins
-unchanged. The name and authoring syntax are provisional.
+The native [EffectLabel](packages/ui/docs/effect-label.md) in the source tree
+supports single-line titles and amounts with solid or vertical gradient fills,
+outlines, depth, glow and letter spacing. Applications own number formatting,
+composition and animation. Each instance owns a raster so a changing amount
+can reuse its texture without repainting a static title.
 
-1. Follow [Label layout](packages/ui/docs/label-text-layout.md) for alignment,
-   fitting and font readiness. Reserve space for effects and reuse the rendered
-   texture while only the display transform changes.
-2. Define typed color stops and state overrides in `@kurot/ui-document`. Check
-   that KUI round trips, editor previews and CLI builds preserve the same
-   [project font and color references](packages/ui-document/docs/project-styles.md).
-3. Verify a gold title beside a white running total on WebGL and Canvas 2D at
-   multiple pixel densities. Updating the amount must keep the baseline stable
-   and leave the title texture intact. Scaling the amount must reuse its pixels.
-   The application owns formatting, layout of the pair and animation timing.
+[KUI authoring](packages/ui-document/docs/text-components.md#effectlabel)
+uses an ordered list of color stops. The document kernel owns validation,
+serialization and project references. Both CLI skins and runtime appearances
+replace the complete list on state entry and restore it on exit. Only the
+label can be a skin part. The visual Editor has no dedicated controls yet.
 
 ## 15. Decided and open questions
 

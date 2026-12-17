@@ -1,6 +1,6 @@
 import { createRectangle } from './descriptors/createRectangle.js';
 import type { DisplayObject } from '@kurot/core';
-import { Component, RichLabel, SetProperty, Skin, State } from '@kurot/ui';
+import { Component, EffectLabel, RichLabel, SetProperty, Skin, State } from '@kurot/ui';
 import { isSyntheticNodeId } from '@kurot/ui-document';
 import type { UIDocument, UINode } from '@kurot/ui-document';
 import { applyRuntimeProperty } from './applyRuntimeProperty.js';
@@ -11,6 +11,7 @@ import { KurotUIRuntimeError } from './KurotUIRuntimeError.js';
 import { resolvePropertyValue } from './resolvePropertyValue.js';
 import type { KurotUICreationContext } from './types.js';
 import { TransitionSetProperty } from './transitions/TransitionSetProperty.js';
+import { nativeEffectValue } from './builtins/applyEffectLabelProperties.js';
 import { requireRichLabelOutlineLayout } from './builtins/applyRichLabelProperties.js';
 
 const SKIN_SIZE_PROPERTIES = ['width', 'height', 'minWidth', 'maxWidth', 'minHeight', 'maxHeight'] as const;
@@ -166,14 +167,16 @@ function createStates(appearance: UIDocument, skin: Skin, context: KurotUICreati
 					requireRichLabelOutlineLayout(target, valuePath);
 				}
 				const resolved = resolvePropertyValue(override.value, valuePath, context);
-				const value =
-					override.property === 'scale9Grid'
-						? resolved === false
-							? undefined
-							: createRectangle(resolved, valuePath)
-						: resolved;
+				let value = resolved;
+				if (override.property === 'scale9Grid') {
+					value = resolved === false ? undefined : createRectangle(resolved, valuePath);
+				} else if (target instanceof EffectLabel) {
+					value = nativeEffectValue(override.property, resolved, valuePath);
+				}
 				if (override.transition !== undefined) {
-					return new TransitionSetProperty(targetId, override.property, value, override.transition);
+					const rgb = target instanceof EffectLabel &&
+						['textColor', 'strokeColor', 'glowColor', 'depthColor'].includes(override.property);
+					return new TransitionSetProperty(targetId, override.property, value, override.transition, rgb);
 				}
 				return new SetProperty(targetId, override.property, value);
 			});

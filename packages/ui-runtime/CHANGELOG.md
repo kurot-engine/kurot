@@ -4,6 +4,16 @@ All notable changes to `@kurot/ui-runtime` are documented here.
 
 ---
 
+## 0.15.0 — 2026-12-18
+
+- Materialize `EffectLabel` and restore gradient lists or solid fills on
+  state exit. Validate resolved color stops and interpolate effect colors
+  per RGB channel during numeric transitions.
+- Raise peer and development ranges to `@kurot/ui@^5.4.0` and
+  `@kurot/ui-document@^0.16.0`. The module imports `EffectLabel` and
+  `isUIGradientStops` even for documents that omit the new component.
+  Keep the Core peer at `^3.0.0` and satisfy UI's `^3.2.1` range as well.
+
 ## 0.14.0 — 2026-11-11
 
 Published to npm on 2026-11-11. We verified the `latest` tag and SHA-512

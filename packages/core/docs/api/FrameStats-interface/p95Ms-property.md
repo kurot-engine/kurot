@@ -1,6 +1,6 @@
 # p95Ms
 
-Package: `@kurot/core@3.7.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.7.1`. Generated from public declarations and JSDoc.
 
 ```ts
 readonly p95Ms: number;

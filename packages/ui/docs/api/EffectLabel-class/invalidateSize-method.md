@@ -1,0 +1,10 @@
+# invalidateSize
+
+Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+
+```ts
+invalidateSize(): void;
+```
+
+Queue deferred measurement and parent layout updates. Use validateNow() after
+attachment if code must read the resulting UI layout synchronously.

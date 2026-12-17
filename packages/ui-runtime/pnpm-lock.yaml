@@ -12,11 +12,11 @@ importers:
         specifier: ^3.2.1
         version: 3.6.0
       '@kurot/ui':
-        specifier: ^5.3.0
-        version: 5.3.0(@kurot/core@3.6.0)
+        specifier: ^5.4.0
+        version: 5.4.0(@kurot/core@3.6.0)
       '@kurot/ui-document':
-        specifier: ^0.15.0
-        version: 0.15.0
+        specifier: ^0.16.0
+        version: 0.16.0
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.1
@@ -53,11 +53,11 @@ packages:
   '@kurot/core@3.6.0':
     resolution: {integrity: sha512-mY2AInGE9qPXK8vKxqajbWtqoC+U2SUTKEfUgY6s9Afu1dbiWXetyW2UHe4HprBH0Guixp5JSMDZtK7vWecwKA==}
 
-  '@kurot/ui-document@0.15.0':
-    resolution: {integrity: sha512-Ph8dIF10uV8zwYWtk4uAaUaQ3sh43dFct7coEmnacmxopYzIwn7BmAENu8D37+b5jcGYesTMgHzVjpECrZDn9w==}
+  '@kurot/ui-document@0.16.0':
+    resolution: {integrity: sha512-WC30JBJpD7JUyzYwqK8iPmAzmWoDtsygv/rMlckV/HPuTSBVxXkE/ydGQOjdvaXMRp3UOxBzmuhPw9PyHXPVRA==}
 
-  '@kurot/ui@5.3.0':
-    resolution: {integrity: sha512-jMDMtgLXpKQZlJQPXiZJpAyCsowm56oKP3s3SKdL75xDkS9M1/tWHldNq9C6BgaJ8lTAQmEvN5SJSfBWC7MHiA==}
+  '@kurot/ui@5.4.0':
+    resolution: {integrity: sha512-RiawGdI/HidSuhAqs7bzZPG+Sw+ryfPzBvtTtoSkXZxUY7Xc82PsC4QVMUNhWX4gp2dFPN39nEVtgLsRVlagSA==}
     peerDependencies:
       '@kurot/core': ^3.2.1
 
@@ -532,9 +532,9 @@ snapshots:
       '@cto.af/linebreak': 4.0.3
       '@kurot/bitmap-font': 0.1.0
 
-  '@kurot/ui-document@0.15.0': {}
+  '@kurot/ui-document@0.16.0': {}
 
-  '@kurot/ui@5.3.0(@kurot/core@3.6.0)':
+  '@kurot/ui@5.4.0(@kurot/core@3.6.0)':
     dependencies:
       '@kurot/core': 3.6.0
 

@@ -1,4 +1,4 @@
-# BitmapLabel and RichLabel compilation
+# Native text compilation
 
 The compiler registers native text types through ui-document and generates Skin
 factories. Applications supply an accepted Core/UI pair; the CLI does not bundle
@@ -34,12 +34,11 @@ Text, including spaces, backslashes and numeric-looking strings,
 is literal. Use `&#10;` for explicit hard line breaks.
 
 RichLabel also accepts optional `outlineLayout="render-only|reserve-space"`
-and `outlineLayout.stateName` attributes through document ^0.15.0. The compiler emits ordinary assignments and SetProperty
+and `outlineLayout.stateName` attributes through document ^0.16.0. The compiler emits ordinary assignments and SetProperty
 state overrides, validates both enum values, and never fills an omitted base
 value. The application must supply UI >=5.3.0 when using this property. The
-minimum compilation pair is CLI 5.2.0 / document 0.15.0; projects with a direct
-document dependency must select its new minor to use the property themselves. No Core change or separate runtime is required
-for compiled skins. See [outline spacing](../../ui-document/docs/text-components.md#optional-outline-spacing).
+minimum compilation pair is CLI 5.2.0 / document 0.15.0. The CLI supplies
+its own document dependency. Compiled skins run directly through UI. See [outline spacing](../../ui-document/docs/text-components.md#optional-outline-spacing).
 
 A state flow replaces the complete run array. `<textFlow.disabled />` clears
 content, while an omitted state flow inherits it. Generated native SetProperty
@@ -55,3 +54,21 @@ See the [shared authoring contract](../../ui-document/docs/text-components.md)
 and [native RichLabel](../../ui/docs/rich-label.md). Existing apps that do not
 use the new tags need no UI/Core upgrade just to update the CLI. Editor adoption
 is separate; an old Editor does not acquire new authoring controls from a CLI upgrade.
+
+## EffectLabel
+
+Use the [KUI example and field rules](../../ui-document/docs/text-components.md#effectlabel)
+with ui-document 0.16 and UI 5.4 or later. The CLI expands font roles
+and resolves palette references in the default properties and state lists.
+Only the component ID becomes a skin part. For `id="title"`, use
+`declare title: EffectLabel;` on the host and import the type from `@kurot/ui`.
+
+The generated module constructs `new EffectLabel()` and assigns ordinary
+arrays of `{ offset, color }`. Omission emits no assignment. Empty
+`<gradientStops />` or `<gradientStops.disabled />` emits `undefined` for
+the native property. State changes use `SetProperty` and restore the previous
+value on exit. The generated skin needs neither ui-document nor ui-runtime.
+
+The compiler rejects malformed stops, non-color uses of palette tokens,
+unknown font roles and unsupported text fields. An invalid rebuild retains
+the last successful skin module and part declarations.

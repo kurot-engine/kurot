@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/ui",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "symbols": [
     {
       "name": "AddItems",
@@ -7427,6 +7427,886 @@
         {
           "name": "willTrigger",
           "file": "EditableText-class/willTrigger-method.md",
+          "protected": false,
+          "inherited": true
+        }
+      ]
+    },
+    {
+      "name": "EffectColorStop",
+      "kind": "Interface",
+      "file": "EffectColorStop-interface.md",
+      "topic": "components",
+      "members": [
+        {
+          "name": "color",
+          "file": "EffectColorStop-interface/color-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "offset",
+          "file": "EffectColorStop-interface/offset-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "EffectLabel",
+      "kind": "Class",
+      "file": "EffectLabel-class.md",
+      "topic": "components",
+      "members": [
+        {
+          "name": "constructor",
+          "file": "EffectLabel-class/constructor-constructor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "isRenderGroup",
+          "file": "EffectLabel-class/isRenderGroup-property.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skinNameExplicitlySet",
+          "file": "EffectLabel-class/skinNameExplicitlySet-property.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "ui",
+          "file": "EffectLabel-class/ui-property.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "static defaultTouchEnabled",
+          "file": "EffectLabel-class/static-defaultTouchEnabled-property.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "alpha",
+          "file": "EffectLabel-class/alpha-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "anchorOffsetX",
+          "file": "EffectLabel-class/anchorOffsetX-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "anchorOffsetY",
+          "file": "EffectLabel-class/anchorOffsetY-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "blendMode",
+          "file": "EffectLabel-class/blendMode-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "bottom",
+          "file": "EffectLabel-class/bottom-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "cacheAsBitmap",
+          "file": "EffectLabel-class/cacheAsBitmap-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "contentHeight",
+          "file": "EffectLabel-class/contentHeight-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "contentWidth",
+          "file": "EffectLabel-class/contentWidth-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "currentState",
+          "file": "EffectLabel-class/currentState-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "depth",
+          "file": "EffectLabel-class/depth-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "depthColor",
+          "file": "EffectLabel-class/depthColor-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "enabled",
+          "file": "EffectLabel-class/enabled-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "filters",
+          "file": "EffectLabel-class/filters-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "flipX",
+          "file": "EffectLabel-class/flipX-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "flipY",
+          "file": "EffectLabel-class/flipY-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "fontFamily",
+          "file": "EffectLabel-class/fontFamily-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "fontWeight",
+          "file": "EffectLabel-class/fontWeight-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "glow",
+          "file": "EffectLabel-class/glow-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "glowAlpha",
+          "file": "EffectLabel-class/glowAlpha-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "glowColor",
+          "file": "EffectLabel-class/glowColor-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "gradientStops",
+          "file": "EffectLabel-class/gradientStops-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "graphics",
+          "file": "EffectLabel-class/graphics-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "height",
+          "file": "EffectLabel-class/height-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "horizontalCenter",
+          "file": "EffectLabel-class/horizontalCenter-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "hostComponentKey",
+          "file": "EffectLabel-class/hostComponentKey-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "includeInLayout",
+          "file": "EffectLabel-class/includeInLayout-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "isCachedAsTexture",
+          "file": "EffectLabel-class/isCachedAsTexture-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "left",
+          "file": "EffectLabel-class/left-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "letterSpacing",
+          "file": "EffectLabel-class/letterSpacing-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "mask",
+          "file": "EffectLabel-class/mask-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "matrix",
+          "file": "EffectLabel-class/matrix-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "maxHeight",
+          "file": "EffectLabel-class/maxHeight-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "maxWidth",
+          "file": "EffectLabel-class/maxWidth-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "measuredHeight",
+          "file": "EffectLabel-class/measuredHeight-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "measuredWidth",
+          "file": "EffectLabel-class/measuredWidth-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "minFontSize",
+          "file": "EffectLabel-class/minFontSize-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "minHeight",
+          "file": "EffectLabel-class/minHeight-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "minWidth",
+          "file": "EffectLabel-class/minWidth-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "name",
+          "file": "EffectLabel-class/name-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "numChildren",
+          "file": "EffectLabel-class/numChildren-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "numElements",
+          "file": "EffectLabel-class/numElements-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "parent",
+          "file": "EffectLabel-class/parent-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "percentHeight",
+          "file": "EffectLabel-class/percentHeight-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "percentWidth",
+          "file": "EffectLabel-class/percentWidth-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "renderedSize",
+          "file": "EffectLabel-class/renderedSize-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "right",
+          "file": "EffectLabel-class/right-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "rotation",
+          "file": "EffectLabel-class/rotation-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "scaleX",
+          "file": "EffectLabel-class/scaleX-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "scaleY",
+          "file": "EffectLabel-class/scaleY-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "scrollH",
+          "file": "EffectLabel-class/scrollH-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "scrollRect",
+          "file": "EffectLabel-class/scrollRect-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "scrollV",
+          "file": "EffectLabel-class/scrollV-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "size",
+          "file": "EffectLabel-class/size-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "skewX",
+          "file": "EffectLabel-class/skewX-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skewY",
+          "file": "EffectLabel-class/skewY-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skin",
+          "file": "EffectLabel-class/skin-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skinName",
+          "file": "EffectLabel-class/skinName-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skinParts",
+          "file": "EffectLabel-class/skinParts-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "skinReady",
+          "file": "EffectLabel-class/skinReady-accessor.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "sortableChildren",
+          "file": "EffectLabel-class/sortableChildren-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "stage",
+          "file": "EffectLabel-class/stage-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "stroke",
+          "file": "EffectLabel-class/stroke-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "strokeColor",
+          "file": "EffectLabel-class/strokeColor-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "text",
+          "file": "EffectLabel-class/text-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textAlign",
+          "file": "EffectLabel-class/textAlign-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textColor",
+          "file": "EffectLabel-class/textColor-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textFit",
+          "file": "EffectLabel-class/textFit-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "textFitOverflow",
+          "file": "EffectLabel-class/textFitOverflow-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "tint",
+          "file": "EffectLabel-class/tint-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "top",
+          "file": "EffectLabel-class/top-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "touchChildren",
+          "file": "EffectLabel-class/touchChildren-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "touchEnabled",
+          "file": "EffectLabel-class/touchEnabled-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "verticalAlign",
+          "file": "EffectLabel-class/verticalAlign-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "verticalCenter",
+          "file": "EffectLabel-class/verticalCenter-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "visible",
+          "file": "EffectLabel-class/visible-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "width",
+          "file": "EffectLabel-class/width-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "x",
+          "file": "EffectLabel-class/x-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "y",
+          "file": "EffectLabel-class/y-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "zIndex",
+          "file": "EffectLabel-class/zIndex-accessor.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "addChild",
+          "file": "EffectLabel-class/addChild-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "addChildAt",
+          "file": "EffectLabel-class/addChildAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "addEventListener",
+          "file": "EffectLabel-class/addEventListener-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "cacheAsTexture",
+          "file": "EffectLabel-class/cacheAsTexture-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "childAdded",
+          "file": "EffectLabel-class/childAdded-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "childRemoved",
+          "file": "EffectLabel-class/childRemoved-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "childrenCreated",
+          "file": "EffectLabel-class/childrenCreated-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "commitProperties",
+          "file": "EffectLabel-class/commitProperties-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "contains",
+          "file": "EffectLabel-class/contains-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "createChildren",
+          "file": "EffectLabel-class/createChildren-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "dispatchEvent",
+          "file": "EffectLabel-class/dispatchEvent-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "dispatchEventWith",
+          "file": "EffectLabel-class/dispatchEventWith-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "dispose",
+          "file": "EffectLabel-class/dispose-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "getBounds",
+          "file": "EffectLabel-class/getBounds-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getChildAt",
+          "file": "EffectLabel-class/getChildAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getChildByName",
+          "file": "EffectLabel-class/getChildByName-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getChildIndex",
+          "file": "EffectLabel-class/getChildIndex-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getCurrentState",
+          "file": "EffectLabel-class/getCurrentState-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "getElementAt",
+          "file": "EffectLabel-class/getElementAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getLayoutBounds",
+          "file": "EffectLabel-class/getLayoutBounds-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getPreferredBounds",
+          "file": "EffectLabel-class/getPreferredBounds-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getSkinPartValidator",
+          "file": "EffectLabel-class/getSkinPartValidator-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "getTransformedBounds",
+          "file": "EffectLabel-class/getTransformedBounds-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "getVirtualElementAt",
+          "file": "EffectLabel-class/getVirtualElementAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "globalToLocal",
+          "file": "EffectLabel-class/globalToLocal-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "hasEventListener",
+          "file": "EffectLabel-class/hasEventListener-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "hitTestPoint",
+          "file": "EffectLabel-class/hitTestPoint-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "invalidateDisplayList",
+          "file": "EffectLabel-class/invalidateDisplayList-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "invalidateProperties",
+          "file": "EffectLabel-class/invalidateProperties-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "invalidateSize",
+          "file": "EffectLabel-class/invalidateSize-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "invalidateState",
+          "file": "EffectLabel-class/invalidateState-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "localToGlobal",
+          "file": "EffectLabel-class/localToGlobal-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "measure",
+          "file": "EffectLabel-class/measure-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "notifyListener",
+          "file": "EffectLabel-class/notifyListener-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "once",
+          "file": "EffectLabel-class/once-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "onSkinReady",
+          "file": "EffectLabel-class/onSkinReady-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "onSkinRemoved",
+          "file": "EffectLabel-class/onSkinRemoved-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "removeChild",
+          "file": "EffectLabel-class/removeChild-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "removeChildAt",
+          "file": "EffectLabel-class/removeChildAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "removeChildren",
+          "file": "EffectLabel-class/removeChildren-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "removeEventListener",
+          "file": "EffectLabel-class/removeEventListener-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "setChildIndex",
+          "file": "EffectLabel-class/setChildIndex-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "setContentSize",
+          "file": "EffectLabel-class/setContentSize-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "setLayoutBoundsPosition",
+          "file": "EffectLabel-class/setLayoutBoundsPosition-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "setLayoutBoundsSize",
+          "file": "EffectLabel-class/setLayoutBoundsSize-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "setMeasuredSize",
+          "file": "EffectLabel-class/setMeasuredSize-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "setSkin",
+          "file": "EffectLabel-class/setSkin-method.md",
+          "protected": true,
+          "inherited": true
+        },
+        {
+          "name": "setVirtualElementIndicesInView",
+          "file": "EffectLabel-class/setVirtualElementIndicesInView-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "sortChildren",
+          "file": "EffectLabel-class/sortChildren-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "swapChildren",
+          "file": "EffectLabel-class/swapChildren-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "swapChildrenAt",
+          "file": "EffectLabel-class/swapChildrenAt-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "updateCacheTexture",
+          "file": "EffectLabel-class/updateCacheTexture-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "updateDisplayList",
+          "file": "EffectLabel-class/updateDisplayList-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "validateDisplayList",
+          "file": "EffectLabel-class/validateDisplayList-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "validateNow",
+          "file": "EffectLabel-class/validateNow-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "validateProperties",
+          "file": "EffectLabel-class/validateProperties-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "validateSize",
+          "file": "EffectLabel-class/validateSize-method.md",
+          "protected": false,
+          "inherited": true
+        },
+        {
+          "name": "willTrigger",
+          "file": "EffectLabel-class/willTrigger-method.md",
           "protected": false,
           "inherited": true
         }

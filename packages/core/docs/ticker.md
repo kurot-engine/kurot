@@ -37,9 +37,20 @@ owner unregisters them. Removing a display node does not unregister a callback.
 
 ## Scheduling
 
+With the default pause policy, Core 3.7.1 schedules normal draws and
+`ENTER_FRAME` by elapsed time at the requested rate, capped at 60 FPS.
+For example, a 120 Hz host normally delivers two animation callbacks per
+scheduled frame at 60 FPS and four at 30 FPS. Fractional intervals carry
+forward. After a long stall the ticker delivers one frame and drops missed
+frames. A rate change, restart or return from pause starts a fresh interval.
+The optional continuous clock has its own catch-up behavior below.
+
+- `startTick` callbacks still run on every active host update in pause mode.
+- A callback returning `true` or an explicit render request may draw between
+  scheduled frames without dispatching an extra `ENTER_FRAME`.
+- `update(true)` forces a full frame in active pause mode and starts a new interval.
 - Timestamps are absolute milliseconds from getTimer(), not elapsed deltas.
   The optional continuous mode described below uses logical engine time.
-- Returning true requests rendering; it does not change the configured frame rate.
 - Registering a callback does not start requestAnimationFrame by itself.
 - Each update uses a callback snapshot. Adds/removals during dispatch affect
   the next snapshot; a removed callback already in the snapshot can still run.
