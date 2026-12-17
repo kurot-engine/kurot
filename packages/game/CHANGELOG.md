@@ -6,7 +6,7 @@ All notable changes to `@kurot/game` are documented here.
 
 ## 3.3.0 — 2026-12-17
 
-- Read the native MovieClip v1 clip and region tables directly. The new `MovieClipDataFactory.atlas` getter exposes the borrowed descriptor. The legacy `mcDataSet` view is created on first access.
+- Read `clips` and `regions` directly from Kurot MovieClip descriptors. The new `MovieClipDataFactory.atlas` getter exposes the borrowed descriptor. The legacy `mcDataSet` view is created on first access.
 - Export native MovieClip types and `DefaultMovieClipTextureParser`. Existing parser imports, legacy `mc/res` data and the Core peer dependency remain supported.
 
 ## 3.2.0 — 2026-12-07

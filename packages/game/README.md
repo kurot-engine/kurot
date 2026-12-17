@@ -158,11 +158,11 @@ clip.play(-1);
 
 `data.frameRate` is timing metadata for your external scheduler. `MovieClipData.addFrame()` is the lower-level API used by resource adapters or dynamically assembled animations.
 
-### Kurot MovieClip v1
+### Kurot MovieClip
 
-For a descriptor with `format === 'kurot.movieclip'` and `version === 1`,
-use `MovieClipDataFactory.fromPages(descriptor, textures)` with borrowed
-textures in descriptor order, or acquire them through the resource owner.
+For a [`MovieClipAtlas` descriptor](docs/api/MovieClipAtlas-interface.md),
+pass borrowed textures in page order to `MovieClipDataFactory.fromPages(descriptor, textures)`
+or acquire them through the resource owner with `loadPages`.
 
 ```ts
 import { MovieClip, MovieClipDataFactory } from '@kurot/game';

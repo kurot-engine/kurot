@@ -81,10 +81,10 @@ src/kurot/
 
 ### MovieClip / MovieClipData / MovieClipDataFactory
 
-- `MovieClipDataFactory.fromPages(atlas, textures)` reads Kurot MovieClip
-  v1 `clips` and `regions` directly. The `atlas` getter returns the borrowed
-  descriptor. The legacy `mcDataSet` getter creates a compatibility view on
-  first access. Use the constructor for old single-page `mc/res` files.
+- `MovieClipDataFactory.fromPages(atlas, textures)` reads `clips` and `regions`
+  directly from Kurot MovieClip descriptors. The `atlas` getter returns the
+  borrowed descriptor. The legacy `mcDataSet` getter creates a compatibility
+  view on first access. Use the constructor for old single-page `mc/res` files.
 - **Internal frame indices are 0-based and public `currentFrame` is 1-based.**
   Hand-built `MovieClipData.setFrameLabel()` and `setFrameEvent()` calls take
   0-based indices. Both native and legacy JSON use 1-based frame numbers.
