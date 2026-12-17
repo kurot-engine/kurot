@@ -27,7 +27,9 @@ format changes are documented explicitly in each release.
 
 ## 5.2.0 — 2026-11-11
 
-Source release prepared; npm publication and artifact verification are pending.
+[Published on npm](https://www.npmjs.com/package/@kurot/cli/v/5.2.0). The archive passed SHA-512
+verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+byte for byte.
 
 Validation: 229 package tests pass with the matching candidate dependencies; Editor save/state/history browser coverage and Canvas/WebGL parity at 1x/2x also pass.
 
@@ -183,8 +185,8 @@ verified on 2026-11-04. All 277 archived files match the locally prepared releas
 - Keep ui-document ^0.13.0 and the existing 0.13.2 lock. KUI XML, resource and
   generated Skin factory formats are unchanged; CLI adds no Core/UI dependency.
 - Core and ui-document require no release. Existing CLI 3 ranges/pins require
-  deliberate adoption of this major. CLI starters, engine example dependencies
-  and external Templates remain unchanged pending publication.
+  deliberate adoption of this major. Release preparation left CLI starters, engine
+  examples and external Templates unchanged.
 
 ### Verification
 
@@ -377,7 +379,7 @@ Published on npm; registry version, downloaded archive and integrity verified on
 
 - MilfMaster enables versioning using a committed pnpm patch to its installed
   registry CLI 3.6.0. The patch carries the release feature without upgrading
-  runtime SDKs or depending on another checkout. No npm publication is claimed.
+  runtime SDKs or depending on another checkout. The patch is local to the game.
 
 ### Verification — 2026-10-27
 

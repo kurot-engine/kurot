@@ -101,12 +101,12 @@ Strict source checking uses the game template's skipLibCheck=true.
 
 The initial full declaration check with published CLI 3.6.0 reproduced TS2610:
 generated ScoreHUD.skinParts was a property over Component's accessor. The
-unreleased generator repair is recorded below. The API tool's independent 19
+generator fix shipped in CLI 3.6.1. The API tool's independent 19
 JSDoc samples use skipLibCheck=false and are separate from this generated
 project case.
 Browser behavior for the recipe must be verified in a host game's startup flow.
 
-## CLI declaration fix — 2026-10-18 (unreleased)
+## CLI declaration fix — 2026-10-18 (CLI 3.6.1)
 
 The CLI generator now narrows host skinParts through a getter signature. The
 compiler-based regression first reproduced TS2610 for four host discovery paths:
@@ -120,22 +120,22 @@ The original complete ScoreHUD recipe is also rebuilt with the corrected CLI
 checkout against the downloaded published Core 2.5.5/UI 3.6.1 packages. Both
 development and release output pass `tsc --noEmit --skipLibCheck false`, with
 the generated namespace, theme mapping and typed parts retained. No Core/UI
-implementation or package/dependency/lock change is made; published CLI 3.6.0
-still has the original defect until a later release includes this fix.
+implementation or dependency change was needed. See the
+[CLI 3.6.1 publication checks](#cli-publication-and-studio-adoption--2026-10-18).
 
 CLI build passes, and `pnpm --dir packages/cli test --maxWorkers=1` passes all
 23 files / 114 tests. Initial sandbox execution blocked seven local-server
 tests; with localhost access, parallel execution passed 112/114 but two watcher
 tests timed out. The serial run retains their original assertions/timeouts and
 passes the whole suite. All 278 protected Core/UI source and package-manifest/
-lock snapshots remain unchanged. `git diff --check` passes; nothing is published.
+lock snapshots remain unchanged. `git diff --check` passes.
 
 ## UI 3.6.2 / CLI 3.6.1 preparation — 2026-10-18
 
 Only UI and CLI package versions change, to 3.6.2 and 3.6.1. All dependency
-declarations/locks and Core/UI implementation sources remain unchanged. Earlier
-unreleased checks above describe the preceding snapshot. Neither version had
-been published at preparation time; the follow-up below records later checks. See [dependency impact](../../CHANGELOG.md#ui-authoring-and-cli-declaration-patches--2026-10-18).
+declarations/locks and Core/UI implementation sources remain unchanged.
+The [publication record](../../CHANGELOG.md#ui-authoring-and-cli-declaration-patches--2026-10-18)
+covers both releases and their dependency impact.
 
 - UI/CLI builds pass. UI passes 38 files / 371 tests; CLI passes 23 files /
   114 tests with maxWorkers=1 and localhost test access, without changing any

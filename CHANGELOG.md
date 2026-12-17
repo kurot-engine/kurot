@@ -5,6 +5,34 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Verify SDK publication records
+
+- All nine SDK manifests match npm `latest`. The seven packages checked alongside
+  [UI document and runtime](#2026-12-18--verify-ui-document-and-runtime-publications)
+  are Core 3.7.0, UI 5.3.0, Game 3.3.0, CLI 5.4.0, Atlas 0.7.0,
+  DragonBones 0.2.0 and bitmap-font 0.1.0.
+- Verified registry SHA-512, package identities and dependency declarations
+  for 64 current and historical archives. Clean builds reproduced the following
+  npm archives byte for byte.
+
+| Package | Versions | Source commits in version order |
+| --- | --- | --- |
+| Core | 3.4.0, 3.5.1, 3.5.2, 3.6.0 | `8471da356`, `3daa1d454`, `558802c6e`, `a6c488ba5` |
+| UI | 5.1.3, 5.1.4, 5.2.1, 5.2.2, 5.3.0 | `cc469f259`, `d29324bc6`, `f3b44208c`, `697752949`, `a6c488ba5` |
+| CLI | 5.2.0 | `3745afe3a` |
+
+- Core 3.5.1 lists the earlier `f53b8dd28` in npm `gitHead`. Repacking
+  `3daa1d454` reproduced the complete download. For bitmap-font 0.1.0,
+  `gitHead` points to `efef7c9be`, before the package was added. Rebuilding
+  `46e2bcccd` matched 33 of 35 files. Only README.md and docs/ai-context.md
+  differed. All runtime files and declarations matched.
+- The [Scroller fix](packages/ui/CHANGELOG.md#515--2026-11-09) prepared for
+  UI 5.1.5 first shipped in UI 5.2.0. npm has no separate 5.1.5 release.
+- Core, UI, Game, CLI and bitmap-font built on Node 22 and passed 2,277 tests.
+  Both packed CLI starters built in development and release modes. All 22 API
+  examples compiled against both built and packaged declarations. This update
+  leaves published packages and Git tags unchanged.
+
 ## 2026-12-18 — Verify UI document and runtime publications
 
 - [@kurot/ui-document 0.15.0](https://www.npmjs.com/package/@kurot/ui-document/v/0.15.0)
@@ -98,8 +126,8 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   The smoke run had no machine-specific performance threshold. Repeat packing
   produced identical bytes. Physical phone performance remains unverified.
 - Exercise the local archive in an isolated Hackers copy. Leave existing
-  applications, templates and SDK versions unchanged. No registry publication
-  or release tag is recorded for this preparation.
+  applications, templates and SDK versions unchanged. Core 3.7.0 shipped on
+  [December 7](#2026-12-07--publish-native-astc-support).
 
 ## 2026-11-11 — Examples and Templates adopt Core 3.6.0 / UI 5.3.0 / CLI 5.2.0
 
@@ -163,9 +191,9 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   Eleven Chromium checks cover Editor save/state/history/native preview and
   compiled-game/runtime/Editor parity: 54 state drawings match in Canvas and
   WebGL 1/2 at 1x/2x. Editor type checking and repository diff checks pass.
-- The release plan put ui-document 0.15.0 first so CLI 5.2.0 and ui-runtime
-  0.14.0 could resolve the new document dependency from npm. See the
-  [document and runtime verification](#2026-12-18--verify-ui-document-and-runtime-publications).
+- npm published ui-document 0.15.0 first, followed by CLI 5.2.0 and
+  ui-runtime 0.14.0. See the [CLI release notes](packages/cli/CHANGELOG.md#520--2026-11-11)
+  and [document and runtime verification](#2026-12-18--verify-ui-document-and-runtime-publications).
 
 ## 2026-11-11 — Core 3.6.0 / UI 5.3.0 release preparation
 
@@ -196,9 +224,8 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   clipping and stable layout. Strict new-test compilation, API coverage and
   22 API examples pass. The actual packed CLI builds both templates in
   development and release modes against public SDK dependencies.
-- Publish Core 3.6.0 before UI 5.3.0. This records tested source preparation;
-  npm publication, downloaded-artifact verification and release tags follow
-  separately after publication.
+- Core 3.6.0 and UI 5.3.0 shipped in that order on November 11.
+  [Archive verification](#2026-12-18--verify-sdk-publication-records) confirmed both builds.
 
 ## 2026-11-11 — Examples and Templates adopt Core 3.5.2 / UI 5.2.3
 
@@ -253,11 +280,11 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
 - Update the UI manifest, README, context/architecture versions, package map and
   generated API references. Core peer `^3.2.1` remains unchanged. ui-runtime's
   `^5.0.0` ranges accept the patch and need no release; CLI starters use `latest`.
-  Existing examples/application locks may adopt it after publication; exact pins
-  need an explicit update. Other SDK versions and consumer locks are unchanged.
+  Existing examples and applications with compatible ranges can update their
+  locks. Exact pins need an explicit update.
 - The implementation passes all 668 UI unit tests and 52 Chromium cases,
   including skin-bound ProgressBar pixel checks in Canvas and WebGL 1/2.
-  This records source preparation; npm publication is verified separately.
+  See the [published artifact checks](#2026-11-11--ui-523-published-and-verified).
 
 ## 2026-11-10 — Examples and Templates adopt Core 3.5.1
 
@@ -307,8 +334,7 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   Two Core cases require an external MP3 fixture and remain skipped. Strict
   fixture checks, API completeness and all 22 built-declaration examples pass;
   unrelated in-progress UI changes are excluded from this release source.
-- This records source preparation. npm publication, downloaded-archive integrity
-  verification and the annotated release tag follow publication.
+- [Core 3.5.2](packages/core/CHANGELOG.md#352--2026-11-11) shipped on November 11.
 
 ## 2026-11-10 — Core 3.5.1 release preparation
 
@@ -338,8 +364,8 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   3.5.1 archive passes 30 GPU cache/sampler browser cases; all 22 API examples
   compile against built and packed declarations. Packed metadata, runtime
   engineVersion and 2,636 shipped API files agree on Core 3.5.1.
-- This records source preparation. npm publication, downloaded-archive integrity
-  verification and the annotated release tag follow publication.
+- [Core 3.5.1](packages/core/CHANGELOG.md#351--2026-11-10) shipped on November 10.
+  See the [source comparison](#2026-12-18--verify-sdk-publication-records) for the registry commit discrepancy.
 
 ## 2026-11-10 — Examples and Templates adopt Core 3.5.0 / UI 5.2.2
 
@@ -409,8 +435,7 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
 - After the 3.5.0 bump, a clean Core build and all 1,185 tests passed again.
   API completeness and all 22 examples passed against both built declarations
   and extracted packages; the Core archive includes 2,636 generated API files.
-- This records source preparation. npm publication, downloaded-artifact integrity
-  verification and the annotated release tag follow publication.
+- See the [published artifact and tag](#2026-11-10--core-350-published-and-verified).
 
 ## 2026-11-10 — Core 3.4.0 release preparation
 
@@ -443,8 +468,7 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   actual mobile OS freezing or notification delivery. API completeness and all
   22 built/packed examples pass. Both packed CLI templates already passed their
   development/release builds for this feature; git diff whitespace checks pass.
-- This records source preparation. npm publication, downloaded-artifact integrity
-  verification and the annotated release tag follow publication.
+- [Core 3.4.0](packages/core/CHANGELOG.md#340--2026-11-10) shipped on November 10.
 
 ## 2026-11-10 — UI 5.2.2 release preparation
 
@@ -468,8 +492,7 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
   Core/UI source. Both packed CLI templates build in development/release modes;
   all 22 API examples compile against built and packed declarations. API references
   and current package documentation identify UI 5.2.2.
-- This records source preparation. npm publication and its annotated tag follow
-  verification of the published archive.
+- [UI 5.2.2](packages/ui/CHANGELOG.md#522--2026-11-10) shipped on November 10.
 
 ## 2026-11-09 — Game example and Templates adopt UI 5.2.1
 
@@ -510,8 +533,7 @@ Atlas passed 57 tests and the native encoder round trip. Core passed 1195 tests 
 - All 91 ui-runtime tests pass with both its accepted Core/UI 3.0.0/5.0.0 lock
   and the local Core/UI source. Regression fixtures pass strict TypeScript;
   all six API tooling tests and 22 built/packed API example checks pass.
-  This records source preparation; npm publication and annotated tags follow
-  verification of the published archive.
+- [UI 5.2.1](packages/ui/CHANGELOG.md#521--2026-11-09) shipped on November 9.
 
 ## 2026-11-09 — Examples and Templates adopt Core 3.3.0 / UI 5.2.0 / CLI 5.1.2
 
@@ -573,9 +595,9 @@ Verified registry SHA-512 integrity:
   and the CLI game template's adoption of that adapter. See the package release
   notes for [Core](packages/core/CHANGELOG.md#330--2026-11-09),
   [UI](packages/ui/CHANGELOG.md#520--2026-11-09) and
-  [CLI](packages/cli/CHANGELOG.md#512--2026-11-09). Publish in that order so new
-  scaffolds resolve the complete runtime capability. This records preparation,
-  not npm publication; annotated tags follow registry artifact verification.
+  [CLI](packages/cli/CHANGELOG.md#512--2026-11-09). The packages
+  [shipped in that order](#2026-11-09--core-330-ui-520-and-cli-512-published-and-verified)
+  so new scaffolds resolve the complete runtime capability.
 - UI keeps its Core peer at `^3.2.1` and its accepted development lock. Complete
   cold frame, manifest URL and pending group sharing requires Core 3.3.0 plus
   UI 5.2.0; basic named/URL loading remains compatible with older supported Core.
@@ -603,11 +625,11 @@ Verified registry SHA-512 integrity:
 - Prepare only `@kurot/ui` for the [Scroller fix](packages/ui/CHANGELOG.md#515--2026-11-09).
   The original touch end reaches outer gesture listeners once, while scrolling
   cancels item and button activation. Core's global tap rules are unchanged.
-- The Core peer remains `^3.2.1`. The ui-runtime peer and development range
-  (`^5.0.0`), CLI game template (`latest`), game example (`^5.1.4`) and
-  Kurot-Skia (`~5.1.2`) accept the patch. Applications pinned to 5.1.4,
-  including SAO, must update their dependency and lock to adopt it after
-  publication.
+- The Scroller fix first shipped in [UI 5.2.0](packages/ui/CHANGELOG.md#520--2026-11-09).
+  npm has no separate 5.1.5 release. The Core peer remains `^3.2.1`.
+  The ui-runtime range `^5.0.0` and game example range `^5.1.4` accept 5.2.0.
+  SAO's exact 5.1.4 pin and Kurot-Skia's `~5.1.2` range require explicit
+  dependency and lock updates to receive the fix.
 - UI builds on Node 22; all 607 unit and 42 Chromium tests pass. The ten
   Scroller regression cases cover original event identity and coordinates,
   successive drags, cancellation, multiple fingers, nesting and rebound.
@@ -649,7 +671,7 @@ Verified registry SHA-512 integrity:
 - The Core peer stays at `^3.2.1`. The ui-runtime peer and development ranges
   (`^5.0.0`), CLI game template (`latest`) and game example (`^5.1.2`)
   accept this patch. Applications pinned to an earlier patch, including SAO
-  at 5.1.3, must update their declaration and lock to adopt it after publication.
+  at 5.1.3, must update their declaration and lock to adopt 5.1.4.
 - The UI build, all 599 unit tests and all 42 Chromium tests passed on Node 22.
   All 22 shared API examples compile against both built and packed declarations.
 
@@ -658,10 +680,10 @@ Verified registry SHA-512 integrity:
 - Prepare `@kurot/ui` for the [RadioButton skin fix](packages/ui/CHANGELOG.md#513--2026-11-09).
   Selecting another radio or clearing the group now restores the old radio's
   idle skin. No changes to public APIs, KUI skins or the Core `^3.2.1` peer.
-- Only UI needs publication. The ui-runtime peer and development range
+- Only UI shipped this patch. The ui-runtime peer and development range
   (`^5.0.0`), the CLI game template (`latest`) and the game example
   (`^5.1.2`) accept the patch. Applications pinned to 5.1.2, including SAO,
-  must update their dependency and lock after publication to receive the fix.
+  must update their dependency and lock to receive the fix in 5.1.3.
 - The UI build, all 594 unit tests and 42 browser tests passed on Node 22.
   The generated reference has no missing exports or members; all 22 shared API
   examples compile against both built and packed declarations.
@@ -724,7 +746,7 @@ Verified registry SHA-512 integrity:
 - Downloaded and verified the registry SHA-512 for CLI 4.1.3, Atlas 0.1.1, Core 3.2.3, Game 3.0.1 and ui-runtime 0.13.0. Clean builds of the release source reproduced all five npm archives byte for byte.
 - The npm metadata records the earlier `gitHead` (`433a376a`). Use the annotated tags `@kurot/cli@4.1.3`, `@kurot/atlas@0.1.1`, `@kurot/core@3.2.3`, `@kurot/game@3.0.1` and `@kurot/ui-runtime@0.13.0` at `57e3f50a` for the matching source. Repository publication markers are updated separately from immutable package contents.
 - Prepare CLI 5.0.0 only. Its Node minimum moves from 20 to 22.12.0. CLI and generated projects declare this requirement, and the repository and templates select Node 22 via `.nvmrc`. A CLI 4.x range or exact lock does not adopt 5.x automatically. Configs, KUI and browser SDK contracts are unchanged; application adoption is separate.
-- CI builds and tests all nine packages on the Node 22 line, exercises the packed CLI on both the current 22.x and 22.12.0, and checks Core/UI in Chromium. CLI 5.0.0 was unpublished at the time of preparation.
+- CI builds and tests all nine packages on the Node 22 line, exercises the packed CLI on both the current 22.x and 22.12.0, and checks Core/UI in Chromium. See the [CLI 5.0.0 publication](#2026-11-08--cli-500-published-and-verified).
 
 ## 2026-11-08 — SDK review fixes prepared for publication
 
@@ -732,7 +754,10 @@ Verified registry SHA-512 integrity:
 - Core 3.2.3 also fixes a one-sample overrun at the end of finite Web Audio loops, reproduced with a template MP3 and a deterministic PCM fixture.
 - Keep existing dependency and peer minima. UI changes only the multiline browser test. No UI, ui-document, DragonBones or bitmap-font release is needed. Existing application installations and locks are unchanged. In particular, Editor/Studio must explicitly select ui-runtime 0.13.0 and audit special-character ID lookups to adopt it.
 - All nine packages build and pass 2,555 package tests. Core passes 148 browser tests (including real MP3 loops), UI passes 42, and all six Linux visual checks pass. Core/UI benchmark smoke passes without a reference-machine regression gate.
-- Install all five candidate archives together under strict peers: Star Catcher builds for development and release and passes all three browser cases on each output. All 22 API examples typecheck against built declarations and packed packages. Publication was pending at the time of this preparation.
+- With all five candidates installed under strict peer checks, Star Catcher
+  passed three browser cases in both development and release builds. All 22
+  API examples typechecked against built declarations and packed packages.
+  See the [five published archives](#2026-11-08--verified-sdk-publication-and-cli-500-preparation).
 
 ## 2026-11-08 — Core 3.2.2 / UI 5.1.2 publication and application adoption
 
@@ -769,10 +794,11 @@ Verified registry SHA-512 integrity:
   space and shares horizontal italic protection across measurement, fitting and
   painting. Stable font frames, baselines and public signatures remain intact.
   Synchronize README/context/architecture indexes, runtime engineVersion and
-  generated API references. Publication is pending.
+  generated API references.
 - Keep UI's Core ^3.2.1 peer, compatible ^3.2.0 development range and registry
-  3.2.1 lock. Recommend Core 3.2.2 with UI 5.1.2 for both fixes; publish Core
-  first for that pairing, then UI. No unpublished registry resolution is added.
+  3.2.1 lock. Core 3.2.2 and UI 5.1.2
+  [shipped together](#2026-11-08--core-322--ui-512-publication-and-application-adoption)
+  to deliver both fixes.
 - Game/DragonBones Core ^3.0.0 and ui-runtime Core ^3.0.0 / UI ^5.0.0 peers
   accept these patches. Their SDK versions and supported minima stay unchanged;
   development lock adoption is optional. CLI's latest starters need no change;
@@ -786,7 +812,7 @@ Verified registry SHA-512 integrity:
   and coverage checks pass with no missing public entries; six documentation
   tooling tests and all 22 strict examples pass against both built and
   source-free packed declarations. Packed manifests and API metadata agree on
-  Core 3.2.2 / UI 5.1.2. No npm package is published by this preparation.
+  Core 3.2.2 / UI 5.1.2.
 
 ## 2026-11-07 — Mixed-height text row-scroll correction
 
@@ -800,8 +826,8 @@ Verified registry SHA-512 integrity:
 - Core build and strict fixtures pass; all 1,173 Core and 586 UI unit tests
   pass. All twelve real Chromium/WebKit scrolling cases pass on Canvas,
   WebGL 1/2 and 1x/2x targets, comparing scrolled text with standalone pixels.
-- Keep the correction in Core's Unreleased entry. No package version,
-  dependency, application code or publication is changed by this fix.
+- This correction shipped in [Core 3.2.2](#2026-11-08--core-322--ui-512-publication-and-application-adoption).
+  The original fix left dependencies and application code unchanged.
 
 ## 2026-11-07 — Examples and Templates adopt the text-alignment patches
 
@@ -853,12 +879,11 @@ Verified registry SHA-512 integrity:
   Label automatic sizing/textFit, preserved outline capture and RichLabel
   baseline/typewriter behavior. No public property or authored data format is
   removed. Tall fonts can measure higher or fit smaller inside fixed bounds.
-  Both source versions are release preparations; publication is pending.
-- UI requires Core ^3.2.1 for the new measurement contract. Publish Core first.
-  Preserve UI's compatible ^3.2.0 development declaration and published 3.2.0
-  lock for type compilation; behavior uses local and packed 3.2.1. Refresh that
-  registry development lock after Core publication without inventing an
-  unpublished registry resolution or committing a local package override.
+- UI requires Core ^3.2.1 for the new measurement contract. Preparation used
+  UI's compatible ^3.2.0 development declaration and published 3.2.0 lock for
+  type compilation, with local and packed 3.2.1 for behavior checks. The
+  [publication checks](#2026-11-07--core-321--ui-511-publication) covered
+  the refreshed registry lock. Core shipped before UI.
 - Game/DragonBones Core ^3.0.0 and ui-runtime Core ^3.0.0 / UI ^5.0.0 peers
   accept the patches. Their compatible development locks are optional adoption;
   no dependent SDK is bumped. ui-document/Atlas/bitmap-font are unaffected, and
@@ -918,8 +943,8 @@ Verified registry SHA-512 integrity:
 
 - Bump UI to 5.1.0 for code-created Backdrop and its required Core ^3.2.0 API.
   Synchronize package/root READMEs, architecture/context guides, the Backdrop
-  contract, agent version table and generated API references. Publication is
-  pending; native UI wording cleanup is included in this release.
+  contract, agent version table and generated API references. The
+  [published UI 5.1.0](#2026-11-07--ui-510-publication) includes the native UI wording cleanup.
 - Existing ui-runtime ^5.0.0 peers accept this UI minor. Keep other SDK versions
   and development locks unchanged. Examples/applications remain optional
   adoption; CLI's UI latest starter needs no dependency or CLI release.
@@ -934,7 +959,7 @@ Verified registry SHA-512 integrity:
   integrity; all 3,299 archive files match the tested release preparation.
   Synchronize repository publication markers; the immutable npm archive
   retains preparation wording. Published runtime output is unchanged here.
-- Add unreleased UI Backdrop with standard layout, pass-through input and an
+- Add UI Backdrop for [UI 5.1.0](#2026-11-07--ui-510-publication) with standard layout, pass-through input and an
   owned Core effect node. Follow UILayer resizing without new subscriptions;
   bypass default Skins and intrinsic-size feedback. No KUI/CLI/runtime or SAO
   modification, application dependency adoption or UI version bump is included.
@@ -952,8 +977,8 @@ Verified registry SHA-512 integrity:
 - Add a Core display-tree backdrop node with WebGL 1/2 GPU sampling, reuse of
   BlurFilter and pooled targets, plus a reusable Canvas approximation. Define
   ordered stacking, premultiplied alpha, transforms/clips, isolated parents and
-  explicit cache restrictions. Core source is bumped to 3.2.0; publication is pending.
-  UI Backdrop, SAO and application dependency adoption remain deferred.
+  explicit cache restrictions. [Core 3.2.0](#2026-11-07--core-32-publication-and-ui-backdrop)
+  shipped before UI Backdrop. This preparation left SAO and other applications unchanged.
 - Add a live Core backdrop-blur example and the integration guide. Validate
   twelve real Chromium backdrop cases across backends/densities and single-sample
   capture, 50 related browser cases, 1,057 Core tests and strict builds.
@@ -1027,7 +1052,7 @@ Verified registry SHA-512 integrity:
   compatibility exception in Core's CHANGELOG; no compatibility shim is added.
 - Synchronize runtime engineVersion, source manifest, current documentation,
   root package indexes and generated API references. Carry queued Core native
-  capability wording into this release. Publication remains pending.
+  capability wording into this release. See the [Core 3.1.0 verification](#2026-11-06--core-31-publication-verified).
 - Core's bitmap-font dependency is unchanged. UI/Game/DragonBones/ui-runtime and
   Spine retain accepted Core ^3.0.0 peer/development ranges; no consumer uses the
   removed base method. CLI and headless packages need no change. SDK/app locks,
@@ -1074,10 +1099,9 @@ Verified registry SHA-512 integrity:
 - Verify CLI 4.1.2 archive SHA-512 and all 285 files against the tested
   preparation. The compressed archive is byte-identical; confirm document
   dependency ^0.14.0 and callback-only Tween.call in the game starter.
-- Synchronize final CLI and root publication markers. No prepared SDK version
-  remains unpublished. Source description/comment cleanup for already published
-  Core/UI/Game/document stays queued for later patches; applications retain
-  their own dependency adoption schedules. No new version is bumped here.
+- Synchronize CLI and root publication markers. The release left further
+  wording cleanup for later patches and application adoption to each project.
+  This verification changed no versions.
 
 ## 2026-11-06 — Runtime 0.12 publication verified
 
@@ -1088,7 +1112,7 @@ Verified registry SHA-512 integrity:
 - Confirm peers Core ^3.0.0, UI ^5.0.0 and document ^0.14.0, package exports
   and shipped declarations. No dependency or lock changes are needed.
 - Synchronize repository README and runtime publication markers. CLI 4.1.2
-  remains prepared for publication; wording cleanup stays queued for later patches.
+  [completed the release](#2026-11-06--coordinated-release-publication-complete) later that day.
 
 ## 2026-11-06 — Native publications and runtime readiness
 
@@ -1103,8 +1127,8 @@ Verified registry SHA-512 integrity:
 - Correct ui-runtime's UI 5.0.0 lock integrity to the official published archive;
   keep Core ^3.0.0, UI ^5.0.0 and document ^0.14.0 peer/development ranges.
 - Runtime frozen installation, build and all 90 tests pass with official Core
-  3.0.0, UI 5.0.0 and document 0.14.0. ui-runtime 0.12.0 remains prepared for
-  publication; CLI 4.1.2 follows. No consumer application is upgraded here.
+  3.0.0, UI 5.0.0 and document 0.14.0. [Runtime 0.12.0](#2026-11-06--runtime-012-publication-verified)
+  shipped before CLI 4.1.2. No consumer application was upgraded here.
 
 ## 2026-11-06 — Native engine and UI descriptions
 
@@ -1113,9 +1137,9 @@ Verified registry SHA-512 integrity:
   metadata, current guides, agent context and API comments/references.
 - Keep explicit imported file-format support, parser names, migration docs,
   benchmark references, historical releases and third-party copyright/provenance.
-- Refresh descriptions in the pending UI/Game/CLI releases. Core 3.0.0 and
-  ui-document 0.14.0 are immutable published artifacts; their source wording
-  changes remain unreleased. No package version or dependency range changes.
+- Update UI/Game/CLI release descriptions in source. The published Core 3.0.0
+  and ui-document 0.14.0 archives retain their original wording. No package
+  version or dependency range changed during this edit.
 - Verification: 21 edited TypeScript files retain identical comment-free syntax
   and types. UI/Game/CLI/document builds pass; all 333 document tests pass.
   Generated API references have zero gaps; all 19 examples compile against
@@ -1132,22 +1156,22 @@ Verified registry SHA-512 integrity:
   immutable and retains the original preparation markers. Existing SDK Core 3
   lock integrities already match the registry; no dependency changes are needed.
 - UI 5.0.0, Game 3.0.0, DragonBones 0.2.0, ui-runtime 0.12.0, CLI 4.1.2 and
-  the four sibling Spine adapters remain prepared for publication. UI/Game/
-  DragonBones/Spine can follow Core; runtime follows UI, and CLI follows Core/Game.
+  the four sibling Spine adapters [followed Core](#2026-11-06--coordinated-release-publication-complete)
+  on November 6.
 
 ## 2026-11-06 — Core 3 coordinated release preparation
 
 - Prepare Core 3.0.0, UI 5.0.0, Game 3.0.0, DragonBones 0.2.0,
-  ui-runtime 0.12.0 and CLI 4.1.2. Publication remains pending.
+  ui-runtime 0.12.0 and CLI 4.1.2.
 - Require Core ^3.0.0 in UI/Game/DragonBones/ui-runtime; runtime also requires
   UI ^5.0.0. CLI keeps ui-document ^0.14.0 and no runtime Core/UI dependency.
 - Synchronize runtime Capabilities.engineVersion, source manifests, dependency
   tables, package READMEs, callback contracts and generated API references.
 - Prepare sibling Spine 4.0/4.1/4.2 adapters 0.3.0 and Spine 4.3 adapter 0.4.0
   for Core ^3.0.0 only; keep Spine runtime lines and rendering algorithms.
-- Publish Core first, then native consumers and Spine adapters; runtime follows
-  UI. Publish CLI after Core/Game so newly created game projects resolve the
-  matching callback APIs. External applications/Templates are not upgraded here.
+- Core shipped before the native consumers and Spine adapters. Runtime followed
+  UI, and CLI followed Core/Game so new projects resolve the matching callback
+  APIs. Application and template adoption was separate.
 
 - Validation: all six engine builds and 1,882 tests pass; DragonBones full
   typechecking passes. CLI's default parallel run hit a 5-second process-test
@@ -1244,7 +1268,7 @@ Verified registry SHA-512 integrity:
   Templates keep their manifests and locks until explicit post-publication adoption;
   projects using typed KUI host fields need UI >= 4.2.0 and CLI >= 4.1.1 within 4.x.
 - Synchronize package/root README, maintainer context, typed-list contracts and
-  generated API identity. These source versions are not npm publication records.
+  generated API identity. See [UI 4.2.0 and CLI 4.1.1 on npm](#2026-11-06--ui-420--cli-411-publication-verified).
 - Verification: both package builds, all 465 UI tests and all 208 CLI tests pass.
   API validation reports zero missing references and compiles all 19 examples
   against built declarations and source-free packages. Prepared UI/CLI archives
@@ -1298,10 +1322,9 @@ Verified registry SHA-512 integrity:
   2.8.0, UI's Core minimum ^2.5.2, semantic format 2 and unrelated SDKs unchanged.
 - CLI adopts document ^0.14.0; runtime adopts UI ^4.1.0/document ^0.14.0 and
   validates UI 4 materialization with one shared accepted Core instance.
-- Editor, SAO, examples and external Templates keep their existing source,
-  manifests and locks until publication and an explicit adoption task.
-- Publication order: UI/document independently, then CLI/runtime after their
-  respective prerequisites. Source version preparation is not npm publication.
+- Preparation left Editor, SAO, examples and external Templates unchanged.
+  UI and document could ship independently. CLI and runtime needed their
+  respective prerequisites on npm.
 - Verification: all four clean builds, 1,062 unit tests, 21 native text browser
   checks and 12 source-free packed browser cases pass. Packed development and
   release output covers Canvas/WebGL1/WebGL2 on Core 2.5.2 and 2.8.0, with one
@@ -1309,8 +1332,9 @@ Verified registry SHA-512 integrity:
   frozen offline installs and identical clean-build archives also pass.
 - CLI process/watch tests showed intermittent timeouts during verification;
   the final single-worker full run passes all 181 tests without timeout changes.
-  CLI/runtime locks record the prepared UI/document archive integrity; these
-  artifacts remain unpublished and are not registry publication verification.
+  CLI/runtime locks recorded the candidate UI/document archive integrity.
+  [Published archive checks](#2026-11-05--richlabel-typography-releases-published)
+  confirmed the same bytes for all four packages.
 
 ## 2026-11-04 — Examples and Templates adopt UI 4 / CLI 4
 
@@ -1352,16 +1376,15 @@ Verified registry SHA-512 integrity:
   cleanup in Component. Validate before installing KUI outputs and on source watch
   rebuilds; retain last good outputs and retry after corrected Skin input.
 - Synchronize manifests, current READMEs/guides, architecture/context/version tables
-  and generated UI references. These are local candidates for user publication.
+  and generated UI references.
 - Preserve Core peer/dev ^2.5.2 and UI's registry 2.5.3 lock; preserve CLI's
   ui-document ^0.13.0 and registry 0.13.2 lock. Move TypeScript to CLI's ordinary
   dependencies without changing its locked 5.9.3 version or unrelated tooling.
 - ui-runtime 0.10.0's UI ^3.4.0 peer excludes UI 4. Its adoption needs separate
   validation and release; no dependent SDK version/peer is silently changed.
   Existing application UI 3 / CLI 3 ranges and exact pins need explicit adoption.
-- Defer CLI starter files, engine example consumers and all external Templates
-  until publication, as requested. Publish UI 4 first, then CLI 4; consumers can
-  adopt both after registry verification.
+- Preparation left CLI starters, engine examples and external Templates
+  unchanged. Both packages [shipped on November 4](#2026-11-04--ui-400--cli-400-publication).
 - UI build/442 tests and CLI build/176 tests pass. Generated API checks report
   no missing entries; all 19 examples compile against built and source-free
   packed declarations. New UI tests also pass strict declaration checking.
@@ -1388,7 +1411,7 @@ Verified registry SHA-512 integrity:
 
 - Prepare the UILayer resize/listener-lifecycle fix as a compatible UI patch.
   Synchronize the manifest, package/root README, context/version table and
-  generated API references. This is a local candidate for user-managed publication.
+  generated API references. See [UI 3.7.1 publication](#2026-11-02--ui-371-publication).
 - Keep Core ^2.5.2 peer/dev requirements and the registry 2.5.3 development lock.
   ui-runtime's UI ^3.4.0 peer/dev ranges accept this patch; its older lock is
   optional adoption. No other SDK requires a compatibility change or release.
@@ -1439,7 +1462,7 @@ Verified registry SHA-512 integrity:
   explicit upload cleanup in Core, local UIContext/radio-group ownership in UI,
   and module Skin exports in CLI. Synchronize runtime engineVersion, package/root
   READMEs, current contracts, context/version tables and generated API references.
-  These are local release candidates; no npm publication is performed here.
+  See the [three published archives](#2026-11-01--core-280--ui-370--cli-390-publication).
 - Preserve every dependency range, peer minimum, installation and lock. UIContext
   works on the existing Core ^2.5.2 contract; only ImageBitmap adoption needs Core
   >= 2.8.0. Module compilation needs CLI >= 3.9.0 and local UIContext needs UI
@@ -1447,7 +1470,7 @@ Verified registry SHA-512 integrity:
   dependencies remain unchanged.
 - UI, Game, DragonBones and ui-runtime Core peers accept 2.8.0; ui-runtime's UI
   peer accepts 3.7.0. No dependent SDK needs a compatibility migration/release.
-  Compatible example/application ranges can opt in after publication. Exact
+  Compatible example/application ranges can opt in through lock updates. Exact
   Star Catcher/Core/CLI and Card Booster/Skydive Core/CLI pins need an explicit
   adoption change if selected. Templates and examples keep their current locks;
   starter latest placeholders and default global registration remain.
@@ -1465,10 +1488,10 @@ Verified registry SHA-512 integrity:
 - Fix follow-up UI async boundaries: Image revokes superseded same-name replies
   at source assignment; BitmapLabel checks context disposal on both success and
   error. Add 24 regressions and verify the external three-case reproducer passes.
-- Check the public npm registry on 2026-11-01 before publication: Core 2.8.0,
-  UI 3.7.0 and CLI 3.9.0 are absent (exact-version requests return 404); latest
-  remains 2.7.0 / 3.6.2 / 3.8.1 respectively. Keep the prepared versions and
-  include the follow-up UI fixes in 3.7.0.
+- Before publication on November 1, exact registry requests for Core 2.8.0,
+  UI 3.7.0 and CLI 3.9.0 returned 404. The tags then pointed to 2.7.0,
+  3.6.2 and 3.8.1 respectively. All three releases shipped later that day,
+  including the follow-up UI fixes in 3.7.0.
 
 ## 2026-11-01 — CLI 3.9.0 preparation
 
@@ -1477,8 +1500,8 @@ Verified registry SHA-512 integrity:
   resolving the generated theme's development/hashed release module URL.
   Synchronize package/root README, architecture/context and source version table.
 - Preserve ui-document ^0.13.0 and the existing 0.13.2 development lock. No
-  SDK depends on CLI at runtime. UIContext integration uses separate unreleased
-  UI source; UI remains 3.6.2 and is not prepared/published by this CLI change.
+  SDK depends on CLI at runtime. UIContext checks used the source that
+  shipped in UI 3.7.0 while the UI manifest still specified 3.6.2.
 - Consumer adoption is optional: demo/game and MilfMaster/Runaway/Tentax ranges
   accept 3.9.0. Star Catcher, Card Booster and Skydive exact pins require an
   explicit manifest update if selected. Starters retain latest placeholders;
@@ -1489,7 +1512,7 @@ Verified registry SHA-512 integrity:
   2.7.0 for simultaneous contexts, defaults, nested factories, fonts and disposal.
   The complete loader example and public config compile with strict types and
   skipLibCheck=false. Archive contents/version and diff whitespace checks pass.
-- These are local preparation checks, not npm publication verification.
+- See the [registry verification](#2026-11-01--core-280--ui-370--cli-390-publication) for the published CLI.
 
 ## 2026-10-30 — Core 2.7.0 / CLI 3.8.1 publication and Templates adoption
 
@@ -1525,13 +1548,13 @@ Verified registry SHA-512 integrity:
   directory-copy release wrapper and update cache/deployment documentation.
 - Prepare Core 2.7.0 and CLI 3.8.1 for user-managed publication, with dated
   package entries, current README/context versions and regenerated API indexes.
-  These versions are not yet published. Publish Core first, then CLI.
+  [Core shipped before CLI](#2026-10-30--core-270--cli-381-publication-and-templates-adoption) on October 30.
 - Native helper adoption requires Core >= 2.7.0 within 2.x and release query
   metadata requires CLI >= 3.8.1 within 3.x. Other SDK peers already accept Core
   2.7.0; their versions, real API minima and development locks remain unchanged.
   Demo/game ranges accept both releases as optional adoption. Star Catcher
   retains exact older pins and needs explicit manifest/lock adoption if selected.
-  Templates require explicit adoption of both releases after publication; their
+  Templates require explicit adoption of both releases. Their
   manifests/installations and locks retain the registry baseline in this change.
 - Core/CLI builds and 986/144 tests pass. All five Templates pass strict dev/
   release, full declaration checks, 743 combined unit tests and release browser
@@ -1589,20 +1612,20 @@ Verified registry SHA-512 integrity:
   declarations and generated API metadata are included.
 - Synchronize Core's repository README/context/architecture publication status.
   The immutable npm archive retains the documentation from preparation.
-- CLI 3.8.0 remains prepared and unpublished, with npm latest still 3.7.0.
-  Its new starters' Core prerequisite is now available. No SDK/application
-  dependency declarations, locks or installations are adopted here.
+- CLI 3.7.0 was still `latest` at the Core check. [CLI 3.8.0](#2026-10-30--cli-380-publication)
+  shipped later that day with its Core prerequisite available. The Core check
+  left SDK and application dependencies, locks and installations unchanged.
 
 ## 2026-10-30 — Core 2.6.0 and CLI 3.8.0 preparation
 
 - Prepare Core 2.6.0 for per-field canvas stage defaults and CLI 3.8.0 for
   validated stage configuration watching, atomic HTML updates and canvas-only
-  game/empty starters. Both are feature releases; publication is pending.
+  game/empty starters. Both feature releases shipped on October 30.
 - Synchronize manifests, README files, context/version indexes, startup and
   watching contracts, and generated Core API references. Preserve historical
   release records and feature-introduction minimums.
-- Publish Core first, then CLI. New starters need Core >= 2.6.0 within 2.x;
-  the template registry placeholders remain. Existing UI/Game/DragonBones/
+- Core shipped first. New starters need Core >= 2.6.0 within 2.x.
+  The template registry placeholders remain. Existing UI/Game/DragonBones/
   ui-runtime and compatible Spine peers already accept Core 2.6.0, so their
   package versions and compatibility minima remain unchanged.
 - SDK development locks and application/example installations are not adopted
@@ -1613,8 +1636,8 @@ Verified registry SHA-512 integrity:
   The two real browser backend runs pass dev save/reload, recovery, overrides
   and release startup. API generation/consistency and all 19 strict examples
   pass against built and source-free packed SDKs. Core's API files match 2.6.0;
-  the CLI archive includes all 243 expected files. Registry checks confirm both
-  target versions are unpublished.
+  the CLI archive includes all 243 expected files. Both versions were absent
+  from the registry during the initial check.
 
 ## 2026-10-28 — Published CLI/document dependency adoption
 
@@ -1660,12 +1683,13 @@ Verified registry SHA-512 integrity:
 
 - Prepare ui-document 0.13.2 for the built-in Button-subclass XML string fix.
   Public exports, semantic format 2 and foundation catalog membership remain
-  unchanged. Source/docs versions are synchronized; publication is pending.
-  Registry checks still report document 0.13.1 and Skia 0.1.5 as latest.
+  unchanged. The initial registry check found document 0.13.1 and Skia 0.1.5
+  tagged `latest`. [Document 0.13.2](#2026-10-28--published-clidocument-dependency-adoption)
+  shipped later that day.
 - CLI's ^0.13.0 ordinary dependency and ui-runtime 0.10.0's ^0.13.0
   peer/development ranges accept the patch. Their development locks still use
   0.13.0 and may adopt independently; neither SDK needs another version or
-  higher compatibility minimum. CLI 3.7.0's existing release preparation is
+  higher compatibility minimum. The CLI 3.7.0 release was
   separate from this fix.
 - Published Skia 0.1.5 pins document 0.13.1. Delivering the fix through that
   SDK requires a dependency change and a Skia patch release, such as 0.1.6.
@@ -1699,7 +1723,8 @@ Verified registry SHA-512 integrity:
 
 - Prepare CLI 3.7.0 for publication with optional content-addressed release
   asset directories, the game starter's Theme URL correction and HTML parsing
-  regressions. This is a minor configuration feature; publication is pending.
+  regressions. The release shipped on October 27 and was
+  [verified on October 28](#2026-10-28--published-clidocument-dependency-adoption).
 - CLI adds build-time parse5 ^7.3.0 and retains ui-document ^0.13.0. Other SDK
   versions, peer minima and development locks are unchanged.
 - Existing compatible CLI ranges may adopt the release through their own
@@ -1791,9 +1816,10 @@ not update application installations or publish any further package.
 The standard UI authoring guide and ScoreHUD recipe were added to the repository
 after UI 3.6.1 publication, so they are not inside that archive. Published CLI
 3.6.0 was latest at that earlier check, and its downloaded game template contains
-neither the newly added README nor AGENTS.md. Those future template docs need a
-separate CLI release to reach new scaffolds; existing projects need their own
-instruction entry. The CLI download also passes its registry integrity check.
+neither the newly added README nor AGENTS.md. Both files shipped with
+[CLI 3.6.1](#ui-authoring-and-cli-declaration-patches--2026-10-18). Existing
+projects manage their own instructions. The CLI 3.6.0 download also passed
+its registry integrity check.
 
 Core 2.5.4 is published, verified on npm on 2026-10-12, including latest, package
 download, registry integrity and all 628 generated files matching the tested

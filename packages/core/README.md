@@ -1,8 +1,10 @@
 # @kurot/core
 
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
-for browser games. Source version: **3.7.0**. Publication is tracked in the
-[repository changelog](../../CHANGELOG.md).
+for browser games.
+
+[Version **3.7.0** on npm](https://www.npmjs.com/package/@kurot/core/v/3.7.0) ·
+[Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
 

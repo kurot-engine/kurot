@@ -19,8 +19,9 @@ All notable changes to `@kurot/core` are documented here.
 
 ## 3.6.0 — 2026-11-11
 
-Source release preparation; npm publication and artifact verification are
-recorded separately in the [repository changelog](../../CHANGELOG.md).
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.6.0). The archive passed SHA-512
+verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+byte for byte.
 
 - Expose optional `ILineElement.hasEmergencyBreak` metadata for rows ending at
   an emergency word break. Keep existing Unicode line selection, dimensions,
@@ -29,8 +30,9 @@ recorded separately in the [repository changelog](../../CHANGELOG.md).
 
 ## 3.5.2 — 2026-11-11
 
-Source release preparation; npm publication and artifact verification are
-recorded separately in the [repository changelog](../../CHANGELOG.md).
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.5.2). The archive passed SHA-512
+verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+byte for byte.
 
 - Reuse unchanged WebGL text rasters and textures across ordinary frames instead
   of rerasterizing and uploading them on every draw. TextPipe tracks an uploaded
@@ -47,8 +49,9 @@ recorded separately in the [repository changelog](../../CHANGELOG.md).
 
 ## 3.5.1 — 2026-11-10
 
-Source release preparation; npm publication and artifact verification are
-recorded separately in the [repository changelog](../../CHANGELOG.md).
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.5.1). The archive passed SHA-512
+verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+byte for byte.
 
 - Set the full multi-texture sampler mapping for every batch, aliasing unused
   samplers to its bound source at unit zero. Sequential GPU cache rebuilds no
@@ -80,6 +83,8 @@ for the integrity and commit.
   redraws and image uploads; the scrolling benchmark reports both costs.
 
 ## 3.4.0 — 2026-11-10
+
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.4.0).
 
 - Add project opt-in `backgroundPolicy: 'continue'`: advance logical frames and
   Tween/Timer time together, suppress hidden Player rendering, and replay elapsed
@@ -244,7 +249,6 @@ verification; the immutable npm archive retains its original preparation markers
 - New BackdropBlur callers require Core >=3.2.0 within 3.x. Defer UI Backdrop,
   XML/CLI/document/runtime integration, SAO and example/template adoption until
   their explicitly selected follow-up. CLI starter Core latest needs no change.
-- No npm publication is performed by this preparation.
 
 ### Validation
 
@@ -533,9 +537,8 @@ over 2.5.4.
 - Existing Core peers accept 2.5.5; no consumer migration or raised dependency
   minimum is required. UI, Game, DragonBones, ui-runtime and compatible Spine
   adapters need no dependent release for this Core patch.
-- Applications may adopt the documentation after publication, or read repository
-  docs while retaining their installed runtime. SDK/app locks and dependencies
-  are unchanged; no application or template is upgraded by this preparation.
+- Applications can use the documentation in the published package or read
+  the repository docs while retaining their installed runtime.
 
 ## [2.5.4] — 2026-10-12
 

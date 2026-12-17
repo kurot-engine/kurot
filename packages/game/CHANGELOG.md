@@ -28,8 +28,9 @@ Published on npm. The downloaded archive matches the tested candidate byte for b
 
 Published; exact version and npm latest verified on 2026-11-06. Downloaded
 archive SHA-512 integrity passes (653 files). Runtime JS and declarations
-match the tested preparation after removing comments. Source wording, metadata
-and generated documentation cleanup remains unreleased for a later patch.
+match the tested preparation after removing comments. The 3.0.0 archive
+retains the earlier wording and generated documentation. [Game 3.0.1](#301--2026-11-08)
+updated the ScrollView and URL loader documentation.
 
 ### Breaking
 
@@ -69,7 +70,7 @@ over 2.0.0.
   explicit coverage reports and strict-compiled JSDoc examples. Fill in
   Tween timing/cancellation, particle ownership and standalone example imports without changing
   executable code, public signatures or SDK dependencies.
-- Include public `docs/` in future package artifacts and link usage, architecture
+- Ship public `docs/` starting in 2.0.1 and link usage, architecture
   and contributor context from README. Published 2.0.0 lacks the docs directory.
 - Runtime implementations, signatures and exports are unchanged.
 
@@ -77,9 +78,8 @@ over 2.0.0.
 
 - The Core peer remains ^2.0.0 and the development declaration/lock remain
   unchanged. This documentation patch does not require Core 2.5.5 or UI.
-- Game consumers may update their installation after publication to read docs
-  from the package; existing compatible games require no code migration. No
-  dependent SDK, application, example or template is upgraded here.
+- Game 2.0.1 includes the documentation without requiring a code migration
+  or changes to dependent SDKs, applications, examples or templates.
 
 ## [2.0.0] — 2026-10-03
 

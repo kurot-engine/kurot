@@ -21,11 +21,10 @@ reproduction and preserve the chosen SDK versions while developing gameplay.
 CLI-compiled skins run through UI without ui-runtime. ui-document is headless;
 the game starter uses it for project styles, not as a rendering engine.
 
-For authored game UI, use the repository's
-[standard UI workflow](../../ui/docs/ui-authoring.md), including its directory
-map and paired ScoreHUD example. Those new guides postdate UI 3.6.1; use the
-repository copy until a later package includes them. The installed UI API
-reference remains the source for exact methods and properties.
+For authored game UI, see the [standard UI workflow](../../ui/docs/ui-authoring.md)
+and [ScoreHUD example](../../ui/docs/recipes/score-hud.md). Both guides ship in
+`@kurot/ui` under `docs/`. Use the installed UI API reference for exact methods
+and properties.
 
 For a complete reference in an engine checkout, read
 [Star Catcher](../../../examples/star-catcher/README.md) and run its `pnpm check`.

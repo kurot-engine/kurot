@@ -1,6 +1,6 @@
 # @kurot/game architecture
 
-> Current version: 3.0.1 (published on npm), with peerDependency `@kurot/core: ^3.0.0`.
+> [Version 3.3.0 on npm](https://www.npmjs.com/package/@kurot/game/v/3.3.0) requires `@kurot/core` `^3.0.0`.
 > See [CHANGELOG.md](../CHANGELOG.md) for release-by-release changes.
 > The [AI context map](./ai-context.md) provides directory, behavior, terminology
 > and task-to-file references. This document explains design decisions and internal
@@ -37,8 +37,8 @@ packages/game/src/kurot/
 ├── display/     Frame animation and scrolling
 │   ├── MovieClip.ts             Display object with external frame stepping; no ticker
 │   ├── MovieClipData.ts          Frame/label/event data with 0-based indices
-│   ├── MovieClipDataFactory.ts   Egret mc/res JSON → MovieClipData
-│   ├── MovieClipTextureParser.ts Frame texture crop strategy and default Egret parser
+│   ├── MovieClipDataFactory.ts   Native MovieClipAtlas or legacy mc/res → MovieClipData
+│   ├── MovieClipTextureParser.ts Frame texture cropping for native and legacy descriptors
 │   └── ScrollView.ts             Touch samples, resistance/spring, optional tween scrolling
 ├── particle/    Particle systems
 │   ├── Particle.ts                 x/y/scale/rotation/alpha/lifetime fields
@@ -151,6 +151,11 @@ direction to forward; it cannot seek into a reversed yoyo position.
 ---
 
 ## 5. MovieClip data model
+
+Game 3.3.0 reads the native `MovieClipAtlas` clip and region tables directly.
+Use [fromPages or loadPages](../README.md#kurot-movieclip) for page textures,
+or [loadAtlas](gpu-pages.md) for optional GPU pages with PNG fallback.
+The single-texture constructor still accepts legacy Egret `mc`/`res` data.
 
 ### 5.1 Two indexing conventions
 

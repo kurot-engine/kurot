@@ -6,8 +6,9 @@ All notable changes to `@kurot/ui` are documented here.
 
 ## 5.3.0 — 2026-11-11
 
-Source release preparation; npm publication and artifact verification are
-recorded separately in the [repository changelog](../../CHANGELOG.md).
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.3.0). The archive passed SHA-512
+verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+byte for byte.
 
 - Prefer normal Unicode word boundaries when `multiline`, `wordWrap` and
   `textFit="shrink"` are enabled together. Search for the largest fitting size
@@ -27,7 +28,7 @@ recorded separately in the [repository changelog](../../CHANGELOG.md).
 ## 5.2.3 — 2026-11-11
 
 The published [npm package](https://www.npmjs.com/package/@kurot/ui/v/5.2.3)
-is marked `latest`. All 5,722 archived files match the tested local package
+was marked `latest` on 2026-11-11. All 5,722 archived files match the tested local package
 byte for byte; downloaded SHA-512 and SHA-1 match the registry. npm `gitHead`
 still points to the preceding commit, so artifact comparison establishes the
 matching implementation. See the [publication record](../../CHANGELOG.md#2026-11-11--ui-523-published-and-verified).
@@ -43,6 +44,8 @@ matching implementation. See the [publication record](../../CHANGELOG.md#2026-11
 Core peer remains `^3.2.1`; this patch requires no KUI or dependent SDK migration.
 
 ## 5.2.2 — 2026-11-10
+
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.2.2).
 
 - Fix Label and RichLabel automatic width after long → short → long content
   changes in an automatic Group with paired edge constraints. Separate preferred
@@ -64,6 +67,8 @@ development and release modes; all 22 API examples compile against built and
 packed declarations.
 
 ## 5.2.1 — 2026-11-09
+
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.2.1).
 
 - Resolve unknown nonempty Skin state requests to the first declared state
   before removing overrides. If the effective state is unchanged, keep its
@@ -89,6 +94,7 @@ matches the tested archive byte for byte, including SHA-512 integrity. Its
 [publication record](../../CHANGELOG.md#2026-11-09--core-330-ui-520-and-cli-512-published-and-verified)
 for the integrity and commit.
 
+- Include the [Scroller gesture fix](#515--2026-11-09) prepared for 5.1.5.
 - DefaultAssetAdapter uses Core's Resource cache for named images, sheet frames
   and URLs. Cached textures return synchronously, including when a List rebuilds
   its rows; failures complete once with undefined. The adapter accepts a scoped
@@ -98,8 +104,11 @@ for the integrity and commit.
 
 ## 5.1.5 — 2026-11-09
 
+The Scroller fix first shipped in [UI 5.2.0](#520--2026-11-09).
+There is no separate 5.1.5 release on npm.
+
 - Scrolling preserves the original bubbling `TOUCH_END`, so outer gesture
-  listeners can finish once per finger. The release cancels row and button
+  listeners can finish once per finger. Scrolling cancels row and button
   activation and suppresses the following tap without affecting other fingers.
   Nested Scrollers claim a drag once, according to the scrolling axis.
   Starting a new drag during a rebound closes the previous scroll's
@@ -110,6 +119,8 @@ for the integrity and commit.
   the Core peer stays at `^3.2.1`.
 
 ## 5.1.4 — 2026-11-09
+
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.1.4).
 
 - A List tap follows the pressed renderer and data item even if its skin
   changes the hit child before release. A drag intercepted by a Scroller,
@@ -122,6 +133,8 @@ for the integrity and commit.
   unchanged. Existing row skins do not need migration.
 
 ## 5.1.3 — 2026-11-09
+
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.1.3).
 
 - A tapped RadioButton now returns to its `up` skin when another radio is
   selected or the group's selection is cleared. This works with both basic
@@ -152,9 +165,8 @@ signatures and stable font-frame baselines remain unchanged.
 - Keep Core peer ^3.2.1 and the compatible development range ^3.2.0. Recommend
   Core 3.2.2 alongside this patch for render-only ink retention and mixed-size
   scrolling; those corrections add no required API or peer-minimum change.
-- Retain the registry Core 3.2.1 development lock until deliberate adoption
-  after publication. Runtime checks also cover the local Core 3.2.2 source.
-  No other SDK or application is bumped by this preparation.
+- Release checks used the existing Core 3.2.1 development lock and also
+  exercised the local Core 3.2.2 source.
 
 Validation: UI build and all 586 unit tests pass. All 36 targeted browser cases
 pass on macOS with Chromium/WebKit, Canvas/WebGL 1/2 and 1x/2x rendering. Checks
@@ -165,7 +177,6 @@ rounding is allowed up to 2/255. Final verification also uses the prepared
 Core ink-retention correction, without changing logical font frames or baselines.
 An Editor background WKWebView probe using built Core/UI passes 192 native
 pixel comparisons and measures the 24px Barlow/stroke=2 case at 37px.
-That preparation did not publish a package or change consumer dependencies.
 
 Release verification — 2026-11-08: build against registry Core 3.2.1 and all
 586 UI unit tests against local Core 3.2.2 pass. Generated API references match
@@ -551,7 +562,7 @@ over 3.6.0.
   development installation/lock. This patch does not require Core 2.5.5.
 - ui-runtime's existing UI ^3.4.0 peer accepts 3.6.1; it needs no release or
   raised minimum. Adoption in SDK development locks or application/example locks
-  is optional after publication; no KUI, skin or resource migration is required.
+  is optional. No KUI, skin or resource migration is required.
 
 ## [3.6.0] — 2026-10-11
 

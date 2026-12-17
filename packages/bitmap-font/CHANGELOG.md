@@ -2,6 +2,8 @@
 
 ## [0.1.0] — 2026-10-08
 
+[Published on npm](https://www.npmjs.com/package/@kurot/bitmap-font/v/0.1.0).
+
 - Add a versioned single-page font model, strict frozen snapshots and
   deterministic native JSON serialization.
 - Import Egret frames JSON and full-color BMFont text, preserving bearings,
@@ -11,8 +13,6 @@
 - Keep the package independent of Core, UI, Atlas, browsers and image decoding.
 - Initial release with named ESM exports, TypeScript declarations and no runtime
   dependencies. Test fixtures and game assets are excluded from distribution.
-
-## Initial verification — 2026-10-07
 
 ## Local verification — 2026-10-07
 
@@ -42,4 +42,4 @@
   consumer typechecks, imports the package and checks layout/serialization.
 
 Font editing UI, multi-page/channel-packed/binary/XML BMFont, CLI KUI adoption,
-Editor materialization, and npm publication are outside this initial change.
+and Editor materialization are outside this initial change.

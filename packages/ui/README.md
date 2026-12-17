@@ -1,8 +1,11 @@
 # @kurot/ui
 
 Native skinnable components, layout, collections, binding and view states for
-Kurot games. Source version: **5.3.0**. Publication is tracked in the
-[repository changelog](../../CHANGELOG.md).
+Kurot games.
+
+[Version **5.3.0** on npm](https://www.npmjs.com/package/@kurot/ui/v/5.3.0) ·
+[Release notes](CHANGELOG.md)
+
 Requires Core **^3.2.1** for stable font-frame text layout and native BackdropBlur.
 
 For game UI, read [standard authoring and directories](docs/ui-authoring.md) and
