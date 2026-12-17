@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-17 — Publish @kurot/atlas 0.7.0
+
+- Atlas adds `findAtlasSpace` for placing edits on fixed pages. Existing SDKs, templates, examples and tools may retain their current dependencies. The desktop editor can adopt the new minor without a runtime migration.
+- All 60 tests passed on Node 22. A clean installation exercised all four entry points and the new placement API.
+- npm `latest`, the registry `gitHead` and the annotated `@kurot/atlas@0.7.0` tag identify `b1517ae4cea28f7e11e6176d0a0eb0d6583434cf`. The [public archive](https://www.npmjs.com/package/@kurot/atlas/v/0.7.0) matches the tested candidate byte for byte. Integrity `sha512-w9CKiFz175b9nB0i7mzQgbR5Rz7DIaqSt3KgsXeObBsVlk8l6xG3QpU6p+sO8mzCJEhsrYzjHcq6tBJ37TuSkg==`.
+
 ## 2026-12-17 — Publish @kurot/game 3.3.0
 
 - Game now reads native MovieClip clip and region tables directly. Existing single-sheet imports, parser names and the Core peer range remain supported.
