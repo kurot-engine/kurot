@@ -5,6 +5,12 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-17 — Publish @kurot/game 3.3.0
+
+- Game now reads native MovieClip clip and region tables directly. Existing single-sheet imports, parser names and the Core peer range remain supported.
+- All 91 Game tests passed. All 22 SDK examples compiled against both the build and the packed declarations.
+- npm `latest`, the registry `gitHead` and the annotated `@kurot/game@3.3.0` tag identify `278f15188422f7fd1b8782e7845c87a936834237`. The [public archive](https://www.npmjs.com/package/@kurot/game/v/3.3.0) matches the tested candidate byte for byte. Integrity `sha512-/+fBHh4mCpPkYmSwjjByyI0kARlGYxRWLVby84KlU1Zo13n/P7JrPIk32v3DVf6RekChCAUFkqZG+BEA9ZTisA==`.
+
 ## 2026-12-16 — Adopt CLI 5.4.0 in the examples
 
 - All four examples install the published CLI 5.4.0. The GPU texture example now builds without a local CLI checkout. Runtime dependencies are unchanged.
