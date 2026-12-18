@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/core",
-  "version": "3.7.1",
+  "version": "3.8.0",
   "symbols": [
     {
       "name": "AnalyzerBase",
@@ -953,6 +953,12 @@
         {
           "name": "source",
           "file": "BitmapData-class/source-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "videoSampling",
+          "file": "BitmapData-class/videoSampling-accessor.md",
           "protected": false,
           "inherited": false
         },
@@ -14787,6 +14793,12 @@
           "file": "Video-class/touchEnabled-accessor.md",
           "protected": false,
           "inherited": true
+        },
+        {
+          "name": "videoSampling",
+          "file": "Video-class/videoSampling-accessor.md",
+          "protected": false,
+          "inherited": false
         },
         {
           "name": "visible",

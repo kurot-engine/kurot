@@ -101,9 +101,16 @@ describe('shared page minification', () => {
 				const source = document.createElement(tag);
 				source.width = tag === 'canvas' ? 97 : 128;
 				source.height = 64;
+				if (source instanceof HTMLVideoElement) {
+					Object.defineProperties(source, {
+						videoWidth: { value: 128 },
+						videoHeight: { value: 64 },
+						readyState: { value: 4 },
+					});
+				}
 				const data = new BitmapData(source);
 				data.minification = 'mipmap';
-				ctx.getWebGLTexture(data);
+				expect(ctx.getWebGLTexture(data)).toBeDefined();
 			}
 			expect(ctx.mipmapBuilds).toBe(webgl2 ? 1 : 0);
 		}

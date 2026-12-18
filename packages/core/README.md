@@ -3,7 +3,7 @@
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
 for browser games.
 
-Source version **3.7.1** · [npm package](https://www.npmjs.com/package/@kurot/core) ·
+Source version **3.8.0** · [npm package](https://www.npmjs.com/package/@kurot/core) ·
 [Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
@@ -16,7 +16,7 @@ and docs without requiring the engine source.
 | Contract | Guide |
 | --- | --- |
 | Text wrapping, alignment, measurement and fonts | [Text layout](docs/text-layout.md) |
-| Backing resolution, mipmaps and frame statistics | [Render quality](docs/render-quality.md) |
+| Backing resolution, mipmaps, video downsampling and frame statistics | [Render quality](docs/render-quality.md) |
 | Texture units, density and atlas frames | [Texture density](docs/texture-density.md) |
 | Bitmap scale, repeat and clip | [Bitmap fill](docs/bitmap-fill.md) |
 | Audio time units, loops and channel cleanup | [Audio playback](docs/audio-playback.md) |
@@ -28,6 +28,32 @@ and docs without requiring the engine source.
 When leaving a game view, destroy its player before reusing the canvas. Destruction detaches WebGL context listeners and releases player-owned GPU storage; the application still owns its decoded pixels. Aborting a ResourceLoader batch ends its queue notifications. An already-running analyzer may finish its own work, but cannot settle or retry the next batch.
 
 Finite Web Audio repeats end on the scheduled output frame, including when the decoded sound's length cannot be represented exactly in seconds. See [audio playback](docs/audio-playback.md) for offset and loop-count behavior.
+
+## Downsample a standalone video
+
+Core 3.8.0 adds optional WebGL prefiltering for standalone video frames.
+For example, when displaying a 512 px video at 134 backing pixels, WebGL
+first reduces it to 256 px. This helps preserve thin lines during motion.
+
+```ts
+import { Event, Video } from '@kurot/core';
+
+const clip = new Video();
+clip.fullscreen = false;
+clip.muted = true;
+clip.videoSampling = 'prefilter';
+clip.width = clip.height = 134;
+stage.addChild(clip);
+clip.once(Event.COMPLETE, () => clip.play(0, true));
+clip.load('media/icon.webm');
+```
+
+Remove the clip and call `clip.close()` when its owner leaves the scene.
+For a custom player, set `data.videoSampling = 'prefilter'` once on the
+`BitmapData` shared by all views. Call `BitmapData.invalidate(data)` when a
+new frame arrives. Keep packed media and atlases on the default `'linear'`
+setting. Canvas 2D keeps browser sampling and `smoothing = false` keeps nearest.
+See [video sampling and ownership](docs/render-quality.md#downsample-a-standalone-video).
 
 ## GPU subtree caching
 
@@ -148,9 +174,9 @@ Core 3 supports canvas stage-attribute startup.
 pnpm add @kurot/core@3
 ```
 
-The new [render quality controls](docs/render-quality.md) require Core 3.7.0 or later.
-Check the installed version when using a registry release. Existing projects
-keep their density and sampling defaults. Frame collection is opt-in.
+The [density policy, static mipmaps and frame statistics](docs/render-quality.md)
+require Core 3.7.0 or later. Stage render scale requires 3.7.1 and video
+prefiltering requires 3.8.0. Existing projects keep their sampling defaults.
 
 Core depends on `@kurot/bitmap-font ^0.1.0` for bitmap-font data and shared
 layout. Package installation resolves this dependency from npm. Install other

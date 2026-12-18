@@ -1,4 +1,5 @@
 import { invalidateChain, prepareMinification, smoothMinFilter } from './texture-minification.js';
+import { VideoTextures } from './VideoTextures.js';
 import { splitMesh } from './split-mesh.js';
 import { WebGLBackdropSystem } from './WebGLBackdropSystem.js';
 import type { BackdropBlur } from '../../display/BackdropBlur.js';
@@ -64,6 +65,10 @@ export class WebGLRenderContext implements RenderContext {
 	public textureUploads = 0;
 	/** @internal */
 	public mipmapBuilds = 0;
+	/** @internal */
+	public videoFrameId: number = 0;
+	/** @internal */
+	public videoTextures?: VideoTextures;
 	public contextLost = false;
 	public projectionX = 0;
 	public projectionY = 0;
@@ -412,22 +417,16 @@ export class WebGLRenderContext implements RenderContext {
 		if (!upload || upload instanceof ArrayBuffer) {
 			return undefined;
 		}
+		if ('videoWidth' in upload && upload instanceof HTMLVideoElement) {
+			this.videoTextures ??= new VideoTextures(this, data => {
+				this._trackUpload(data, () => this.videoTextures?.release(data, this.contextLost), this);
+			});
+			return this.videoTextures.upload(bitmapData, upload);
+		}
 		if (!bitmapData.webGLTexture) {
 			const tex = this.createTexture(upload, bitmapData.premultipliedAlpha);
-			let ref = this._bitmapDataRefs.get(bitmapData);
-			if (!ref) {
-				this._pruneBitmapDataRegistrations();
-				ref = new WeakRef(bitmapData);
-				this._bitmapDataRefs.set(bitmapData, ref);
-				this._trackedBitmapDatas.add(ref);
-			}
 			bitmapData.webGLTexture = tex;
-			bitmapData.$setTextureDisposer(() => {
-				this._trackedBitmapDatas.delete(ref);
-				this._bitmapDataRefs.delete(bitmapData);
-				if (this._trackedBitmapDatas.size === 0) {
-					this._bitmapDataSweep = undefined;
-				}
+			this._trackUpload(bitmapData, () => {
 				if (bitmapData.webGLTexture === tex) {
 					bitmapData.webGLTexture = undefined;
 				}
@@ -437,7 +436,7 @@ export class WebGLRenderContext implements RenderContext {
 			this._uploadedVersions.set(bitmapData, bitmapData.contentVersion);
 			(tex as Record<string, unknown>)[SYM_SMOOTHING] = true;
 		} else if (
-			(source instanceof HTMLCanvasElement || source instanceof HTMLVideoElement) &&
+			source instanceof HTMLCanvasElement &&
 			this._uploadedVersions.get(bitmapData) !== bitmapData.contentVersion
 		) {
 			this.updateTexture(bitmapData.webGLTexture, source, bitmapData.premultipliedAlpha);
@@ -467,8 +466,15 @@ export class WebGLRenderContext implements RenderContext {
 		smoothing?: boolean,
 	): void {
 		if (this.contextLost || !image || !this._currentBuffer) return;
-		const texture = this.getWebGLTexture(image);
+		let texture = this.getWebGLTexture(image);
 		if (!texture) return;
+		if (
+			this.videoTextures && image.videoSampling === 'prefilter' && smoothing !== false && !rotated &&
+			sourceX === 0 && sourceY === 0 && sourceWidth === imageSourceWidth && sourceHeight === imageSourceHeight &&
+			image.source instanceof HTMLVideoElement && !image.getCompressed2dTextureData()
+		) {
+			texture = this.videoTextures.sample(image, destWidth, destHeight);
+		}
 		this.drawTexture(
 			texture,
 			sourceX,
@@ -787,6 +793,17 @@ export class WebGLRenderContext implements RenderContext {
 	}
 
 	/**
+	 * @internal
+	 * One bilinear sample at each exact 2x2 center averages premultiplied
+	 * RGBA. The fullscreen quad preserves texture row order between targets.
+	 */
+	public $drawVideoLevel(input: WebGLTexture, output: WebGLRenderTarget): void {
+		output.activate();
+		this.gl.viewport(0, 0, output.width, output.height);
+		this._drawFullscreenQuad(this._getTextureProgram(), input, output.width, output.height, () => {});
+	}
+
+	/**
 	 * Draws only the transformed effect quad. Constant-alpha blending interpolates
 	 * premultiplied destination pixels without a second original-image sampler.
 	 */
@@ -924,7 +941,8 @@ export class WebGLRenderContext implements RenderContext {
 		WebGLRenderBuffer.discardPool(this);
 		WebGLProgram.clearCache(this.gl, this.contextLost);
 		for (const ref of this._trackedBitmapDatas) {
-			ref.deref()?.$releaseTextureUpload();
+			const data = ref.deref();
+			data?.$releaseTextureUpload(data.source instanceof HTMLVideoElement ? this : undefined);
 		}
 		this._trackedBitmapDatas.clear();
 		this._bitmapDataSweep = undefined;
@@ -1065,6 +1083,24 @@ export class WebGLRenderContext implements RenderContext {
 
 	// ── Private — flush & dispatch ────────────────────────────────────────────
 
+	private _trackUpload(data: BitmapData, dispose: () => void, videoContext?: object): void {
+		let ref = this._bitmapDataRefs.get(data);
+		if (!ref) {
+			this._pruneBitmapDataRegistrations();
+			ref = new WeakRef(data);
+			this._bitmapDataRefs.set(data, ref);
+			this._trackedBitmapDatas.add(ref);
+		}
+		data.$setTextureDisposer(() => {
+			this._trackedBitmapDatas.delete(ref);
+			this._bitmapDataRefs.delete(data);
+			if (this._trackedBitmapDatas.size === 0) {
+				this._bitmapDataSweep = undefined;
+			}
+			dispose();
+		}, videoContext);
+	}
+
 	private _pruneBitmapDataRegistrations(): void {
 		const limit = Math.min(BITMAP_DATA_SWEEP_BUDGET, this._trackedBitmapDatas.size);
 		if (limit === 0) {
@@ -1118,7 +1154,10 @@ export class WebGLRenderContext implements RenderContext {
 
 		for (const ref of this._trackedBitmapDatas) {
 			const bd = ref.deref();
-			if (bd) {
+			if (bd?.source instanceof HTMLVideoElement) {
+				this.videoTextures?.release(bd, true);
+				bd.$releaseTextureUpload(this);
+			} else if (bd) {
 				bd.webGLTexture = undefined;
 			} else {
 				this._trackedBitmapDatas.delete(ref);

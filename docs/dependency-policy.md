@@ -97,6 +97,11 @@ corrections when rebuilding caches or transitioning from caches to object masks.
 Keep their peer minima and accepted locks unchanged unless explicitly adopting
 the new Core baseline. See [cache textures](../packages/core/docs/cache-textures.md).
 
+Applications opting into [video prefiltering](../packages/core/docs/render-quality.md#downsample-a-standalone-video)
+need Core >= 3.8.0 within 3.x for `Video.videoSampling` or `BitmapData.videoSampling`.
+Unchanged SDKs keep their peer and development ranges. Existing projects can
+keep their current locks until they adopt the feature.
+
 Core does not depend on UI, Game, ui-runtime, DragonBones or Atlas. UI does not
 depend directly on bitmap-font. CLI-built skins do not require ui-runtime.
 Editor can combine font and atlas editing while their headless packages remain

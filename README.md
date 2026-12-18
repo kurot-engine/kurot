@@ -13,6 +13,7 @@ Kurot is an open-source TypeScript engine for building 2D games that run in the 
 ## Features
 
 - **Rendering:** Build a display tree from sprites, shapes and text. Kurot batches WebGL draw calls across textures and falls back to Canvas 2D when WebGL is unavailable.
+- **[Standalone video textures](packages/core/docs/render-quality.md#downsample-a-standalone-video)** support optional WebGL prefiltering to reduce flicker on fine lines when scaled down. Sprites sharing a frame reuse the filtered result.
 - **Animation:** Use tweens, MovieClips and particles for motion, or play DragonBones skeletal animations.
 - **Game UI:** Build HUDs and menus with skinnable components. Edit `.kui.xml` skins in [Kurot Editor](https://github.com/kurot-engine/kurot-editor-release); the CLI compiles them into ES modules.
 

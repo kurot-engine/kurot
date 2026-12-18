@@ -47,7 +47,12 @@ export class WebGLRenderTarget {
 		if (this._frameBuffer) return;
 		const gl = this._gl;
 		this.texture = this._createTexture();
-		this._frameBuffer = gl.createFramebuffer()!;
+		this._frameBuffer = gl.createFramebuffer() ?? undefined;
+		if (!this._frameBuffer) {
+			gl.deleteTexture(this.texture);
+			this.texture = undefined;
+			throw new Error('Cannot allocate framebuffer.');
+		}
 		gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameBuffer);
 		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture!, 0);
 	}
@@ -97,13 +102,21 @@ export class WebGLRenderTarget {
 
 	private _createTexture(): WebGLTexture {
 		const gl = this._gl;
-		const texture = gl.createTexture()!;
-		gl.bindTexture(gl.TEXTURE_2D, texture);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.width, this.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-		return texture;
+		const texture = gl.createTexture();
+		if (!texture) {
+			throw new Error('Cannot allocate render texture.');
+		}
+		try {
+			gl.bindTexture(gl.TEXTURE_2D, texture);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.width, this.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			return texture;
+		} catch (error) {
+			gl.deleteTexture(texture);
+			throw error;
+		}
 	}
 }

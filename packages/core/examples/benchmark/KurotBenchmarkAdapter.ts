@@ -2,6 +2,7 @@ import {
 	Bitmap,
 	BitmapData,
 	BlurFilter,
+	Capabilities,
 	Shape,
 	Sprite,
 	StageScaleMode,
@@ -22,7 +23,7 @@ interface TransformNode {
 
 export class KurotBenchmarkAdapter implements BenchmarkAdapter {
 	public readonly engine = 'Kurot';
-	public readonly version = '1.0.28';
+	public readonly version = Capabilities.engineVersion;
 	public backend = 'unknown';
 	public root: object = new Sprite();
 

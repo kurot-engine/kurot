@@ -13,6 +13,7 @@ Kurot は、ブラウザーで動く 2D ゲームを TypeScript で開発する�
 ## 主な機能
 
 - **描画：** スプライト、図形、テキストをツリー構造に組み合わせてシーンを作ります。WebGL では複数のテクスチャをまとめて描画し、WebGL が使えない環境では Canvas 2D に切り替わります。
+- **[単独の動画テクスチャ](packages/core/docs/render-quality.md#downsample-a-standalone-video)** を縮小するときは、WebGL のプリフィルターで細い線のちらつきを抑えられます。同じフレームを共有するスプライトは処理結果を再利用します。
 - **アニメーション：** トゥイーン、MovieClip、パーティクルで動きを付けられます。DragonBones のスケルタルアニメーションにも対応しています。
 - **ゲーム UI：** スキンを切り替えられるコンポーネントで HUD やメニューを作れます。[Kurot Editor](https://github.com/kurot-engine/kurot-editor-release) で編集した `.kui.xml` スキンは、CLI が ES モジュールにコンパイルします。
 

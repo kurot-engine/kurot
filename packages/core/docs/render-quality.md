@@ -75,8 +75,8 @@ after loading it. Every view of that BitmapData shares the setting.
 | `trilinear` | Blend bilinear samples from adjacent levels |
 
 Magnification stays linear. Disabling bitmap smoothing selects nearest
-sampling. Canvas 2D retains browser sampling. Video elements and WebGL 1
-pages with either dimension outside powers of two retain ordinary filtering.
+sampling. Canvas 2D retains browser sampling. Static mipmaps exclude video
+elements and WebGL 1 pages with either dimension outside powers of two.
 
 The renderer builds a full chain on demand and reuses it across views and
 filter changes. Replacing the GL handle after context loss rebuilds it on use.
@@ -89,6 +89,97 @@ Levels cover the entire page. Adjacent atlas frames can bleed together.
 Prefer separate images or pages designed for mip filtering. Check transparent
 edges against both light and dark backgrounds. Source matte fringes may need
 asset cleanup.
+
+## Downsample a standalone video
+
+Core 3.8.0 or later supports `videoSampling` on `Video` and `BitmapData`.
+Both default to `'linear'`. Setting `'prefilter'` declares that the video is
+one complete, unpacked picture. The engine cannot identify the encoding or
+atlas layout from a URL. Never opt in for a packed RGB/mask stream, an atlas
+or an unknown page. The static `minification` setting still excludes videos.
+
+```ts
+import { Event, Video } from '@kurot/core';
+
+const clip = new Video();
+clip.fullscreen = false;
+clip.muted = true;
+clip.videoSampling = 'prefilter';
+clip.width = clip.height = 134;
+stage.addChild(clip);
+clip.once(Event.COMPLETE, () => clip.play(0, true));
+clip.load('media/icon.webm');
+// When the owner leaves the scene, remove the clip and call clip.close().
+```
+
+`Video` keeps its selection across loads. Posters and DOM fullscreen output
+use their existing paths. A video frame callback advances the shared
+`BitmapData.contentVersion`. Without that callback, the player polls playback
+counters minus reported drops, then the decoded frame count where available.
+These counters can lead presentation. If neither exists, a change in media
+time is an estimate and may overcount on fast displays. Paused seeks can
+advance the version without starting playback.
+
+For a custom player, keep its existing decoder, frame callbacks and teardown.
+Create one `BitmapData` after a frame is available and reuse it across views.
+
+```ts
+import { Bitmap, BitmapData, Texture } from '@kurot/core';
+
+const data = new BitmapData(element);
+data.width = element.videoWidth;
+data.height = element.videoHeight;
+data.videoSampling = 'prefilter';
+const texture = new Texture();
+texture.setBitmapData(data);
+const first = new Bitmap(texture);
+const second = new Bitmap(texture);
+// In the owner's existing new-frame callback, once per frame:
+BitmapData.invalidate(data);
+```
+
+No second clock is installed on the element. Two wrappers or two decoders
+with identical URLs have independent revisions. The renderer uploads the
+latest revision on demand, once per context. A replacement handle, input size
+or alpha declaration can require a new upload. Keep source dimensions and
+texture views up to date when replacing a stream. Remove all views and
+cancel callbacks before disposing an owning texture. `BitmapData.dispose()`
+clears a video element's `src`. The `deleteSource` switch controls ImageBitmap
+ownership only. Destroying a player releases its own GL resources and leaves
+the element and other contexts alive.
+
+### Choosing the level
+
+WebGL uses the current render buffer's transform, including backing scale
+and local axes. Offscreen draws use the raster size of that surface. The
+renderer compares each projected edge with the decoded dimensions and uses
+the smaller reduction ratio. It halves both dimensions at most three times,
+stopping before either edge would be smaller than its projection or an odd
+edge would need splitting. Each pass averages a 2×2 footprint in premultiplied
+RGBA using a bilinear sample at its center. UVs, trim, anchor and geometry
+remain unchanged. The final draw samples the chosen level linearly.
+
+For a 512 × 512 frame shown at 134 × 134 backing pixels, all views share
+one 256 × 256 RGBA8 target (256 KiB). A 100 × 100 view adds the 128 × 128
+level (64 KiB). A full-size view still samples the original. These figures
+exclude the upload, decoder surfaces, driver overhead and framebuffer metadata.
+Each required level refreshes once per source revision. Unused levels remain
+allocated but idle. Switching to `'linear'` retires them on next use.
+
+| Draw condition | Effective behavior |
+| --- | --- |
+| `Bitmap.smoothing = false` | Nearest on the original video, even alongside filtered views |
+| Small reduction, magnification, rotated atlas frame, partial UVs or mesh | Original upload |
+| WebGL 1 with non-power-of-two dimensions | Original upload |
+| Canvas 2D | Browser sampling with the existing smoothing flag |
+| Incomplete or unavailable reduction target | Original upload for that render, retry on later demand |
+| Restored WebGL context | Rebuild visible uploads and requested levels lazily |
+
+Changing only the display scale can request another level while paused.
+This may add one pass per missing level and does not re-upload the video.
+Switching levels is discrete. Check slow zooms for visible transitions.
+Prefer a suitable pre-sized source when available. Downsampling cannot
+reduce decoding cost. Measure the target hardware before enabling it.
 
 ## Measure a change
 

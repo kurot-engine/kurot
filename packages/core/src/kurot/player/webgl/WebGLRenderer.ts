@@ -161,6 +161,7 @@ export class WebGLRenderer {
 		this._nestLevel++;
 		const ctx = buffer.context;
 		const initialDrawCalls = ctx.$drawCalls;
+		ctx.videoFrameId++;
 		ctx.pushBuffer(buffer);
 
 		try {

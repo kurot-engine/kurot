@@ -1,6 +1,6 @@
 # Video
 
-Package: `@kurot/core@3.7.1`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class Video extends Bitmap
@@ -71,6 +71,7 @@ Related types: [Bitmap](Bitmap-class.md).
 | `texture` | public, inherited | [open](Video-class/texture-accessor.md) |
 | `tint` | public, inherited | [open](Video-class/tint-accessor.md) |
 | `touchEnabled` | public, inherited | [open](Video-class/touchEnabled-accessor.md) |
+| `videoSampling` | public | [open](Video-class/videoSampling-accessor.md) |
 | `visible` | public, inherited | [open](Video-class/visible-accessor.md) |
 | `volume` | public | [open](Video-class/volume-accessor.md) |
 | `width` | public, inherited | [open](Video-class/width-accessor.md) |

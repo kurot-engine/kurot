@@ -1,6 +1,6 @@
 # BitmapData
 
-Package: `@kurot/core@3.7.1`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class BitmapData
@@ -28,6 +28,7 @@ have released the source.
 | `width` | public | [open](BitmapData-class/width-property.md) |
 | `minification` | public | [open](BitmapData-class/minification-accessor.md) |
 | `source` | public | [open](BitmapData-class/source-accessor.md) |
+| `videoSampling` | public | [open](BitmapData-class/videoSampling-accessor.md) |
 | `clearCompressedTextureData` | public | [open](BitmapData-class/clearCompressedTextureData-method.md) |
 | `dispose` | public | [open](BitmapData-class/dispose-method.md) |
 | `getCompressed2dTextureData` | public | [open](BitmapData-class/getCompressed2dTextureData-method.md) |

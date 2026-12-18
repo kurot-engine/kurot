@@ -1,6 +1,6 @@
 # @kurot/core architecture
 
-> Package version: 3.7.1. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
+> Package version: 3.8.0. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
 > The [AI context map](./ai-context.md) covers directories, non-obvious behavior,
 > terminology and task-to-file references. This document explains design choices
 > and internal mechanisms for contributors; the two documents complement each other.
@@ -199,6 +199,12 @@ when their Graphics/TextField owners are garbage-collected. Explicit
 `destroyRenderable()` remains an optional immediate-release path; it unregisters
 the GC callback to avoid duplicate deletion. BitmapPipe and MeshPipe have no
 pipe-owned texture cleanup because their textures belong to BitmapData.
+
+For video frames, each WebGL context tracks one upload per `BitmapData`.
+[Video sampling](render-quality.md#downsample-a-standalone-video) uses
+`contentVersion` to refresh only the requested reduction levels. Each view
+selects a level using its projected size in the active render buffer. Disposing
+the owner releases all uploads. Destroying a player releases its own copy.
 
 ### 3.3 Render groups
 

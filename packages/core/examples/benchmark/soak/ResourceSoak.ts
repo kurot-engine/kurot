@@ -27,6 +27,7 @@ const app = createPlayer({
 	canvas,
 	contentWidth: 640,
 	contentHeight: 480,
+	resolution: 1,
 	scaleMode: StageScaleMode.NO_SCALE,
 });
 const root = new Sprite();
@@ -34,14 +35,29 @@ let cycles = 0;
 app.start(root);
 app.stop();
 
+// One decoder, many successive upload owners. Detach before each disposal
+// so the soak exercises level retirement without reloading the media.
+const video = document.createElement('video');
+video.muted = true;
+video.src = new URL('../../visual-regression/video/lines-256.webm', import.meta.url).href;
+const ready = new Promise<void>((resolve, reject) => {
+	video.onloadeddata = () => resolve();
+	video.onerror = () => reject(new Error('Cannot decode soak video'));
+});
+
 const state: ResourceSoakState = {
 	status: 'ready',
 	async runCycles(count: number): Promise<SoakSnapshot> {
 		state.status = 'running';
 		try {
+			await ready;
+			const start = app.player.textureContext?.videoTextures?.passes ?? 0;
 			for (let i = 0; i < count; i++) {
 				runLifecycleCycle(i);
 				if (i % 20 === 19) await nextFrame();
+			}
+			if ((app.player.textureContext?.videoTextures?.passes ?? 0) - start !== count * 2) {
+				throw new Error('Expected two shared video passes per allocation');
 			}
 			state.status = 'ready';
 			const result = state.snapshot();
@@ -84,6 +100,18 @@ show(state.snapshot());
 function runLifecycleCycle(index: number): void {
 	const scene = new Sprite();
 	const textures: Texture[] = [];
+	const data = new BitmapData(video);
+	data.width = data.height = 256;
+	data.videoSampling = 'prefilter';
+	const frame = new Texture();
+	frame.setBitmapData(data);
+	for (let i = 0; i < 2; i++) {
+		const view = new Bitmap(frame);
+		view.width = view.height = 64;
+		view.x = i * 80;
+		view.y = 300;
+		scene.addChild(view);
+	}
 	for (let i = 0; i < 16; i++) {
 		const texture = makeTexture(index + i);
 		textures.push(texture);
@@ -105,6 +133,7 @@ function runLifecycleCycle(index: number): void {
 	root.addChild(scene);
 	app.player.render(true, 0);
 	root.removeChild(scene);
+	data.$releaseTextureUpload();
 	for (const texture of textures) texture.dispose();
 	app.player.render(true, 0);
 	cycles++;

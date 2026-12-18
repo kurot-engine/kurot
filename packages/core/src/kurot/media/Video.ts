@@ -1,3 +1,4 @@
+import { VideoFrames } from './VideoFrames.js';
 import { Bitmap } from '../display/Bitmap.js';
 import { BitmapData } from '../display/texture/BitmapData.js';
 import { Texture } from '../display/texture/Texture.js';
@@ -26,8 +27,8 @@ export class Video extends Bitmap {
 	private _userPause = false;
 	private _userPlay = false;
 	private _isPlayed = false;
-	private _frameCallbackId?: number;
-	private _usesAnimationFrame = false;
+	private _frames?: VideoFrames;
+	private _videoSampling: BitmapData['videoSampling'] = 'linear';
 
 	// ── Constructor ───────────────────────────────────────────────────────────
 	public constructor(url?: string) {
@@ -49,10 +50,25 @@ export class Video extends Bitmap {
 	}
 
 	// ── Getters / Setters ─────────────────────────────────────────────────────
+	/**
+	 * Sampling for standalone video frames, including subsequent loads.
+	 * Defaults to linear. Posters and fullscreen DOM playback are unaffected.
+	 */
+	public get videoSampling(): BitmapData['videoSampling'] {
+		return this._videoSampling;
+	}
+	public set videoSampling(value: BitmapData['videoSampling']) {
+		this._videoSampling = value;
+		if (this._videoData) {
+			this._videoData.videoSampling = value;
+		}
+	}
+
 	public get src(): string {
 		return this._src;
 	}
 	public set src(value: string) {
+		this.clearVideoFrame();
 		this._src = value;
 		this._video.src = resolveResourceUrl(value);
 	}
@@ -116,11 +132,8 @@ export class Video extends Bitmap {
 
 	// ── Public methods ────────────────────────────────────────────────────────
 	public load(url: string): void {
-		this.cancelFrameUpdates();
+		this.clearVideoFrame();
 		this._src = url;
-		this._loaded = false;
-		this._isPlayed = false;
-		this.texture = this.makePosterTexture();
 
 		if (url.startsWith('http://') || url.startsWith('https://')) {
 			this._video.crossOrigin = 'anonymous';
@@ -151,7 +164,7 @@ export class Video extends Bitmap {
 
 	public pause(): void {
 		this._userPlay = false;
-		this.cancelFrameUpdates();
+		this._frames?.stop();
 		if (this._waiting) {
 			this._userPause = true;
 			return;
@@ -161,15 +174,22 @@ export class Video extends Bitmap {
 	}
 
 	public close(): void {
-		this.cancelFrameUpdates();
 		this._video.pause();
 		this._video.removeEventListener('canplaythrough', this.onVideoLoaded);
 		this._video.removeEventListener('ended', this.onVideoEnded);
 		this._video.removeEventListener('error', this.onVideoError);
 		this._video.removeEventListener('waiting', this.onVideoWaiting);
 		this._video.removeEventListener('canplay', this.onVideoCanPlay);
+		this.clearVideoFrame();
 		this._video.removeAttribute('src');
 		this._video.load();
+	}
+
+	// ── Private methods ───────────────────────────────────────────────────────
+	private clearVideoFrame(): void {
+		this._frames?.dispose();
+		this._frames = undefined;
+		this._waiting = this._userPlay = this._userPause = false;
 		this._loaded = false;
 		this._isPlayed = false;
 		this.texture = this.makePosterTexture();
@@ -177,7 +197,6 @@ export class Video extends Bitmap {
 		this._videoTexture = undefined;
 	}
 
-	// ── Private methods ───────────────────────────────────────────────────────
 	private videoPlay(): void {
 		this._userPause = false;
 		if (this._waiting) {
@@ -185,9 +204,14 @@ export class Video extends Bitmap {
 			return;
 		}
 		this._userPlay = false;
+		const frames = this._frames;
 		void this._video
 			.play()
-			.then(() => this.scheduleFrameUpdate())
+			.then(() => {
+				if (frames === this._frames && this._isPlayed && !this._video.paused) {
+					frames?.start();
+				}
+			})
 			.catch(() => {
 				IOErrorEvent.dispatchIOErrorEvent(this);
 			});
@@ -228,34 +252,21 @@ export class Video extends Bitmap {
 		return texture;
 	}
 
-	private scheduleFrameUpdate(): void {
-		if (!this._isPlayed || this._frameCallbackId !== undefined) return;
-		if (typeof this._video.requestVideoFrameCallback === 'function') {
-			this._usesAnimationFrame = false;
-			this._frameCallbackId = this._video.requestVideoFrameCallback(this.onVideoFrame);
-		} else {
-			this._usesAnimationFrame = true;
-			this._frameCallbackId = requestAnimationFrame(this.onAnimationFrame);
-		}
-	}
-
-	private cancelFrameUpdates(): void {
-		if (this._frameCallbackId === undefined) return;
-		if (this._usesAnimationFrame) {
-			cancelAnimationFrame(this._frameCallbackId);
-		} else {
-			this._video.cancelVideoFrameCallback(this._frameCallbackId);
-		}
-		this._frameCallbackId = undefined;
-	}
-
-	private updateVideoFrame(): void {
-		BitmapData.invalidate(this._videoData);
-	}
-
 	private onVideoLoaded = (): void => {
+		if (
+			this._loaded &&
+			this._videoData?.width === this._video.videoWidth &&
+			this._videoData.height === this._video.videoHeight
+		) {
+			// A rebuffer or seek can trigger canplaythrough again on the same
+			// source. Keep its upload and clock while preserving the event.
+			this.dispatchEventWith(Event.COMPLETE);
+			return;
+		}
+		this._frames?.dispose();
 		this._loaded = true;
 		const bitmapData = new BitmapData(this._video);
+		bitmapData.videoSampling = this._videoSampling;
 		bitmapData.deleteSource = false;
 		bitmapData.width = this._video.videoWidth;
 		bitmapData.height = this._video.videoHeight;
@@ -263,14 +274,18 @@ export class Video extends Bitmap {
 		const texture = new Texture();
 		texture.disposeBitmapData = false;
 		texture.setBitmapData(bitmapData);
+		this._frames = new VideoFrames(this._video, bitmapData);
 		this._videoData = bitmapData;
 		this._videoTexture = texture;
 		this.texture = texture;
+		if (this._isPlayed && !this._video.paused) {
+			this._frames.start();
+		}
 		this.dispatchEventWith(Event.COMPLETE);
 	};
 
 	private onVideoEnded = (): void => {
-		this.cancelFrameUpdates();
+		this._frames?.stop();
 		this._isPlayed = false;
 		if (this.fullscreen) {
 			this.exitFullscreen();
@@ -293,17 +308,5 @@ export class Video extends Bitmap {
 		} else if (this._userPlay) {
 			this.videoPlay();
 		}
-	};
-
-	private onVideoFrame = (): void => {
-		this._frameCallbackId = undefined;
-		this.updateVideoFrame();
-		this.scheduleFrameUpdate();
-	};
-
-	private onAnimationFrame = (): void => {
-		this._frameCallbackId = undefined;
-		this.updateVideoFrame();
-		this.scheduleFrameUpdate();
 	};
 }

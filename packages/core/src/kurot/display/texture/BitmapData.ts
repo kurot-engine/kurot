@@ -189,6 +189,8 @@ export class BitmapData {
 
 	private _source?: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer;
 	private _textureDisposer?: () => void;
+	private _videoDisposers?: Map<object, () => void>;
+	private _videoSampling: 'linear' | 'prefilter' = 'linear';
 	private _minification: 'linear' | 'mipmap' | 'trilinear' = 'linear';
 
 	// ── Constructor ───────────────────────────────────────────────────────────
@@ -210,6 +212,22 @@ export class BitmapData {
 	// ── Getters / Setters ─────────────────────────────────────────────────────
 
 	/**
+	 * Opts an isolated, unpacked HTML video into shared WebGL downsampling.
+	 * Leave atlases and packed media on the default linear path. Canvas,
+	 * partial views and unsmoothed draws keep ordinary sampling.
+	 */
+	public get videoSampling(): 'linear' | 'prefilter' {
+		return this._videoSampling;
+	}
+
+	public set videoSampling(value: 'linear' | 'prefilter') {
+		if (this._videoSampling !== value) {
+			this._videoSampling = value;
+			BitmapData.markUsersDirty(this);
+		}
+	}
+
+	/**
 	 * WebGL minification for the entire shared page. The default is linear.
 	 * Mipmap selects the nearest level with bilinear sampling. Trilinear blends
 	 * adjacent levels. Only opt in for isolated images or mip-safe pages.
@@ -229,7 +247,7 @@ export class BitmapData {
 
 	/**
 	 * Underlying pixels or encoded data. Replacement does not dispose the previous
-	 * source, update dimensions, or invalidate an existing upload.
+	 * source or update dimensions. Replacing a video detaches its GPU resources.
 	 */
 	public get source():
 		HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer | undefined {
@@ -238,6 +256,9 @@ export class BitmapData {
 	public set source(
 		value: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer | undefined,
 	) {
+		if (value !== this._source && (this._videoDisposers || (this._textureDisposer && value && 'videoWidth' in value))) {
+			this.$releaseTextureUpload();
+		}
 		this._source = value;
 	}
 
@@ -314,15 +335,32 @@ export class BitmapData {
 	 * Replaces the current upload's cleanup hook, including after context restore.
 	 * Explicit disposal consumes it once before releasing the pixel source.
 	 */
-	public $setTextureDisposer(dispose: () => void): void {
-		this._textureDisposer = dispose;
+	public $setTextureDisposer(dispose: () => void, videoContext?: object): void {
+		if (videoContext) {
+			(this._videoDisposers ??= new Map()).set(videoContext, dispose);
+		} else {
+			this._textureDisposer = dispose;
+		}
 	}
 
 	/**
 	 * @internal
 	 * Releases the current GPU upload once while retaining its decoded source.
 	 */
-	public $releaseTextureUpload(): void {
+	public $releaseTextureUpload(videoContext?: object): void {
+		if (videoContext) {
+			const dispose = this._videoDisposers?.get(videoContext);
+			this._videoDisposers?.delete(videoContext);
+			dispose?.();
+			return;
+		}
+		const videos = this._videoDisposers;
+		this._videoDisposers = undefined;
+		if (videos) {
+			for (const dispose of videos.values()) {
+				dispose();
+			}
+		}
 		const release = this._textureDisposer;
 		this._textureDisposer = undefined;
 		release?.();

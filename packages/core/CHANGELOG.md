@@ -4,6 +4,22 @@ All notable changes to `@kurot/core` are documented here.
 
 ---
 
+## 3.8.0 — 2026-12-18
+
+- Add opt-in [video downsampling](docs/render-quality.md#downsample-a-standalone-video)
+  through `Video.videoSampling` and `BitmapData.videoSampling`. WebGL can share
+  up to three premultiplied 2×2 reductions per isolated source and frame.
+  The default stays `'linear'`. Unsmoothed draws, partial views, Canvas 2D
+  and static mipmaps keep their existing sampling behavior.
+- Track video uploads per context and release derived surfaces with their
+  source. Reuse paused frames, refresh paused seeks and poll playback counters
+  when video frame callbacks are unavailable.
+- Restore the parent render target after prefiltering so a newly allocated
+  object mask draws the first video frame correctly. Rebuild levels on demand
+  after context restoration and use the original frame if allocation fails.
+- Align `Capabilities.engineVersion` and benchmark reports with the Core
+  package version. No dependency, asset or application migration is required.
+
 ## 3.7.1 — 2026-12-18
 
 - Fix [foreground frame pacing](docs/ticker.md#scheduling) on high-refresh

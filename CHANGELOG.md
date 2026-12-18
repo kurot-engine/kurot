@@ -5,6 +5,22 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-18 — Prepare Core 3.8.0 for standalone video sampling
+
+- [Core 3.8.0](packages/core/CHANGELOG.md) adds opt-in WebGL prefiltering
+  through `Video.videoSampling` and `BitmapData.videoSampling`. Views sharing
+  a source reuse uploads and reductions for the same frame in each context.
+  The default remains `'linear'`. Existing media needs no conversion.
+- Runtime and benchmark versions now match the package manifest. Existing
+  SDK peer and development ranges accept 3.8.0. The CLI starters still use
+  `latest`. Application manifests and lockfiles are unchanged.
+- On Node 22.24.0, the clean Core build, 1,219 unit tests, 10 video browser
+  regressions, five benchmark smoke cases and device record export passed.
+  No reference machine was configured for the performance threshold check.
+- All 22 API examples compiled against built declarations and source-free
+  packages. The video README example compiled against the packed Core types.
+  Two local Core archives matched byte for byte.
+
 ## 2026-12-18 — Verify CLI 5.5.0 and ui-runtime 0.15.0 publications
 
 Both packages are available under npm `latest`. Their registry `gitHead`

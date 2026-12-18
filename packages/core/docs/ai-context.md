@@ -7,7 +7,7 @@ Use [render quality](render-quality.md), [text layout](text-layout.md), [texture
 [audio playback](audio-playback.md) and [centered flips](../../../docs/centered-flips.md)
 when changing those contracts.
 
-Package identity: `@kurot/core@3.7.1`. It provides Kurot's
+Package identity: `@kurot/core@3.8.0`. It provides Kurot's
 scene graph, events, rendering, text, resource, network and media runtime. Rendering uses a
 flat `InstructionSet + RenderPipe` pipeline. ES2022 / evergreen browsers only
 with `strict: true`. Two
@@ -173,8 +173,11 @@ colocated under `examples/benchmark/`; none are exported from `index.ts`.
   context and source; compile/link failures throw and abort the failed frame.
 - `Video` extends `Bitmap` and is directly renderable. It swaps between poster
   and video textures, invalidates `BitmapData` on each available video frame,
-  and uses `requestAnimationFrame` only when `requestVideoFrameCallback` is
-  unavailable.
+  and uses `media/VideoFrames.ts` to poll frame counters or estimate from
+  changed media time when video callbacks are unavailable. For manual wrappers,
+  the owner invalidates one shared `BitmapData`. [Video sampling](render-quality.md#downsample-a-standalone-video)
+  opts isolated video into `player/webgl/VideoTextures.ts`. Use the active buffer
+  matrix for physical footprint and keep cropped pages on the original upload.
 - hitTest / lookup APIs return `undefined`, never `null`, throughout — check
   `=== undefined`.
 

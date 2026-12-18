@@ -34,7 +34,7 @@ installation establish its baseline. Package versions are independent.
 
 | Package | Version | Role | Read first |
 | --- | --- | --- | --- |
-| `@kurot/core` | 3.7.1 | Display, rendering, events, text, resources, media | [context](packages/core/docs/ai-context.md) |
+| `@kurot/core` | 3.8.0 | Display, rendering, events, text, resources, media | [context](packages/core/docs/ai-context.md) |
 | `@kurot/ui` | 5.4.0 | Components, layouts, skins, theming, binding | [context](packages/ui/docs/ai-context.md) |
 | `@kurot/game` | 3.3.0 | Tween, MovieClip, particles, ScrollView, URLLoader | [context](packages/game/docs/ai-context.md) |
 | `@kurot/cli` | 5.5.0 | Build-time KUI XML → ESM and project tooling | [context](packages/cli/docs/ai-context.md) |
@@ -59,6 +59,7 @@ do not establish the required implementation.
 | --- | --- |
 | Stage defaults, canvas startup or config watching | [stage configuration](packages/core/docs/stage-configuration.md), [CLI watching](packages/cli/docs/dev-resource-watching.md) |
 | Texture/sheet dimensions, density, trim or grids | [texture density](packages/core/docs/texture-density.md) |
+| Backing scale, static mipmaps or video sampling | [render quality](packages/core/docs/render-quality.md) |
 | Text alignment, wrapping, input, measurement or outlines | [Core text](packages/core/docs/text-layout.md), [Label layout](packages/ui/docs/label-text-layout.md) |
 | Sound playback and loop counts | [audio playback](packages/core/docs/audio-playback.md) |
 | Bitmap repeat/clip or centered flips | [bitmap fill](packages/core/docs/bitmap-fill.md), [flips](docs/centered-flips.md) |
