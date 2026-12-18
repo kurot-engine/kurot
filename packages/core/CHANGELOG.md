@@ -6,6 +6,11 @@ All notable changes to `@kurot/core` are documented here.
 
 ## 3.10.0 — 2026-12-19
 
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.10.0).
+A clean build of [`1116e1ec2`](https://github.com/kurot-engine/kurot/commit/1116e1ec26a3e344f2f64cf899592fd5aca6261e)
+reproduced the archive byte for byte. The registry recorded the preceding
+commit `3f17c3748` as `gitHead`.
+
 - Add bounded, player-owned [digit pages](docs/bitmap-fonts.md#shared-pages-for-dynamic-numbers)
   for UI 5.5.0's opt-in `Label.cacheDigits` and `EffectLabel.cacheDigits` on
   WebGL 1 and 2. Reuse bitmap text batching and release each page with its

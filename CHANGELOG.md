@@ -5,6 +5,37 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-19 — Verify Core 3.10.0 and UI 5.5.0 on npm
+
+Both versions resolved under npm `latest`. Each download passed SHA-512 and
+SHA-1 verification. npm recorded `3f17c3748` as `gitHead` for both packages.
+That commit contains Core 3.8.0 and UI 5.4.0. A clean checkout of
+[`1116e1ec2`](https://github.com/kurot-engine/kurot/commit/1116e1ec26a3e344f2f64cf899592fd5aca6261e)
+with frozen lockfiles reproduced both npm archives byte for byte.
+
+| Package | Archive bytes | Files | npm integrity |
+| --- | ---: | ---: | --- |
+| [@kurot/core 3.10.0](https://www.npmjs.com/package/@kurot/core/v/3.10.0) | 775,997 | 3,416 | `sha512-I1u+X3O4V0FVnqoxTYzzN00IH2paimtzhVZt5WvE8rEavGlXfON3R1MrMcw1AUY/YYWJfyL661Nmh7+Hfd+xhQ==` |
+| [@kurot/ui 5.5.0](https://www.npmjs.com/package/@kurot/ui/v/5.5.0) | 600,477 | 5,905 | `sha512-LrcSfEmMazTODLwPXHV1+DBVT0AeNqnVUhDaBaNfCJ5SHZt09G2TFZSIIBMjKl3toIj2uukRc09ptdvDYHtSrg==` |
+
+- [Core 3.10.0](packages/core/CHANGELOG.md) shares bounded WebGL digit
+  pages, reuses uploads when creating atlas views and restores source-over
+  blending after context loss. The runtime reports 3.10.0.
+- [UI 5.5.0](packages/ui/CHANGELOG.md) adds the TypeScript-only
+  [`cacheDigits` option](packages/ui/docs/digit-cache.md) on Label and
+  EffectLabel. It defaults to false. Install both versions for acceleration.
+  Older supported Core releases and Canvas keep whole-string rendering.
+- UI retains its Core `^3.2.1` peer. Existing SDK peer and development
+  ranges accept the new versions. CLI starters use `latest`. Application
+  adoption is separate and exact pins need explicit updates.
+- On Node.js 22.24.0 both clean builds passed, along with 1,229 Core tests
+  and 716 UI tests. All 23 API examples compiled against both built
+  declarations and the matching source-free archives.
+- A fresh npm installation with strict peer checks resolved a single Core
+  instance. Version banners, API indexes, runtime defaults and TypeScript
+  declarations matched. All 44 digit-cache browser tests passed against the
+  registry packages on WebGL 1, WebGL 2 and Canvas.
+
 ## 2026-12-18 — Verify Core 3.8.0 on npm
 
 npm `latest` resolves to [@kurot/core 3.8.0](https://www.npmjs.com/package/@kurot/core/v/3.8.0).

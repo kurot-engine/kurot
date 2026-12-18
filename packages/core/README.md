@@ -3,7 +3,7 @@
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
 for browser games.
 
-Source **3.10.0** · [npm package](https://www.npmjs.com/package/@kurot/core) ·
+Version [**3.10.0**](https://www.npmjs.com/package/@kurot/core/v/3.10.0) ·
 [Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.

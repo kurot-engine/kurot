@@ -6,6 +6,11 @@ All notable changes to `@kurot/ui` are documented here.
 
 ## 5.5.0 — 2026-12-19
 
+[Published on npm](https://www.npmjs.com/package/@kurot/ui/v/5.5.0).
+A clean build of [`1116e1ec2`](https://github.com/kurot-engine/kurot/commit/1116e1ec26a3e344f2f64cf899592fd5aca6261e)
+reproduced the archive byte for byte. The registry recorded the preceding
+commit `3f17c3748` as `gitHead`.
+
 - Add [`Label.cacheDigits` and `EffectLabel.cacheDigits`](docs/digit-cache.md)
   for frequently changing single-line numbers. TypeScript opt-in defaults to
   false. Core 3.10.0 and later share glyph pages by style and density on

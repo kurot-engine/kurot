@@ -3,7 +3,7 @@
 Native skinnable components, layout, collections, binding and view states for
 Kurot games.
 
-Version **5.5.0** · [Release notes](CHANGELOG.md)
+Version [**5.5.0**](https://www.npmjs.com/package/@kurot/ui/v/5.5.0) · [Release notes](CHANGELOG.md)
 
 Requires Core **^3.2.1** for stable font-frame text layout and native BackdropBlur.
 
