@@ -3,7 +3,7 @@
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
 for browser games.
 
-Version **3.8.0** · [npm package](https://www.npmjs.com/package/@kurot/core/v/3.8.0) ·
+Source **3.10.0** · [npm package](https://www.npmjs.com/package/@kurot/core) ·
 [Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
@@ -16,7 +16,8 @@ and docs without requiring the engine source.
 | Contract | Guide |
 | --- | --- |
 | Text wrapping, alignment, measurement and fonts | [Text layout](docs/text-layout.md) |
-| Backing resolution, mipmaps, video downsampling and frame statistics | [Render quality](docs/render-quality.md) |
+| Frequently changing scores, amounts and multipliers | [Shared digit pages](docs/bitmap-fonts.md#shared-pages-for-dynamic-numbers) |
+| Backing resolution, mipmaps, packed video alpha, downsampling and frame statistics | [Render quality](docs/render-quality.md) |
 | Texture units, density and atlas frames | [Texture density](docs/texture-density.md) |
 | Bitmap scale, repeat and clip | [Bitmap fill](docs/bitmap-fill.md) |
 | Audio time units, loops and channel cleanup | [Audio playback](docs/audio-playback.md) |
@@ -28,6 +29,17 @@ and docs without requiring the engine source.
 When leaving a game view, destroy its player before reusing the canvas. Destruction detaches WebGL context listeners and releases player-owned GPU storage; the application still owns its decoded pixels. Aborting a ResourceLoader batch ends its queue notifications. An already-running analyzer may finish its own work, but cannot settle or retry the next batch.
 
 Finite Web Audio repeats end on the scheduled output frame, including when the decoded sound's length cannot be represented exactly in seconds. See [audio playback](docs/audio-playback.md) for offset and loop-count behavior.
+
+## Restore packed video alpha
+
+Use [`BitmapData.fromPackedVideo(video)`](docs/api/BitmapData-class/static-fromPackedVideo-method.md)
+when a single video stores RGB in its top half and opacity in the red channel
+of its bottom half. In WebGL 1 and 2, every sprite sharing that wrapper uses
+the same premultiplied texture in the player's context.
+
+Keep your existing playback clock. Call `BitmapData.invalidate(data)` once
+per new picture, even when many sprites display it. Leave atlas sampling
+on `'linear'`. See [setup, fallback and counters](docs/render-quality.md#restore-packed-video-alpha).
 
 ## Downsample a standalone video
 
@@ -145,7 +157,7 @@ prefer modest quality and a suitable resolution cap. See
 [the complete contract and example](docs/backdrop-blur.md).
 
 The separate UI package provides an
-[UI 5.1 layout wrapper](../ui/docs/backdrop.md); XML integration is not added.
+[UI 5.1 layout wrapper](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/backdrop.md); XML integration is not added.
 
 ## Texture alpha testing
 
@@ -156,8 +168,9 @@ do not adjust `texture.offsetX/Y` again. The method truncates toward zero and
 samples without smoothing. Any nonzero alpha hits, including 1.
 
 The shared Canvas sampler requires no Bitmap/RenderTexture allocation or Player
-initialization. It reads mutable sources on every call, propagates readback
-errors and resets sampling state without disposing borrowed pixels. See
+initialization. It reads ordinary mutable sources on every call. Packed video
+uses a CPU copy shared until the next invalidation. The sampler propagates
+readback errors and resets sampling state without disposing borrowed pixels. See
 [the full contract](docs/texture-density.md#texture-alpha-testing).
 
 Core 3.1 removes the unsupported base `Texture.getPixel32()` declaration as an
@@ -175,8 +188,9 @@ pnpm add @kurot/core@3
 ```
 
 The [density policy, static mipmaps and frame statistics](docs/render-quality.md)
-require Core 3.7.0 or later. Stage render scale requires 3.7.1 and video
-prefiltering requires 3.8.0. Existing projects keep their sampling defaults.
+require Core 3.7.0 or later. Stage render scale requires 3.7.1, standalone
+video prefiltering requires 3.8.0, and packed video alpha and its counters
+require 3.9.0. Existing projects keep their sampling defaults.
 
 Core depends on `@kurot/bitmap-font ^0.1.0` for bitmap-font data and shared
 layout. Package installation resolves this dependency from npm. Install other
@@ -276,7 +290,7 @@ display-tree heritage. Kurot defines its own current API and lifecycle contracts
 ## Quick Start
 
 For a complete gameplay loop, read the [game-authoring guide](docs/game-authoring.md)
-and the repository's [Star Catcher reference project](../../examples/star-catcher/README.md).
+and the repository's [Star Catcher reference project](https://github.com/kurot-engine/kurot/blob/main/examples/star-catcher/README.md).
 
 ```typescript
 import { createPlayer, Sprite, Shape } from '@kurot/core';
@@ -455,7 +469,7 @@ MIT
 ## Resource manifests
 
 Sheet subkeys are metadata objects. Image/frame grids use logical coordinates;
-see the [resource format contract](../ui-document/docs/resource-nine-slice.md)
+see the [resource format contract](https://github.com/kurot-engine/kurot/blob/main/packages/ui-document/docs/resource-nine-slice.md)
 for validation, defaults and authoring rules.
 
 ## Bitmap fonts
@@ -473,6 +487,13 @@ of `font.data.spaceAdvance`. See the linked contracts before migrating custom
 bitmap-text measurements.
 UI BitmapLabel, document font references and CLI/runtime font adapters use
 this contract; project resource ownership remains explicit.
+
+Core 3.10.0 and UI 5.5.0 support [shared digit pages](docs/bitmap-fonts.md#shared-pages-for-dynamic-numbers)
+on WebGL 1 and 2. Set `cacheDigits = true` on a native `Label` or `EffectLabel`
+for a frequently changing number with stable styling. Each player shares pages
+across matching controls and releases a page when its last user detaches.
+Lazily creating a glyph view reuses the page upload until its source pixels
+change. Canvas 2D keeps the original text renderer.
 
 ## Release resource versions
 

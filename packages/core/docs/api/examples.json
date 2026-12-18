@@ -1,6 +1,6 @@
 {
   "package": "@kurot/core",
-  "version": "3.8.0",
+  "version": "3.10.0",
   "examples": [
     {
       "file": "examples/c54bc3fde14d.ts",
@@ -13,6 +13,10 @@
     {
       "file": "examples/2686963017bf.ts",
       "owner": "BackdropBlur"
+    },
+    {
+      "file": "examples/95d4ea6178c1.ts",
+      "owner": "BitmapData.fromPackedVideo"
     },
     {
       "file": "examples/3e3cd12d6e21.ts",

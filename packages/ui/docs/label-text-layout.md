@@ -7,6 +7,10 @@ same native component. UI requires Core ^3.2.1 for the stable dynamic
 font-frame contract below. Core 3.2.2 is recommended for render-only ink
 protection and mixed-size row scrolling; it does not raise that peer minimum.
 
+For high-frequency single-line numbers see [shared digit glyphs](digit-cache.md).
+`Label.cacheDigits` changes painting only. The original field continues to
+determine fitting, layout, alignment and overflow.
+
 ## Outline-safe layout
 
 Nonempty dynamic Labels with a positive finite `stroke` reserve separate

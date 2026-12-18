@@ -21,13 +21,13 @@ reproduction and preserve the chosen SDK versions while developing gameplay.
 CLI-compiled skins run through UI without ui-runtime. ui-document is headless;
 the game starter uses it for project styles, not as a rendering engine.
 
-For authored game UI, see the [standard UI workflow](../../ui/docs/ui-authoring.md)
-and [ScoreHUD example](../../ui/docs/recipes/score-hud.md). Both guides ship in
+For authored game UI, see the [standard UI workflow](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/ui-authoring.md)
+and [ScoreHUD example](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/recipes/score-hud.md). Both guides ship in
 `@kurot/ui` under `docs/`. Use the installed UI API reference for exact methods
 and properties.
 
 For a complete reference in an engine checkout, read
-[Star Catcher](../../../examples/star-catcher/README.md) and run its `pnpm check`.
+[Star Catcher](https://github.com/kurot-engine/kurot/blob/main/examples/star-catcher/README.md) and run its `pnpm check`.
 It demonstrates input → score → three misses → end → restart → cleanup with
 no asset download or server. The reference project is repository content, not
 part of the Core npm artifact. In a consumer project, use its local entry and

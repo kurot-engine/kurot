@@ -83,7 +83,11 @@ ui-document 0.16. Native TypeScript use only needs UI and Core.
 
 ## Rendering and lifetime
 
-Canvas 2D paints the text to a private surface on both backends. WebGL draws
+For rapidly updating amounts, set `amount.cacheDigits = true` in TypeScript
+to opt into [shared WebGL digit glyphs](digit-cache.md). Vertical gradients,
+outlines and depth can be cached. Glow keeps the original paint pass.
+
+By default Canvas 2D paints the text to a private surface on both backends. WebGL draws
 the resulting Core bitmap. The raster follows `Stage.renderScale` on
 Core 3.7.1 or later and uses 1× on earlier supported hosts. The raster policy limits large allocations
 to 4096 pixels per side and targets four megapixels before block rounding.

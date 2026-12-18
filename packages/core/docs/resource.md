@@ -333,7 +333,7 @@ Applications normally use `Resource.loadGroup()` instead of accessing
 `subkeys` is an object map. Refresh legacy sheets explicitly in the Editor before
 using old string-based manifests. `scale9grid` supplies Image compilation defaults;
 Core does not apply it automatically to arbitrary Bitmap objects. See the
-[resource nine-slice defaults contract](../../ui-document/docs/resource-nine-slice.md).
+[resource nine-slice defaults contract](https://github.com/kurot-engine/kurot/blob/main/packages/ui-document/docs/resource-nine-slice.md).
 
 ### URL resolution
 
@@ -347,7 +347,7 @@ are versioned independently when loaded. JS retains its filename hash.
 Use `resolveResourceUrl` for native fetch/FontFace and UI Theme config URLs before
 Player startup. Without metadata, URLs stay unchanged. Remote URLs and APIs
 outside resource/ retain their original URLs. See the
-[CLI release protocol](../../cli/docs/release-assets.md) for examples and caching
+[CLI release protocol](https://github.com/kurot-engine/kurot/blob/main/packages/cli/docs/release-assets.md) for examples and caching
 requirements.
 
 ### Creating groups dynamically

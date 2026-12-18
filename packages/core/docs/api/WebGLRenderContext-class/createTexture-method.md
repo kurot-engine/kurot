@@ -1,9 +1,9 @@
 # createTexture
 
-Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
 
 ```ts
-createTexture(source: CompressedTextureData | HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap, sourcePremultipliedAlpha: boolean): WebGLTexture;
+createTexture(source: HTMLVideoElement | HTMLCanvasElement | HTMLImageElement | ImageBitmap | CompressedTextureData, sourcePremultipliedAlpha: boolean): WebGLTexture;
 ```
 
 **Default sourcePremultipliedAlpha:** `false`

@@ -4,6 +4,15 @@ import type {} from '../FilterHarness.js';
 for (const backend of ['webgl1', 'webgl2']) {
 	const url = 'http://127.0.0.1:4174/visual-regression/filter-tests.html?backend=' + backend;
 
+	test(backend + ' packed video pixels, shared uploads and restoration', async ({ page }) => {
+		await page.goto(url);
+		await page.evaluate(async () => {
+			const path = './video/packed.ts';
+			const tools: typeof import('../video/packed.js') = await import(path);
+			await tools.packedPlayback();
+		});
+	});
+
 	test(backend + ' experimental packed color and alpha planes share the engine context', async ({ page }) => {
 		await page.goto(url);
 		const result = await page.evaluate(async () => {

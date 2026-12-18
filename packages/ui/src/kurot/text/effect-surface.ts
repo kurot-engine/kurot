@@ -3,6 +3,7 @@ import type { Stage } from '@kurot/core';
 import type { EffectColorStop, EffectLabel } from '../components/EffectLabel.js';
 import { applyFont } from './effect-text.js';
 import type { EffectLine } from './effect-text.js';
+import type { DigitRun } from './DigitRun.js';
 
 function rgb(color: number): string {
 	return '#' + color.toString(16).padStart(6, '0');
@@ -68,38 +69,47 @@ export class EffectSurface extends Bitmap {
 	}
 
 	public release(): void {
-		const texture = this.texture;
-		this.texture = undefined;
-		texture?.dispose();
-		if (this._context) {
-			this._context.canvas.width = 0;
-			this._context.canvas.height = 0;
-			this._context = undefined;
-		}
-		this._painted = undefined;
+		this._releaseRaster();
+		this._context = undefined;
 	}
 
-	public draw(line: EffectLine, width: number, height: number, stops?: readonly EffectColorStop[]): void {
+	public draw(
+		line: EffectLine, width: number, height: number, stops?: readonly EffectColorStop[], digits?: DigitRun,
+	): void {
 		const w = Math.min(width, line.width);
 		const h = Math.min(height, line.height);
-		this.visible = w > 0 && h > 0;
-		if (!this.visible) {
+		if (!(w > 0 && h > 0)) {
+			this.visible = false;
+			digits?.release();
 			return;
 		}
 		const dx = offset(this._label.textAlign, width - line.width);
 		const dy = offset(this._label.verticalAlign, height - line.height);
 		this.x = Math.max(0, dx);
 		this.y = Math.max(0, dy);
+		const sameBounds = this.width === w && this.height === h;
+		this.width = w;
+		this.height = h;
+		if (digits && dx >= 0 && dy >= 0 && w === line.width && h === line.height &&
+			!this._label.glow && this._label.letterSpacing >= 0 && this._label.text === line.text &&
+			this._drawDigits(digits, line, stops)) {
+			this.visible = false;
+			if (this.texture) {
+				// Drop the backing store but keep the measurement context.
+				this._releaseRaster();
+			}
+			return;
+		}
+		digits?.release();
+		this.visible = true;
 		// Limit pathological allocations for very long strings or extreme backing scales.
 		const scale = Math.min(this._density, 4096 / w, 4096 / h, Math.sqrt(4194304 / (w * h)));
 		const cropX = Math.min(0, dx);
 		const cropY = Math.min(0, dy);
-		if (this._painted === line && this.texture?.resolution === scale &&
-			this.width === w && this.height === h && this._cropX === cropX && this._cropY === cropY) {
+		if (sameBounds && this._painted === line && this.texture?.resolution === scale &&
+			this._cropX === cropX && this._cropY === cropY) {
 			return;
 		}
-		this.width = w;
-		this.height = h;
 		const ctx = this.context;
 		const canvas = ctx.canvas;
 		const pixelsW = Math.min(4096, Math.ceil(w * scale / 64) * 64);
@@ -126,6 +136,30 @@ export class EffectSurface extends Bitmap {
 		this._cropY = cropY;
 		BitmapData.invalidate(this.texture.bitmapData);
 		this._painted = line;
+	}
+
+	private _releaseRaster(): void {
+		const texture = this.texture;
+		this.texture = undefined;
+		texture?.dispose();
+		if (this._context) {
+			this._context.canvas.width = 0;
+			this._context.canvas.height = 0;
+		}
+		this._painted = undefined;
+	}
+
+	private _drawDigits(digits: DigitRun, line: EffectLine, stops?: readonly EffectColorStop[]): boolean {
+		const label = this._label;
+		applyFont(this.context, label, line.size);
+		return digits.draw(line.text, line.advance, this.x, this.y, line.width, line.height, line.left, line.baseline, {
+			font: this.context.font, letterSpacing: label.letterSpacing, stroke: label.stroke, depth: label.depth,
+			paintKey: JSON.stringify(['effect', label.textColor, label.strokeColor, label.depthColor,
+				line.frame, line.top - line.baseline, stops]),
+			paint: (ctx, character, x, y) => {
+				this._paint(ctx, { ...line, text: character }, x - line.left, y - line.baseline, this._density, stops);
+			},
+		});
 	}
 
 	private _paint(

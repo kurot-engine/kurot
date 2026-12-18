@@ -1,10 +1,10 @@
 # verticalAlign
 
-Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/ui@5.5.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get verticalAlign(): "top" | "middle" | "bottom";
-set verticalAlign(value: "top" | "middle" | "bottom");
+get verticalAlign(): "bottom" | "middle" | "top";
+set verticalAlign(value: "bottom" | "middle" | "top");
 ```
 
 Text-block alignment inherited from Core (middle on 2.5.3+, top on older

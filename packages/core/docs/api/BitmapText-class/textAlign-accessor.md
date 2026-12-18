@@ -1,10 +1,10 @@
 # textAlign
 
-Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get textAlign(): "left" | "center" | "right";
-set textAlign(value: "left" | "center" | "right");
+get textAlign(): "center" | "left" | "right";
+set textAlign(value: "center" | "left" | "right");
 ```
 
 Line alignment inside the logical width, initially 'left'. Invalid values

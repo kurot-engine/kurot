@@ -1,10 +1,10 @@
 # source
 
-Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get source(): ArrayBuffer | HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | undefined;
-set source(value: ArrayBuffer | HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | undefined);
+get source(): ArrayBuffer | HTMLVideoElement | HTMLCanvasElement | HTMLImageElement | ImageBitmap | undefined;
+set source(value: ArrayBuffer | HTMLVideoElement | HTMLCanvasElement | HTMLImageElement | ImageBitmap | undefined);
 ```
 
 Underlying pixels or encoded data. Replacement does not dispose the previous

@@ -183,10 +183,11 @@ export class Texture {
 	 * Any nonzero alpha, including 1, hits. Outside content, non-finite coordinates
 	 * and missing/encoded-only pixel sources return false.
 	 *
-	 * Uses the same reusable Canvas buffer as Bitmap.pixelHitTest, without retaining
-	 * textures or caching pixels. Mutable sources are read on every call. Canvas
-	 * drawing/readback errors (including cross-origin SecurityError) propagate;
-	 * the buffer is reset even on failure. Caller-owned pixels are never disposed.
+	 * Uses the same reusable Canvas buffer as Bitmap.pixelHitTest. Ordinary
+	 * mutable sources are read on every call. Packed video reconstructs a CPU
+	 * frame on demand and reuses it until BitmapData.invalidate(data).
+	 * Canvas drawing/readback errors (including cross-origin SecurityError)
+	 * propagate. The buffer resets even on failure. Caller-owned pixels stay intact.
 	 * Requires a browser Canvas 2D context, independently of the Player backend or
 	 * output resolution; no Player initialization is needed.
 	 *
@@ -211,7 +212,7 @@ export class Texture {
 	 * ```
 	 */
 	public hitTestAlpha(x: number, y: number): boolean {
-		const source = this.bitmapData?.source;
+		const source = this.bitmapData?.$canvasSource;
 		const contentX = Math.trunc(x);
 		const contentY = Math.trunc(y);
 		if (
@@ -272,6 +273,6 @@ export class Texture {
 		this.sourceWidth = sourceWidth;
 		this.sourceHeight = sourceHeight;
 		this.rotated = rotated;
-		BitmapData.invalidate(this.bitmapData);
+		BitmapData.$invalidateTexture(this.bitmapData);
 	}
 }

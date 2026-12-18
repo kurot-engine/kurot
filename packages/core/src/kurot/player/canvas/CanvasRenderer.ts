@@ -188,7 +188,7 @@ export class CanvasRenderer {
 				const previousSmoothing = ctx.imageSmoothingEnabled;
 				ctx.imageSmoothingEnabled = $displayList.scaleMode === 'linear';
 				ctx.drawImage(
-					$displayList.bitmapData.source as CanvasImageSource,
+					$displayList.bitmapData.$canvasSource as CanvasImageSource,
 					offsetX - $displayList.offsetX,
 					offsetY - $displayList.offsetY,
 					$displayList.canvasBuffer.width / resolution,
@@ -563,7 +563,7 @@ export class CanvasRenderer {
 			const width = texture.scaleBitmapWidth;
 			const height = texture.scaleBitmapHeight;
 			if (this._globalTint === 0xffffff) {
-				ctx.drawImage(data.source as CanvasImageSource, texture.bitmapX, texture.bitmapY, texture.bitmapWidth, texture.bitmapHeight, x, y, width, height);
+				ctx.drawImage(data.$canvasSource as CanvasImageSource, texture.bitmapX, texture.bitmapY, texture.bitmapWidth, texture.bitmapHeight, x, y, width, height);
 			} else {
 				ctx.drawImage(this.getTintedBitmapSource(bitmap, this._globalTint), x, y, width, height);
 			}
@@ -579,7 +579,7 @@ export class CanvasRenderer {
 		const tinted = this._globalTint !== 0xffffff;
 		const source = tinted
 			? this.getTintedBitmapSource(mesh, this._globalTint, mesh.texture?.rotated ?? false)
-			: (bd.source as CanvasImageSource);
+			: (bd.$canvasSource as CanvasImageSource);
 		const sourceX = tinted ? 0 : mesh.bitmapX;
 		const sourceY = tinted ? 0 : mesh.bitmapY;
 		const sourceWidth = mesh.bitmapWidth;
@@ -638,7 +638,7 @@ export class CanvasRenderer {
 			const tinted = this._globalTint !== 0xffffff;
 			const source = tinted
 				? this.getTintedBitmapSource(bitmap, this._globalTint)
-				: bd.source as CanvasImageSource;
+				: bd.$canvasSource as CanvasImageSource;
 			this.drawScale9Bitmap(
 				bitmap, grid, ctx, source,
 				tinted ? 0 : bitmap.bitmapX, tinted ? 0 : bitmap.bitmapY,
@@ -657,7 +657,7 @@ export class CanvasRenderer {
 		const drawH = bitmap.bitmapHeight * pixelScale * scaleY;
 		if (this._globalTint === 0xffffff) {
 			ctx.drawImage(
-				bd.source as CanvasImageSource,
+				bd.$canvasSource as CanvasImageSource,
 				bitmap.bitmapX,
 				bitmap.bitmapY,
 				bitmap.bitmapWidth,
@@ -685,7 +685,7 @@ export class CanvasRenderer {
 		const tinted = this._globalTint !== 0xffffff;
 		const source = tinted
 			? this.getTintedBitmapSource(bitmap, this._globalTint, rotated)
-			: bitmap.bitmapData!.source as CanvasImageSource;
+			: bitmap.bitmapData!.$canvasSource as CanvasImageSource;
 		drawUnscaledBitmapFill(bitmap, width, height, (sx, sy, sw, sh, dx, dy, dw, dh) => {
 			const sourceX = sx - (tinted ? bitmap.bitmapX : 0);
 			const sourceY = sy - (tinted ? bitmap.bitmapY : 0);
@@ -774,7 +774,7 @@ export class CanvasRenderer {
 		if (needsUpdate) {
 			this.updateTintedCanvas(
 				cache,
-				bitmapData.source as CanvasImageSource,
+				bitmapData.$canvasSource as CanvasImageSource,
 				bitmap.bitmapX,
 				bitmap.bitmapY,
 				width,
@@ -1188,7 +1188,7 @@ export class CanvasRenderer {
 		const bd = texture.bitmapData;
 		if (!bd?.source) return 0;
 
-		const source = bd.source as CanvasImageSource;
+		const source = bd.$canvasSource as CanvasImageSource;
 		const bitmapX = texture.bitmapX;
 		const bitmapY = texture.bitmapY;
 		const bitmapWidth = texture.bitmapWidth;

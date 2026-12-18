@@ -1,6 +1,6 @@
 # BitmapData
 
-Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class BitmapData
@@ -27,6 +27,7 @@ have released the source.
 | `webGLTexture` | public | [open](BitmapData-class/webGLTexture-property.md) |
 | `width` | public | [open](BitmapData-class/width-property.md) |
 | `minification` | public | [open](BitmapData-class/minification-accessor.md) |
+| `packedVideoStats` | public | [open](BitmapData-class/packedVideoStats-accessor.md) |
 | `source` | public | [open](BitmapData-class/source-accessor.md) |
 | `videoSampling` | public | [open](BitmapData-class/videoSampling-accessor.md) |
 | `clearCompressedTextureData` | public | [open](BitmapData-class/clearCompressedTextureData-method.md) |
@@ -37,5 +38,6 @@ have released the source.
 | `static addDisplayObject` | public | [open](BitmapData-class/static-addDisplayObject-method.md) |
 | `static create` | public | [open](BitmapData-class/static-create-method.md) |
 | `static dispose` | public | [open](BitmapData-class/static-dispose-method.md) |
+| `static fromPackedVideo` | public | [open](BitmapData-class/static-fromPackedVideo-method.md) |
 | `static invalidate` | public | [open](BitmapData-class/static-invalidate-method.md) |
 | `static removeDisplayObject` | public | [open](BitmapData-class/static-removeDisplayObject-method.md) |

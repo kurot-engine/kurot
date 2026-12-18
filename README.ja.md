@@ -14,8 +14,10 @@ Kurot は、ブラウザーで動く 2D ゲームを TypeScript で開発する�
 
 - **描画：** スプライト、図形、テキストをツリー構造に組み合わせてシーンを作ります。WebGL では複数のテクスチャをまとめて描画し、WebGL が使えない環境では Canvas 2D に切り替わります。
 - **[単独の動画テクスチャ](packages/core/docs/render-quality.md#downsample-a-standalone-video)** を縮小するときは、WebGL のプリフィルターで細い線のちらつきを抑えられます。同じフレームを共有するスプライトは処理結果を再利用します。
+- **[動画のアルファ合成](packages/core/docs/render-quality.md#restore-packed-video-alpha)** では、1 本の動画の上半分にある色と下半分にある不透明度を WebGL で合成します。同じ `BitmapData` を使うスプライトは、フレームごとに 1 枚のテクスチャを共有します。
 - **アニメーション：** トゥイーン、MovieClip、パーティクルで動きを付けられます。DragonBones のスケルタルアニメーションにも対応しています。
 - **ゲーム UI：** スキンを切り替えられるコンポーネントで HUD やメニューを作れます。[Kurot Editor](https://github.com/kurot-engine/kurot-editor-release) で編集した `.kui.xml` スキンは、CLI が ES モジュールにコンパイルします。
+- **[数値の更新](packages/ui/docs/digit-cache.md)** が頻繁なスコアや倍率には、TypeScript で `Label` または `EffectLabel` の `cacheDigits` を有効にすると、WebGL で同じ字形を再利用できます。
 
 ## 比較
 

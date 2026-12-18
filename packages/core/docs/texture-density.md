@@ -93,11 +93,14 @@ export function hitAnimationFrame(texture: Texture, point: Point, frameOffset: P
   tint and filters do not participate. Player backend and output-canvas
   resolution do not change the result.
 
-The browser's shared 3×3 hit-test Canvas/context is created lazily and reused;
-no Bitmap, RenderTexture or additional Canvas is created for each call. Sampling
-reads current source pixels rather than retaining an alpha cache, so Canvas/video
-edits are visible immediately. Rendering uploads still need BitmapData.invalidate
-according to the normal mutable-source contract.
+The browser creates a shared 3×3 hit-test Canvas and context on first use.
+For ordinary Canvas and video sources, sampling reads current pixels on every
+call. Rendering uploads still require `BitmapData.invalidate(data)` after edits.
+
+For [packed video](render-quality.md#restore-packed-video-alpha), the first
+alpha test of a new revision can reconstruct the entire frame on the CPU,
+even in a WebGL player. All views reuse that copy until the next
+`BitmapData.invalidate(data)`. Use bounds tests when pixel accuracy is unnecessary.
 
 The sampler resets its state before/after drawing, including failures. Canvas
 drawing/readback errors propagate, including cross-origin SecurityError; a failed
@@ -114,7 +117,7 @@ The default KUI kit uses a 2× atlas while retaining logical layout, hit targets
 and nine-slice grids. Standalone 1× textures keep resolution=1. Authoring tools
 must divide physical atlas frame dimensions by resolution when measuring logical
 previews/grids. Runtime PNG/JSON replacement must preserve the density metadata.
-See [default UI skins](../../cli/docs/default-ui-skins.md).
+See [default UI skins](https://github.com/kurot-engine/kurot/blob/main/packages/cli/docs/default-ui-skins.md).
 
 Core unit tests cover mixed densities, trimmed views, validation, fixed borders,
 clip/repeat and rotated edge crops. Browser fill tests compare Canvas/WebGL 1/2

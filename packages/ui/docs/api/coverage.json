@@ -1,8 +1,8 @@
 {
   "package": "@kurot/ui",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "exports": 98,
-  "members": 5295,
+  "members": 5298,
   "missing": [],
   "withoutComment": [
     "AddItems.apply",

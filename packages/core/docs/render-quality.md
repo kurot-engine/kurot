@@ -90,6 +90,79 @@ Prefer separate images or pages designed for mip filtering. Check transparent
 edges against both light and dark backgrounds. Source matte fringes may need
 asset cleanup.
 
+## Restore packed video alpha
+
+Core 3.9.0 and later support a single video with two equally sized planes stacked
+vertically. The upper plane holds straight RGB. The lower plane holds
+opacity in red. Wait for decoded dimensions, then create **one** wrapper
+per playback clock. A 1024 × 1536 video yields a 1024 × 768 texture.
+
+```ts
+import { BitmapData, SpriteSheet, Texture } from '@kurot/core';
+
+// The owner already drives playback and receives decoded-frame callbacks.
+function packedAtlas(video: HTMLVideoElement) {
+    const data = BitmapData.fromPackedVideo(video);
+    const page = new Texture();
+    page.setBitmapData(data);
+    const sheet = new SpriteSheet(page);
+    const icon = sheet.createTexture('icon', 0, 0, 256, 256);
+    return {
+        sheet, icon,
+        onNewFrame: () => BitmapData.invalidate(data),
+        stats: () => data.packedVideoStats,
+        dispose: () => sheet.dispose(),
+    };
+}
+```
+
+Create the atlas once after the decoder reports valid dimensions. Missing
+dimensions or an odd video height cause a `RangeError`. The factory does
+not start playback or install frame callbacks. Call `onNewFrame` once per
+new picture from your existing media clock, including after a seek. A
+second sprite can use the same `icon` or another region of the same sheet.
+All regions use coordinates within the **upper plane**. Creating another
+view leaves the media revision unchanged.
+
+Stop callbacks and detach all views before disposing the sheet. In this
+example the page owns its `BitmapData`, so disposal also clears the video
+element's `src`. Recreate the wrapper if decoded dimensions change.
+Destroying just the player releases its own uploads and leaves the video
+element available to its owner.
+
+WebGL 1 and 2 upload the packed video and draw into a premultiplied target
+in the same context. Each consumed revision costs at most one input upload
+and one composition per live context in normal operation. Paused redraws
+reuse the result. A restored context rebuilds on first use. Budget about
+9 MiB for the example input and output at four bytes per pixel, plus
+browser decoder surfaces. Neither mipmaps nor standalone video reductions
+are applied to the assembled atlas.
+
+### Compare the two paths
+
+The optional `mode` argument to [`fromPackedVideo`](api/BitmapData-class/static-fromPackedVideo-method.md)
+defaults to `'auto'`. To compare CPU and GPU costs, run the same scene again
+with `BitmapData.fromPackedVideo(video, 'cpu')`. Keep the source, playback
+rate, backing size and background unchanged. Use same-origin or CORS-enabled
+video. Canvas and explicit [alpha tests](texture-density.md#texture-alpha-testing)
+can build a CPU copy on demand even when WebGL is available.
+
+Compare two [`packedVideoStats`](api/BitmapData-class/packedVideoStats-accessor.md)
+snapshots from the same wrapper. Counters accumulate across contexts.
+
+| Field | Meaning |
+| --- | --- |
+| `uploads` | Transfers to WebGL, including uploads of CPU-composited frames |
+| `composites` | GPU passes restoring opacity |
+| `cpuFrames` | Frame reconstructions on the CPU, including those triggered by alpha tests |
+| `fallback` | Most recent WebGL setup reason, if present. `cpu` indicates an explicit choice. `precision`, `input-size`, `shader` and `allocation` select a CPU copy. For `output-size`, supply a smaller video. |
+
+In one WebGL context, expect one upload and one composition per consumed
+new revision on the GPU path. Without explicit pixel access, `cpuFrames`
+should stay at zero. A paused redraw with the same live resources leaves
+all three counts unchanged. Measure decoder drops separately. A browser
+reporting zero total frames provides no drop rate.
+
 ## Downsample a standalone video
 
 Core 3.8.0 or later supports `videoSampling` on `Video` and `BitmapData`.

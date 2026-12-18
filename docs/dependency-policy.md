@@ -80,6 +80,12 @@ Its development ranges match those peers. Use one Core instance that also
 satisfies UI's `^3.2.1` peer. Existing 0.x consumers select the new document
 and runtime minors explicitly. CLI starters already select `latest`.
 
+[Shared digit glyphs](../packages/ui/docs/digit-cache.md) require UI >= 5.5.0
+within 5.x for `cacheDigits` and Core >= 3.10.0 within 3.x for WebGL acceleration.
+The UI peer stays `^3.2.1` because earlier supported Core hosts keep whole-string
+painting. Check the installed versions when opting in. No CLI, document or
+runtime upgrade is required for this TypeScript option.
+
 Projects opting into `backgroundPolicy: 'continue'` require Core >= 3.4.0
 within 3.x. The default remains pause; unchanged SDK peers and application locks
 need no update. Adoption connects independent project frame/second schedulers to
@@ -99,6 +105,10 @@ the new Core baseline. See [cache textures](../packages/core/docs/cache-textures
 
 Applications opting into [video prefiltering](../packages/core/docs/render-quality.md#downsample-a-standalone-video)
 need Core >= 3.8.0 within 3.x for `Video.videoSampling` or `BitmapData.videoSampling`.
+Applications using [packed video alpha](../packages/core/docs/render-quality.md#restore-packed-video-alpha)
+need Core >= 3.9.0 within 3.x for `BitmapData.fromPackedVideo` and
+`BitmapData.packedVideoStats`. Check the resolved version in the application's
+lockfile. A range such as `^3.8.0` still permits an installation without these APIs.
 Unchanged SDKs keep their peer and development ranges. Existing projects can
 keep their current locks until they adopt the feature.
 

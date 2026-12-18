@@ -1,6 +1,6 @@
 # EffectLabel
 
-Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/ui@5.5.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class EffectLabel extends Component implements IDisplayText
@@ -25,6 +25,7 @@ Related types: [Component](Component-class.md), [IDisplayText](IDisplayText-inte
 | `blendMode` | public, inherited | [open](EffectLabel-class/blendMode-accessor.md) |
 | `bottom` | public, inherited | [open](EffectLabel-class/bottom-accessor.md) |
 | `cacheAsBitmap` | public, inherited | [open](EffectLabel-class/cacheAsBitmap-accessor.md) |
+| `cacheDigits` | public | [open](EffectLabel-class/cacheDigits-accessor.md) |
 | `contentHeight` | public, inherited | [open](EffectLabel-class/contentHeight-accessor.md) |
 | `contentWidth` | public, inherited | [open](EffectLabel-class/contentWidth-accessor.md) |
 | `currentState` | public, inherited | [open](EffectLabel-class/currentState-accessor.md) |

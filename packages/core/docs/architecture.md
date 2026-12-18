@@ -1,6 +1,6 @@
 # @kurot/core architecture
 
-> Package version: 3.8.0. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
+> Package version: 3.10.0. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
 > The [AI context map](./ai-context.md) covers directories, non-obvious behavior,
 > terminology and task-to-file references. This document explains design choices
 > and internal mechanisms for contributors; the two documents complement each other.
@@ -62,7 +62,7 @@ each layout. See [text layout](text-layout.md).
 | Resources          | Loading, caching and lifecycle management through Resource |
 | WebGL              | WebGL 1 and WebGL 2, selected at runtime                   |
 
-See [Egret migration](../../../docs/egret-migration.md) for differences,
+See [Egret migration](https://github.com/kurot-engine/kurot/blob/main/docs/egret-migration.md) for differences,
 breaking changes and migration guidance.
 
 ---
@@ -205,6 +205,13 @@ For video frames, each WebGL context tracks one upload per `BitmapData`.
 `contentVersion` to refresh only the requested reduction levels. Each view
 selects a level using its projected size in the active render buffer. Disposing
 the owner releases all uploads. Destroying a player releases its own copy.
+
+[Packed video alpha](render-quality.md#restore-packed-video-alpha) uses the
+same revision tracking. `PackedVideoTextures` owns a packed input and a
+premultiplied framebuffer texture per wrapper and WebGL context. Views sample
+the output at the dimensions of one plane. Creating a view only changes its
+geometry. Context restoration rebuilds the pair on demand. `PackedVideoFrame`
+provides a lazy CPU copy for Canvas, explicit alpha tests and fallback.
 
 ### 3.3 Render groups
 

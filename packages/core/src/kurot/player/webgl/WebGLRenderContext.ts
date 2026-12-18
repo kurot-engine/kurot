@@ -469,7 +469,7 @@ export class WebGLRenderContext implements RenderContext {
 		let texture = this.getWebGLTexture(image);
 		if (!texture) return;
 		if (
-			this.videoTextures && image.videoSampling === 'prefilter' && smoothing !== false && !rotated &&
+			this.videoTextures && !image.$packedVideo && image.videoSampling === 'prefilter' && smoothing !== false && !rotated &&
 			sourceX === 0 && sourceY === 0 && sourceWidth === imageSourceWidth && sourceHeight === imageSourceHeight &&
 			image.source instanceof HTMLVideoElement && !image.getCompressed2dTextureData()
 		) {
@@ -801,6 +801,26 @@ export class WebGLRenderContext implements RenderContext {
 		output.activate();
 		this.gl.viewport(0, 0, output.width, output.height);
 		this._drawFullscreenQuad(this._getTextureProgram(), input, output.width, output.height, () => {});
+	}
+
+	/**
+	 * @internal
+	 * Resolve the program before uploading the first frame so shader failures
+	 * can switch to CPU without first uploading the packed video.
+	 */
+	public $getPackedVideoProgram(): WebGLProgram {
+		return WebGLProgram.get(this.gl, this.shaders.fullscreen_vert, this.shaders.packed_video_frag, 'packed-video');
+	}
+
+	/**
+	 * @internal
+	 */
+	public $drawPackedVideo(program: WebGLProgram, input: WebGLTexture, output: WebGLRenderTarget): void {
+		output.activate();
+		this.gl.viewport(0, 0, output.width, output.height);
+		this._drawFullscreenQuad(program, input, output.width, output.height, prog => {
+			this.gl.uniform2f(prog.uniforms.uPackedSize, output.width, output.height * 2);
+		});
 	}
 
 	/**
@@ -1146,6 +1166,9 @@ export class WebGLRenderContext implements RenderContext {
 		this.drawCmdManager.clear();
 		this._vao.clear();
 
+		// Restored contexts start with ONE/ZERO. Requeue the same PMA blend
+		// as a fresh player before overlapping glyph quads can be submitted.
+		this.setGlobalCompositeOperation('source-over');
 		this._defaultEmptyTexture = undefined;
 		this._filterTextures.clear(true);
 

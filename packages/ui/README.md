@@ -3,7 +3,7 @@
 Native skinnable components, layout, collections, binding and view states for
 Kurot games.
 
-Version **5.4.0** · [Release notes](CHANGELOG.md)
+Version **5.5.0** · [Release notes](CHANGELOG.md)
 
 Requires Core **^3.2.1** for stable font-frame text layout and native BackdropBlur.
 
@@ -22,6 +22,22 @@ ProgressBar keeps displayed progress and its pending target within the current
 range. Default animated labels suppress floating-point noise while custom
 formatters retain full precision. See [progress values and animation](docs/progress-bar.md)
 for range changes, fractional values and the existing event contract.
+
+## Frequently changing numbers
+
+For a score or multiplier that changes most frames, enable
+[shared digit glyphs](docs/digit-cache.md) on an existing `Label` or
+`EffectLabel` in TypeScript. Use Core 3.10.0 or later for WebGL acceleration.
+
+```ts
+this.multiplier.cacheDigits = true;
+this.multiplier.text = '9.71x';
+```
+
+The option defaults to false. Keep the font and paint stable to reuse a page.
+The first draw prepares the glyphs. Removing the last user from the stage
+releases them. Canvas, older supported Core versions and unsupported strings
+use ordinary drawing. Existing skins need no changes.
 
 ## EffectLabel
 
@@ -81,7 +97,7 @@ semantic materialization uses runtime 0.11. See the
 ## Installation
 
 ```sh
-pnpm add @kurot/ui@^5.4.0 @kurot/core@^3.6.0
+pnpm add @kurot/ui@^5.5.0 @kurot/core@^3.10.0
 ```
 
 Install Core explicitly so the application controls its shared engine instance.

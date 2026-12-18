@@ -16,6 +16,21 @@ void main(void) {
    vColor = aColor;
 }`,
 
+	/**
+	 * Samples matching pixel centers in the RGB and opacity planes and emits premultiplied RGBA.
+	 */
+	packed_video_frag: /* glsl */ `#version 300 es
+precision highp float;
+out vec4 color;
+uniform sampler2D uSampler;
+uniform vec2 uPackedSize;
+void main(void) {
+	vec2 uv = gl_FragCoord.xy / uPackedSize;
+	vec3 rgb = texture(uSampler, uv).rgb;
+	float alpha = texture(uSampler, uv + vec2(0.0, 0.5)).r;
+	color = vec4(rgb * alpha, alpha);
+}`,
+
 	fullscreen_vert: /* glsl */ `#version 300 es
 in vec2 aVertexPosition;
 in vec2 aTextureCoord;

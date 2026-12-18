@@ -4,10 +4,10 @@ For game work, read [game authoring](game-authoring.md). For API lookup, use
 [topics](api/topics.md) and the [symbol/member index](api/index.md). The map
 below describes SDK maintenance; source and public exports are authoritative.
 Use [render quality](render-quality.md), [text layout](text-layout.md), [texture density](texture-density.md),
-[audio playback](audio-playback.md) and [centered flips](../../../docs/centered-flips.md)
+[audio playback](audio-playback.md) and [centered flips](https://github.com/kurot-engine/kurot/blob/main/docs/centered-flips.md)
 when changing those contracts.
 
-Package identity: `@kurot/core@3.8.0`. It provides Kurot's
+Package identity: `@kurot/core@3.10.0`. It provides Kurot's
 scene graph, events, rendering, text, resource, network and media runtime. Rendering uses a
 flat `InstructionSet + RenderPipe` pipeline. ES2022 / evergreen browsers only
 with `strict: true`. Two
@@ -178,6 +178,10 @@ colocated under `examples/benchmark/`; none are exported from `index.ts`.
   the owner invalidates one shared `BitmapData`. [Video sampling](render-quality.md#downsample-a-standalone-video)
   opts isolated video into `player/webgl/VideoTextures.ts`. Use the active buffer
   matrix for physical footprint and keep cropped pages on the original upload.
+- [Packed alpha](render-quality.md#restore-packed-video-alpha) requires a shared
+  `BitmapData.fromPackedVideo`. One owner drives invalidation. `PackedVideoTextures`
+  owns input and target per context. `PackedVideoFrame` handles Canvas and
+  explicit pixel reads. Keep whole-atlas mipmaps and prefiltering off.
 - hitTest / lookup APIs return `undefined`, never `null`, throughout — check
   `=== undefined`.
 
@@ -234,6 +238,7 @@ Re-export order: `events`, `geom`, `utils`, `display`, `net`, `filters`,
 - `Texture.hitTestAlpha(x, y)` samples original trimmed-content alpha using the
   shared Canvas hit-test buffer. Logical coordinates truncate toward zero before
   density conversion; do not apply Texture.offsetX/Y again. No Player is required.
+  Packed video shares one CPU reconstruction per revision for alpha tests.
   Readback errors propagate and cleanup resets origin taint without disposing
   source pixels. RGBA capture reads remain on `RenderTexture.getPixel32()`;
   Texture has no getPixel32/getPixels/toDataURL placeholders.
@@ -310,7 +315,7 @@ URL keys and how concurrent group/direct requests share analyzer work.
 
 `ResourceConfigEntry.subkeys` is an object map, and Core rejects legacy strings
 before mutating the resource registry. See
-[the resource-default contract](../../ui-document/docs/resource-nine-slice.md)
+[the resource-default contract](https://github.com/kurot-engine/kurot/blob/main/packages/ui-document/docs/resource-nine-slice.md)
 for conversion and compilation boundaries.
 
 ## Line policy and font readiness
@@ -322,7 +327,7 @@ to single-line until assigned; explicit intent survives type changes.
 font becomes ready. Core does not implement Label font shrinking; that is a
 separate UI capability.
 See [text layout](text-layout.md) for the Core contract and
-[Label text layout](../../ui/docs/label-text-layout.md) for fit bounds, state
+[Label text layout](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/label-text-layout.md) for fit bounds, state
 restoration and shared-schema boundaries.
 
 ## Independent text measurement
@@ -355,6 +360,9 @@ The dependency is published @kurot/bitmap-font ^0.1.0, with no local override.
 BitmapText.measureText() leaves rendered constraints and layout caches unchanged;
 text borrows the font and the resource/caller retains ownership. Font pages are
 full, unrotated textures at scale factor 1.
+WebGL Player owns the internal `text/DigitCache` used by opt-in native UI
+numbers. `text/digit-atlas` builds density-specific BitmapFonts. Creating
+new glyph views must leave page pixels and contentVersion unchanged.
 
 ## Release resource URLs
 

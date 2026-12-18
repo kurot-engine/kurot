@@ -4,6 +4,31 @@ All notable changes to `@kurot/core` are documented here.
 
 ---
 
+## 3.10.0 — 2026-12-19
+
+- Add bounded, player-owned [digit pages](docs/bitmap-fonts.md#shared-pages-for-dynamic-numbers)
+  for UI 5.5.0's opt-in `Label.cacheDigits` and `EffectLabel.cacheDigits` on
+  WebGL 1 and 2. Reuse bitmap text batching and release each page with its
+  final user. Existing TextField and Canvas rendering stay unchanged.
+- Preserve the source pixel revision when SpriteSheet creates a view. Lazy
+  glyph access no longer re-uploads an unchanged canvas.
+- Restore source-over blending after WebGL context loss so transparent
+  margins of overlapping quads preserve previously drawn glyphs.
+
+## 3.9.0 — 2026-12-18
+
+- Add [packed video alpha](docs/render-quality.md#restore-packed-video-alpha)
+  through `BitmapData.fromPackedVideo(video)`. WebGL 1 and 2 combine the
+  upper RGB plane and lower opacity mask in the player's existing context.
+  Atlas views sharing one wrapper reuse the result. Creating a view or
+  redrawing a paused frame leaves the media revision unchanged.
+- Expose upload, GPU composition and CPU reconstruction counts through
+  `BitmapData.packedVideoStats`. Pass `'cpu'` to compare paths. Canvas
+  rendering, explicit alpha tests and GPU setup fallback can reconstruct
+  the image on demand.
+- Existing `Video` and `BitmapData` callers keep their sampling and playback
+  behavior. No migration or media conversion is required.
+
 ## 3.8.0 — 2026-12-18
 
 [Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.8.0).
@@ -52,7 +77,7 @@ commit `1f420a8da` as `gitHead`.
 ## 3.6.0 — 2026-11-11
 
 [Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.6.0). The archive passed SHA-512
-verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+verification and matched the [rebuilt package](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
 byte for byte.
 
 - Expose optional `ILineElement.hasEmergencyBreak` metadata for rows ending at
@@ -63,7 +88,7 @@ byte for byte.
 ## 3.5.2 — 2026-11-11
 
 [Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.5.2). The archive passed SHA-512
-verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+verification and matched the [rebuilt package](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
 byte for byte.
 
 - Reuse unchanged WebGL text rasters and textures across ordinary frames instead
@@ -82,7 +107,7 @@ byte for byte.
 ## 3.5.1 — 2026-11-10
 
 [Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.5.1). The archive passed SHA-512
-verification and matched the [rebuilt package](../../CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
+verification and matched the [rebuilt package](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md#2026-12-18--verify-sdk-publication-records)
 byte for byte.
 
 - Set the full multi-texture sampler mapping for every batch, aliasing unused
@@ -101,7 +126,7 @@ byte for byte.
 The published [npm package](https://www.npmjs.com/package/@kurot/core/v/3.5.0)
 matches the tested archive byte for byte, including SHA-512 integrity. Its
 `gitHead` and annotated release tag identify the same source. See the
-[publication record](../../CHANGELOG.md#2026-11-10--core-350-published-and-verified)
+[publication record](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md#2026-11-10--core-350-published-and-verified)
 for the integrity and commit.
 
 - Render WebGL `cacheAsBitmap` / `cacheAsTexture` subtrees into persistent GPU
@@ -137,7 +162,7 @@ for the integrity and commit.
 The published [npm package](https://www.npmjs.com/package/@kurot/core/v/3.3.0)
 matches the tested archive byte for byte, including SHA-512 integrity. Its
 `gitHead` and annotated release tag identify the same source. See the
-[publication record](../../CHANGELOG.md#2026-11-09--core-330-ui-520-and-cli-512-published-and-verified)
+[publication record](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md#2026-11-09--core-330-ui-520-and-cli-512-published-and-verified)
 for the integrity and commit.
 
 - Resolve manifest names, unambiguous manifest URLs and sheet frames to their
@@ -325,7 +350,7 @@ The small-radius full-resolution case remains expensive; minor timing changes
 can reflect GPU clocks/scheduling. Large radii chiefly reduce intermediate
 storage. A separate single-sample run at radius 12 / resolution 0.5 measures
 0.624 → 0.525 ms and 9.50 → 2.08 MiB; production antialiasing is not changed
-to obtain this path. See [raw results and metadata](examples/benchmark/backdrop/results/2026-11-07-m1-max.json).
+to obtain this path. See [raw results and metadata](https://github.com/kurot-engine/kurot/blob/main/packages/core/examples/benchmark/backdrop/results/2026-11-07-m1-max.json).
 
 ## 3.1.0 — 2026-11-06
 
@@ -801,7 +826,7 @@ and requires Core ^2.4.0.
 
 Added independent false-default flipX/flipY on DisplayObject, reflecting around the local content or scroll viewport center while preserving authored scale, position and anchors. Both backends and coordinate/hit-test paths share the effective transform; reflected ancestor bounds changes refresh descendant transforms.
 
-See [centered flips](../../docs/centered-flips.md) for semantics, adoption and
+See [centered flips](https://github.com/kurot-engine/kurot/blob/main/docs/centered-flips.md) for semantics, adoption and
 consumer verification. UI development now installs published Core 2.4.0 with
 a matching registry lockfile; no local Core override is needed.
 
@@ -2077,10 +2102,10 @@ state of every checkout. Read the target project's manifest, lock and installed
 packages for its actual versions; source versions alone do not establish npm
 publication. Bare package paths below are relative to the repository root.
 
-For current dependency rules read [dependency policy](../../docs/dependency-policy.md).
+For current dependency rules read [dependency policy](https://github.com/kurot-engine/kurot/blob/main/docs/dependency-policy.md).
 Consult package docs for current APIs and migration contracts.
 
-Later releases: [Core 2.4–2.5 history](../../CHANGELOG.md).
+Later releases: [Core 2.4–2.5 history](https://github.com/kurot-engine/kurot/blob/main/CHANGELOG.md).
 
 ### Recorded early 2.x releases
 
@@ -2198,7 +2223,7 @@ Schema-defined XML strings are literal: remove old synthetic backslash type
 escapes explicitly; Editor and CLI must adopt the same parser contract.
 Core 2.0 and CLI 3.0+ reject comma-separated sheet `subkeys`
 in resource manifests. Refresh legacy sheets in the Editor before upgrading KUI projects;
-see [`packages/ui-document/docs/resource-nine-slice.md`](../ui-document/docs/resource-nine-slice.md).
+see [`packages/ui-document/docs/resource-nine-slice.md`](https://github.com/kurot-engine/kurot/blob/main/packages/ui-document/docs/resource-nine-slice.md).
 
 ### Project style support in ui-document 0.10.0
 
@@ -2246,7 +2271,7 @@ published runtime. Package source versions alone do not confirm publication.
 
 This section records the dependency audit for 2.2.1, before the later native
 RichLabel releases and Editor 0.22.0. For current peer requirements and 2.3.2
-adoption, see the [independent release policy](../../docs/dependency-policy.md).
+adoption, see the [independent release policy](https://github.com/kurot-engine/kurot/blob/main/docs/dependency-policy.md).
 
 Published UI 3.2.0 requires Core `^2.2.0` for BitmapLabel. Older UI 3.1.0 and
 ui-runtime 0.8.2 declare Core `^2.1.0`; game 2.0.0 declares `^2.0.0`.
@@ -2264,7 +2289,7 @@ and published UI 3.2.0; published UI 3.1.0 does not contain it.
 Core 2.2.1 is published. The 2026-10-08 dependency audit checked declarations,
 lockfiles and installed package versions. Older versions inside an accepted
 range are optional adoption for projects/development, not SDK release blockers.
-See the [independent release policy](../../docs/dependency-policy.md).
+See the [independent release policy](https://github.com/kurot-engine/kurot/blob/main/docs/dependency-policy.md).
 
 | Consumer                                | Audited Core declaration                                                  | Locked or pinned Core at audit                               | Adoption or migration                                                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |

@@ -4,6 +4,7 @@ import { getOutlineInsets } from './outline-insets.js';
 export interface EffectLine {
 	text: string;
 	size: number;
+	advance: number;
 	width: number;
 	height: number;
 	left: number;
@@ -27,7 +28,7 @@ export function fitEffectLine(
 ): EffectLine {
 	const text = label.text.split(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/, 1)[0];
 	if (!text) {
-		return { text, size: label.size, width: 0, height: 0, left: 0, top: 0, frame: 0, baseline: 0, overflow: false };
+		return { text, size: label.size, advance: 0, width: 0, height: 0, left: 0, top: 0, frame: 0, baseline: 0, overflow: false };
 	}
 	const outline = label.stroke ? getOutlineInsets(label.stroke, label.size, false) : { x: 0, y: 0 };
 	const halo = Math.ceil(2 * label.glow);
@@ -45,7 +46,7 @@ export function fitEffectLine(
 		const w = ink.width + x + right;
 		const h = frame + 2 * top + label.depth;
 		return {
-			text, size, width: w, height: h, left: x, top, frame,
+			text, size, advance: ink.width, width: w, height: h, left: x, top, frame,
 			baseline: top + (frame + ascent - descent) / 2,
 			overflow: label.textFit === 'shrink' && (w > width || h > height),
 		};

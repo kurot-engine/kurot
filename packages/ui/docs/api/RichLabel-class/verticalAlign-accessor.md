@@ -1,10 +1,10 @@
 # verticalAlign
 
-Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/ui@5.5.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get verticalAlign(): "top" | "middle" | "bottom";
-set verticalAlign(value: "top" | "middle" | "bottom");
+get verticalAlign(): "bottom" | "middle" | "top";
+set verticalAlign(value: "bottom" | "middle" | "top");
 ```
 
 Stable font-frame alignment inherited from Core; defaults to middle.

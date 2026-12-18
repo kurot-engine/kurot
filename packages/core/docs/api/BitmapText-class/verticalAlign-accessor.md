@@ -1,10 +1,10 @@
 # verticalAlign
 
-Package: `@kurot/core@3.8.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
 
 ```ts
-get verticalAlign(): "top" | "middle" | "bottom";
-set verticalAlign(value: "top" | "middle" | "bottom");
+get verticalAlign(): "bottom" | "middle" | "top";
+set verticalAlign(value: "bottom" | "middle" | "top");
 ```
 
 Bitmap-font line-block alignment inside the logical height, initially

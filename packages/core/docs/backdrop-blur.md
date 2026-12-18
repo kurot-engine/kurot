@@ -1,7 +1,7 @@
 # BackdropBlur
 
 Available in Core >= 3.2.0 within 3.x.
-For UI layout constraints, see the separate [UI 5.1 Backdrop wrapper](../../ui/docs/backdrop.md).
+For UI layout constraints, see the separate [UI 5.1 Backdrop wrapper](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/backdrop.md).
 
 `BackdropBlur` is a display-tree leaf that blurs pixels already drawn in the
 current compositing layer. Later siblings, including popup text, remain sharp.

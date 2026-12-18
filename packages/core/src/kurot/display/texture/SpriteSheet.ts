@@ -56,7 +56,8 @@ export class SpriteSheet {
 		const th = textureHeight ?? offsetY + bitmapHeight;
 		const texture = new Texture(this._texture.resolution);
 		texture.disposeBitmapData = false;
-		texture.bitmapData = this._texture.bitmapData;
+		// A new view has no display users and its geometry does not edit page pixels.
+		// Bind the shared source only after initializing the detached frame.
 		texture.initData(
 			this._bitmapX + bitmapX,
 			this._bitmapY + bitmapY,
@@ -69,6 +70,7 @@ export class SpriteSheet {
 			this._texture.sourceWidth,
 			this._texture.sourceHeight,
 		);
+		texture.bitmapData = this._texture.bitmapData;
 		this._textureMap.set(name, texture);
 		return texture;
 	}

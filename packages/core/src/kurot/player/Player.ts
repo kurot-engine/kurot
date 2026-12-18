@@ -1,6 +1,7 @@
 import { FrameWindow, type FrameStats } from './frame-stats.js';
 import { Event } from '../events/Event.js';
 import { Stage } from '../display/Stage.js';
+import { DigitCache } from '../text/DigitCache.js';
 import { DisplayObject } from '../display/DisplayObject.js';
 import { DisplayObjectContainer } from '../display/DisplayObjectContainer.js';
 import { Matrix } from '../geom/Matrix.js';
@@ -63,6 +64,7 @@ export class Player implements Renderable {
 				this._webglContext.addContextRestoredListener(() => renderer.markStructureDirty()),
 			);
 
+			this.stage.$digitCache = new DigitCache(this._webglContext.maxTextureSize);
 			return;
 		} catch {
 			this._webglContext?.dispose();
@@ -171,6 +173,8 @@ export class Player implements Renderable {
 		this._destroyed = true;
 		this.setFrameStatsWindow(0);
 		this.pause();
+		this.stage.$digitCache?.dispose();
+		this.stage.$digitCache = undefined;
 		this._webglContext?.dispose();
 		this._canvas2dRenderer?.releaseBackdropResources();
 		for (const fn of this._unregisterCallbacks) fn();

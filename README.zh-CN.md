@@ -14,8 +14,10 @@ Kurot 是一个开源的 TypeScript 2D 游戏引擎，用来制作可以在浏�
 
 - **渲染：** 用精灵、图形和文字构建显示树。Kurot 支持 WebGL 多纹理批处理；无法使用 WebGL 时会回退到 Canvas 2D。
 - **[独立视频纹理](packages/core/docs/render-quality.md#downsample-a-standalone-video)** 支持按需开启 WebGL 预过滤，减少缩小时的细线闪烁。多个精灵共享同一帧时，可以复用过滤结果。
+- **[视频透明合成](packages/core/docs/render-quality.md#restore-packed-video-alpha)** 支持在 WebGL 中将同一视频的上半幅颜色和下半幅透明度合成一张纹理。多个精灵共用同一份 `BitmapData` 时，每帧只合成一次。
 - **动画：** 用补间动画、MovieClip 和粒子制作动效，也可以播放 DragonBones 骨骼动画。
 - **游戏 UI：** 用可换肤组件制作 HUD 和菜单。在 [Kurot Editor](https://github.com/kurot-engine/kurot-editor-release) 中编辑 `.kui.xml` 皮肤，CLI 会将它们编译为 ES 模块。
+- **[动态数字](packages/ui/docs/digit-cache.md)** 支持在 WebGL 中复用字形。对频繁变化的分数和倍率，可在 TypeScript 中开启 `Label` 或 `EffectLabel` 的 `cacheDigits`。
 
 ## 对比
 

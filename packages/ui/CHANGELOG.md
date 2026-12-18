@@ -4,6 +4,17 @@ All notable changes to `@kurot/ui` are documented here.
 
 ---
 
+## 5.5.0 — 2026-12-19
+
+- Add [`Label.cacheDigits` and `EffectLabel.cacheDigits`](docs/digit-cache.md)
+  for frequently changing single-line numbers. TypeScript opt-in defaults to
+  false. Core 3.10.0 and later share glyph pages by style and density on
+  WebGL 1 and 2. Changing the value can reuse an existing page without
+  repainting the full string or uploading another texture.
+- Preserve measurement, fitting and text events. Canvas, earlier supported
+  Core versions, changing styles and unsupported strings use the original
+  paint path. The Core peer stays `^3.2.1`. No skin or KUI changes are required.
+
 ## 5.4.0 — 2026-12-18
 
 - Add [EffectLabel](docs/effect-label.md) and `EffectColorStop` for single-line

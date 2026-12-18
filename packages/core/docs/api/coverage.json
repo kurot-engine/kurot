@@ -1,8 +1,8 @@
 {
   "package": "@kurot/core",
-  "version": "3.8.0",
+  "version": "3.10.0",
   "exports": 174,
-  "members": 2253,
+  "members": 2256,
   "missing": [],
   "withoutComment": [
     "AnalyzerBase.onResourceDestroy",

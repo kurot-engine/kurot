@@ -2,7 +2,7 @@
 
 A bitmap font is a descriptor plus a full image page. Core owns image loading and
 rendering; @kurot/bitmap-font owns validation, parsing, serialization and layout.
-See [the shared format](../../bitmap-font/docs/format.md).
+See [the shared format](https://github.com/kurot-engine/kurot/blob/main/packages/bitmap-font/docs/format.md).
 
 ```ts
 import { BitmapFont, BitmapText, resource } from '@kurot/core';
@@ -81,5 +81,25 @@ clipping follow the shared format contract.
 
 UI BitmapLabel adds native constraints and asynchronous configured-font loading.
 CLI and semantic runtime integrations use registered font resources; see
-[BitmapLabel](../../ui/docs/bitmap-label.md) and the
-[authoring contract](../../ui-document/docs/text-components.md).
+[BitmapLabel](https://github.com/kurot-engine/kurot/blob/main/packages/ui/docs/bitmap-label.md) and the
+[authoring contract](https://github.com/kurot-engine/kurot/blob/main/packages/ui-document/docs/text-components.md).
+
+## Shared pages for dynamic numbers
+
+Creating a SpriteSheet view, including first access to a bitmap glyph, leaves
+the source `BitmapData.contentVersion` unchanged. After editing actual canvas
+pixels, call `BitmapData.invalidate(page)` to upload the changes.
+
+Core 3.10.0 provides a per-player WebGL cache for the optional `cacheDigits`
+path in UI 5.5.0's Label and EffectLabel. It rasterizes a fixed alphabet at stage backing
+scale, measures pair advances and creates a single resolution-1 BitmapFont
+per active style. BitmapText scales the quads back to logical coordinates.
+Ordinary TextField rendering and authored bitmap fonts keep their own paths.
+No complete values or control callbacks are stored in the player cache.
+
+The cache admits at most 32 active pages and 4,194,304 backing pixels per
+player, subject to the WebGL texture size limit. This is up to 16 MiB for one
+RGBA copy, excluding GPU storage and browser overhead. A new request over
+budget uses whole-string painting. Pages are reference counted and the last
+release drops the backing canvas and texture. Context restoration uploads a
+live page again on demand. Destroying the player releases all remaining pages.

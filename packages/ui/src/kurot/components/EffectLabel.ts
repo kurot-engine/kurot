@@ -8,6 +8,7 @@ import type { EffectLine } from '../text/effect-text.js';
 import { fitEffectLine, limit } from '../text/effect-text.js';
 import { checked, color, copyStops, createEffectStyle, sameStops } from '../text/effect-style.js';
 import { EffectSurface } from '../text/effect-surface.js';
+import { DigitRun } from '../text/DigitRun.js';
 import { Component } from './Component.js';
 
 /**
@@ -40,12 +41,32 @@ export class EffectLabel extends Component implements IDisplayText {
 	private _textAlign: HorizontalAlign = 'left';
 	private _verticalAlign: VerticalAlign = 'middle';
 	private readonly _surface = new EffectSurface(this);
+	private _digits?: DigitRun;
 
 	public constructor(text = '') {
 		super();
 		this._text = text;
 		this.touchChildren = false;
 		this.addChild(this._surface);
+	}
+
+	/**
+	 * Opt in to shared WebGL glyphs for frequently changing numbers.
+	 * Defaults to false. Glow, overflow and unsupported text use the full surface.
+	 */
+	public get cacheDigits(): boolean { return !!this._digits; }
+	public set cacheDigits(value: boolean) {
+		if (this.cacheDigits === value) {
+			return;
+		}
+		if (value) {
+			this._digits = new DigitRun(this);
+			this.addChild(this._digits);
+		} else if (this._digits) {
+			this.removeChild(this._digits);
+			this._digits = undefined;
+		}
+		this.invalidateDisplayList();
 	}
 
 	/**
@@ -225,6 +246,7 @@ export class EffectLabel extends Component implements IDisplayText {
 	 * Releases the private canvas and texture. Reattaching the label rebuilds them.
 	 */
 	public dispose(): void {
+		this._digits?.release();
 		this._surface.release();
 	}
 
@@ -272,7 +294,7 @@ export class EffectLabel extends Component implements IDisplayText {
 	 * Paint inside the validated layout bounds, clipping remaining overflow.
 	 */
 	public override updateDisplayList(width: number, height: number): void {
-		this._surface.draw(this._fit(), width, height, this._stops);
+		this._surface.draw(this._fit(), width, height, this._stops, this._digits);
 	}
 
 	private _set(key: keyof typeof this._style, value: number, update: 'measure' | 'paint'): void {

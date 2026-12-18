@@ -1,6 +1,6 @@
 # EditableText
 
-Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/ui@5.5.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class EditableText extends Label implements IDisplayText
@@ -30,6 +30,7 @@ Related types: [Label](Label-class.md), [IDisplayText](IDisplayText-interface.md
 | `bold` | public, inherited | [open](EditableText-class/bold-accessor.md) |
 | `bottom` | public, inherited | [open](EditableText-class/bottom-accessor.md) |
 | `cacheAsBitmap` | public, inherited | [open](EditableText-class/cacheAsBitmap-accessor.md) |
+| `cacheDigits` | public, inherited | [open](EditableText-class/cacheDigits-accessor.md) |
 | `caretIndex` | public | [open](EditableText-class/caretIndex-accessor.md) |
 | `contentHeight` | public, inherited | [open](EditableText-class/contentHeight-accessor.md) |
 | `contentWidth` | public, inherited | [open](EditableText-class/contentWidth-accessor.md) |

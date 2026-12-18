@@ -8,7 +8,7 @@ For named textures, atlas frames, URL caches and ownership, read
 For game UI, read [standard authoring](ui-authoring.md) and the
 [ScoreHUD pair](recipes/score-hud.md). For API lookup, use
 [topics](api/topics.md) and the [symbol/member index](api/index.md).
-This maintainer map covers `@kurot/ui@5.4.0`,
+This maintainer map covers `@kurot/ui@5.5.0`,
 with Core peer **^3.2.1** for stable text frames and native BackdropBlur.
 Inherited defaults follow the installed Core; set important alignment explicitly.
 Source and its public barrel define the current API.
@@ -251,6 +251,11 @@ The text folder owns measurement, style validation and its cached Bitmap.
 Core 3.7.1 adds Stage.renderScale for raster density. Earlier hosts use 1×. A detached label
 releases its private pixels. KUI `gradientStops` elements contain `ColorStop` data.
 The CLI and runtime translate an explicit empty list to native `undefined`.
+
+[Digit caching](digit-cache.md) is a TypeScript-only opt-in on Label and
+EffectLabel. `text/DigitRun.ts` borrows a player-owned BitmapFont on WebGL
+with Core 3.10.0 or later. Preserve whole-line measurement and
+fallback on older Core peers, Canvas, overflow and unsupported strings.
 
 BitmapLabel uses Core BitmapText and borrows a configured BitmapFont/resource.
 Superseded loads cannot overwrite a new font; asynchronous failures dispatch

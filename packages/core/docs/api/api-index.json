@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/core",
-  "version": "3.8.0",
+  "version": "3.10.0",
   "symbols": [
     {
       "name": "AnalyzerBase",
@@ -951,6 +951,12 @@
           "inherited": false
         },
         {
+          "name": "packedVideoStats",
+          "file": "BitmapData-class/packedVideoStats-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
           "name": "source",
           "file": "BitmapData-class/source-accessor.md",
           "protected": false,
@@ -1007,6 +1013,12 @@
         {
           "name": "static dispose",
           "file": "BitmapData-class/static-dispose-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "static fromPackedVideo",
+          "file": "BitmapData-class/static-fromPackedVideo-method.md",
           "protected": false,
           "inherited": false
         },
@@ -9677,6 +9689,12 @@
         {
           "name": "multi_vert",
           "file": "ShaderLib-variable/multi_vert-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "packed_video_frag",
+          "file": "ShaderLib-variable/packed_video_frag-property.md",
           "protected": false,
           "inherited": false
         },

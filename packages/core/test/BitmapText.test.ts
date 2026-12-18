@@ -32,6 +32,18 @@ function makeText(): BitmapText {
 }
 
 describe('native bitmap text', () => {
+	it('keeps the canvas revision stable when a new glyph borrows pixels from the same page', () => {
+		const font = makeFont(true);
+		const page = font.getTexture('A')!.bitmapData!;
+		const revision = page.contentVersion;
+		expect(font.getTexture('V')!.bitmapData).toBe(page);
+		expect(page.contentVersion).toBe(revision);
+		BitmapData.invalidate(page);
+		expect(page.contentVersion).toBe(revision + 1);
+		font.dispose();
+		expect(page.source).toBeUndefined();
+	});
+
 	it('centers its line frame by default in either line mode and retains explicit alignment', () => {
 		const text = makeText();
 		text.height = 30;

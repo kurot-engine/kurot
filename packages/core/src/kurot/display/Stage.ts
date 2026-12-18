@@ -1,6 +1,7 @@
 import { Event } from '../events/Event.js';
 import { ticker, setInvalidateRenderFlag } from '../player/SystemTicker.js';
 import type { ScreenAdapter } from '../player/ScreenAdapter.js';
+import type { DigitCache } from '../text/DigitCache.js';
 import { DisplayObjectContainer } from './DisplayObjectContainer.js';
 import { OrientationMode } from './enums/OrientationMode.js';
 import { StageScaleMode } from './enums/StageScaleMode.js';
@@ -22,6 +23,10 @@ export class Stage extends DisplayObjectContainer {
 	private _maxTouches = 99;
 	private _textureScaleFactor = 1;
 	private _screenAdapter?: ScreenAdapter;
+	/**
+	 * @internal Optional per-player WebGL cache shared by native text controls.
+	 */
+	public $digitCache?: DigitCache;
 
 	// ── Constructor ───────────────────────────────────────────────────────────
 

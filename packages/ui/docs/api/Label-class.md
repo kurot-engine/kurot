@@ -1,6 +1,6 @@
 # Label
 
-Package: `@kurot/ui@5.4.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/ui@5.5.0`. Generated from public declarations and JSDoc.
 
 ```ts
 class Label extends Component implements IDisplayText
@@ -29,6 +29,7 @@ Related types: [Component](Component-class.md), [IDisplayText](IDisplayText-inte
 | `bold` | public | [open](Label-class/bold-accessor.md) |
 | `bottom` | public, inherited | [open](Label-class/bottom-accessor.md) |
 | `cacheAsBitmap` | public, inherited | [open](Label-class/cacheAsBitmap-accessor.md) |
+| `cacheDigits` | public | [open](Label-class/cacheDigits-accessor.md) |
 | `contentHeight` | public, inherited | [open](Label-class/contentHeight-accessor.md) |
 | `contentWidth` | public, inherited | [open](Label-class/contentWidth-accessor.md) |
 | `currentState` | public, inherited | [open](Label-class/currentState-accessor.md) |

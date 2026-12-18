@@ -1,3 +1,4 @@
+import { PackedVideoFrame } from './PackedVideoFrame.js';
 import { Base64Util } from '../../utils/Base64Util.js';
 import type { DisplayObject } from '../DisplayObject.js';
 
@@ -37,6 +38,43 @@ export class BitmapData {
 	private static _displayList = new WeakMap<BitmapData, Set<DisplayObject>>();
 
 	// ── Static methods ────────────────────────────────────────────────────────
+
+	/**
+	 * Wraps a video with straight RGB above a red-channel opacity mask.
+	 * Each plane occupies half the decoded height. Texture views use
+	 * the dimensions of one plane. Recreate the wrapper if they change.
+	 *
+	 * Share one wrapper across views and call BitmapData.invalidate(data)
+	 * once per new picture. The caller owns playback and frame callbacks.
+	 * Each WebGL context reuses its premultiplied result until invalidated.
+	 * Canvas rendering and alpha hit tests use a lazy CPU copy.
+	 *
+	 * @param video A same-origin or CORS-enabled video with decoded dimensions.
+	 * @param [mode] The default 'auto' uses GPU composition where supported.
+	 * Pass 'cpu' to force CPU composition for comparison.
+	 * @throws RangeError if dimensions are missing or the height is odd.
+	 *
+	 * @example
+	 * ```ts
+	 * import { BitmapData, SpriteSheet, Texture } from '@kurot/core';
+	 *
+	 * function createSheet(video: HTMLVideoElement) {
+	 *     const data = BitmapData.fromPackedVideo(video);
+	 *     const page = new Texture();
+	 *     page.setBitmapData(data);
+	 *     const sheet = new SpriteSheet(page);
+	 *     return { sheet, onNewFrame: () => BitmapData.invalidate(data) };
+	 * }
+	 * ```
+	 */
+	public static fromPackedVideo(video: HTMLVideoElement, mode: 'auto' | 'cpu' = 'auto'): BitmapData {
+		const frame = new PackedVideoFrame(video, mode);
+		const data = new BitmapData(video);
+		data._packedVideo = frame;
+		data.width = frame.width;
+		data.height = frame.height;
+		return data;
+	}
 
 	/**
 	 * Starts decoding encoded image bytes or bare base64 through a browser Image.
@@ -111,6 +149,18 @@ export class BitmapData {
 		}
 		bitmapData.contentVersion++;
 		BitmapData.markUsersDirty(bitmapData);
+	}
+
+	/**
+	 * @internal
+	 * Changing a view cannot advance the packed video's media clock.
+	 */
+	public static $invalidateTexture(data: BitmapData | undefined): void {
+		if (data?._packedVideo) {
+			BitmapData.markUsersDirty(data);
+		} else {
+			BitmapData.invalidate(data);
+		}
 	}
 
 	/**
@@ -190,6 +240,7 @@ export class BitmapData {
 	private _source?: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | ImageBitmap | ArrayBuffer;
 	private _textureDisposer?: () => void;
 	private _videoDisposers?: Map<object, () => void>;
+	private _packedVideo?: PackedVideoFrame;
 	private _videoSampling: 'linear' | 'prefilter' = 'linear';
 	private _minification: 'linear' | 'mipmap' | 'trilinear' = 'linear';
 
@@ -210,6 +261,36 @@ export class BitmapData {
 	}
 
 	// ── Getters / Setters ─────────────────────────────────────────────────────
+
+	/**
+	 * Returns a snapshot for a packed source, or undefined for ordinary sources.
+	 * Counts accumulate across contexts. Uploads count source transfers to
+	 * WebGL, composites count GPU passes, and cpuFrames counts CPU reconstructions,
+	 * including those requested by alpha hit tests. A fallback reason describes
+	 * the most recent WebGL setup. These counters do not measure decoder drops.
+	 */
+	public get packedVideoStats(): Readonly<{ uploads: number; composites: number; cpuFrames: number; fallback?: string }> | undefined {
+		const frame = this._packedVideo;
+		if (frame) {
+			const { uploads, composites, cpuFrames, fallback } = frame;
+			return { uploads, composites, cpuFrames, fallback };
+		}
+		return undefined;
+	}
+
+	/**
+	 * @internal
+	 */
+	public get $packedVideo(): PackedVideoFrame | undefined {
+		return this._packedVideo;
+	}
+
+	/**
+	 * @internal
+	 */
+	public get $canvasSource(): BitmapData['source'] {
+		return this._packedVideo?.canvas(this.contentVersion) ?? this._source;
+	}
 
 	/**
 	 * Opts an isolated, unpacked HTML video into shared WebGL downsampling.
@@ -259,6 +340,10 @@ export class BitmapData {
 		if (value !== this._source && (this._videoDisposers || (this._textureDisposer && value && 'videoWidth' in value))) {
 			this.$releaseTextureUpload();
 		}
+		if (this._packedVideo && this._source !== value) {
+			this._packedVideo.dispose();
+			this._packedVideo = undefined;
+		}
 		this._source = value;
 	}
 
@@ -274,6 +359,8 @@ export class BitmapData {
 		// Detach ownership before callbacks so repeated or reentrant cleanup is safe.
 		const source = this._source;
 		this._source = undefined;
+		this._packedVideo?.dispose();
+		this._packedVideo = undefined;
 		const errors: unknown[] = [];
 		try {
 			this.$releaseTextureUpload();

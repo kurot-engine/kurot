@@ -24,5 +24,5 @@ only when a display subclass owns a different local reflection frame.
 Canvas/WebGL rendering, local/global coordinate conversion, hits, clips,
 display-list caches and render groups use that effective transform. External
 masks retain their independent coordinates. Negative scale and centered flags remain separate authored operations. See the
-[shared flip contract](../../../docs/centered-flips.md) for authoring, runtime
+[shared flip contract](https://github.com/kurot-engine/kurot/blob/main/docs/centered-flips.md) for authoring, runtime
 integration and current verification scope.

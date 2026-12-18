@@ -1,6 +1,7 @@
 import { Component } from './Component.js';
 import { TextField, TextFieldType } from '@kurot/core';
 import { fitLabelText } from '../text/fit-label-text.js';
+import { DigitRun } from '../text/DigitRun.js';
 import { getLabelOutlineInsets } from '../text/label-text-bounds.js';
 import type { HorizontalAlign, VerticalAlign } from '@kurot/core';
 import type { IDisplayText } from '../core/IDisplayText.js';
@@ -35,6 +36,7 @@ export class Label extends Component implements IDisplayText {
 	private _textFitOverflow = false;
 	private _fitKey?: string;
 	private _fontFamilyExplicit = false;
+	private _digits?: DigitRun;
 
 	// ── Constructor ───────────────────────────────────────────────────────
 
@@ -51,6 +53,29 @@ export class Label extends Component implements IDisplayText {
 	}
 
 	// ── Getters / Setters ─────────────────────────────────────────────────
+
+	/**
+	 * Opt in to shared WebGL digit glyphs for frequently changing numbers.
+	 * Defaults to false. Unsupported text, inputs and Canvas use ordinary text.
+	 */
+	public get cacheDigits(): boolean {
+		return !!this._digits;
+	}
+
+	public set cacheDigits(value: boolean) {
+		if (value === this.cacheDigits || this._textField.type === TextFieldType.INPUT) {
+			return;
+		}
+		if (value) {
+			this._digits = new DigitRun(this, this._textField);
+			this.addChild(this._digits);
+		} else if (this._digits) {
+			this.removeChild(this._digits);
+			this._digits = undefined;
+			this._textField.visible = true;
+		}
+		this.invalidateDisplayList();
+	}
 
 	public override get width(): number {
 		return super.width;
@@ -221,7 +246,11 @@ export class Label extends Component implements IDisplayText {
 	}
 
 	public set textColor(value: number) {
+		const previous = this._textField.textColor;
 		this._textField.textColor = value;
+		if (this._digits && previous !== this._textField.textColor) {
+			this.invalidateDisplayList();
+		}
 	}
 
 	/**
@@ -232,7 +261,11 @@ export class Label extends Component implements IDisplayText {
 	}
 
 	public set strokeColor(value: number) {
+		const previous = this._textField.strokeColor;
 		this._textField.strokeColor = value;
+		if (this._digits && previous !== this._textField.strokeColor) {
+			this.invalidateDisplayList();
+		}
 	}
 
 	/**
@@ -366,7 +399,7 @@ export class Label extends Component implements IDisplayText {
 		this._fitKey = undefined;
 		this._textField?.invalidateTextMetrics();
 		super.invalidateSize();
-		if (this.textFit === 'shrink') {
+		if (this.textFit === 'shrink' || this._digits) {
 			this.invalidateDisplayList();
 		}
 	}
@@ -468,6 +501,9 @@ export class Label extends Component implements IDisplayText {
 		this._textField.y = inset.y;
 		this._textField.width = Math.max(0, unscaledWidth - inset.x * 2);
 		this._textField.height = Math.max(0, unscaledHeight - inset.y * 2);
+		if (this._digits) {
+			this._textField.visible = !this._digits.drawField(this._textField);
+		}
 	}
 
 	// ── Private methods ────────────────────────────────────────────────────

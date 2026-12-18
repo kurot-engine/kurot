@@ -1,3 +1,5 @@
+import { withVideoTarget } from './video-target.js';
+import { PackedVideoTextures } from './PackedVideoTextures.js';
 import type { BitmapData } from '../../display/texture/BitmapData.js';
 import type { Matrix } from '../../geom/Matrix.js';
 import type { WebGLRenderContext } from './WebGLRenderContext.js';
@@ -51,14 +53,20 @@ export function videoLevel(
 export class VideoTextures {
 	public passes: number = 0;
 	public failures: number = 0;
+	private readonly _packed: PackedVideoTextures;
 	private readonly _uploads: WeakMap<BitmapData, Upload> = new WeakMap();
 
 	public constructor(
 		private readonly _context: WebGLRenderContext,
 		private readonly _register: (data: BitmapData) => void,
-	) {}
+	) {
+		this._packed = new PackedVideoTextures(_context, _register);
+	}
 
 	public upload(data: BitmapData, source: HTMLVideoElement): WebGLTexture | undefined {
+		if (data.$packedVideo) {
+			return this._packed.upload(data, data.$packedVideo);
+		}
 		const width = source.videoWidth;
 		const height = source.videoHeight;
 		if (!width || !height) {
@@ -115,62 +123,42 @@ export class VideoTextures {
 			return cached.target.texture!;
 		}
 
-		// Resolve queued nearest switches and masks before borrowing the target.
-		// Returning to a cached level never interrupts batching.
-		ctx.flush();
-		const gl = ctx.gl;
-		const blend = gl.isEnabled(gl.BLEND);
-		const stencil = gl.isEnabled(gl.STENCIL_TEST);
-		const scissor = gl.isEnabled(gl.SCISSOR_TEST);
-		const nearest = (entry.texture as Record<string, unknown>)[SYM_SMOOTHING] === false;
-		try {
-			gl.disable(gl.BLEND);
-			gl.disable(gl.STENCIL_TEST);
-			gl.disable(gl.SCISSOR_TEST);
-			if (nearest) {
-				this.setFilter(entry.texture, gl.LINEAR);
-			}
-			let input = entry.texture;
-			for (let i = 0; i < depth; i++) {
-				const divisor = 2 ** (i + 1);
-				const level = entry.levels[i] ?? this.allocate(entry.width / divisor, entry.height / divisor);
-				if (!level) {
-					// Retry on a later render, never once per tile.
-					this.failures++;
-					entry.failedFrame = ctx.videoFrameId;
-					return entry.texture;
+		return withVideoTarget(ctx, () => {
+			const gl = ctx.gl;
+			const nearest = (entry.texture as Record<string, unknown>)[SYM_SMOOTHING] === false;
+			try {
+				if (nearest) {
+					this.setFilter(entry.texture, gl.LINEAR);
 				}
-				entry.levels[i] = level;
-				if (level.version !== entry.version) {
-					ctx.$drawVideoLevel(input, level.target);
-					level.version = entry.version;
-					this.passes++;
+				let input = entry.texture;
+				for (let i = 0; i < depth; i++) {
+					const divisor = 2 ** (i + 1);
+					const level = entry.levels[i] ?? this.allocate(entry.width / divisor, entry.height / divisor);
+					if (!level) {
+						// Retry on a later render, never once per tile.
+						this.failures++;
+						entry.failedFrame = ctx.videoFrameId;
+						return entry.texture;
+					}
+					entry.levels[i] = level;
+					if (level.version !== entry.version) {
+						ctx.$drawVideoLevel(input, level.target);
+						level.version = entry.version;
+						this.passes++;
+					}
+					input = level.target.texture!;
 				}
-				input = level.target.texture!;
+				return input;
+			} finally {
+				if (nearest) {
+					this.setFilter(entry.texture, gl.NEAREST);
+				}
 			}
-			return input;
-		} finally {
-			if (nearest) {
-				this.setFilter(entry.texture, gl.NEAREST);
-			}
-			parent.rootRenderTarget.activate();
-			ctx.onResize(parent.width, parent.height);
-			// A mask or filter can allocate and bind another FBO before the
-			// queued bitmap is submitted. The flush consumed its activation.
-			ctx.drawCmdManager.pushActivateBuffer(parent);
-			if (blend) {
-				gl.enable(gl.BLEND);
-			}
-			if (stencil) {
-				gl.enable(gl.STENCIL_TEST);
-			}
-			if (scissor) {
-				gl.enable(gl.SCISSOR_TEST);
-			}
-		}
+		});
 	}
 
 	public release(data: BitmapData, lost = false): void {
+		this._packed.release(data, lost);
 		const entry = this._uploads.get(data);
 		if (!entry) {
 			return;
