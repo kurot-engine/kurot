@@ -6,6 +6,11 @@ All notable changes to `@kurot/core` are documented here.
 
 ## 3.8.0 — 2026-12-18
 
+[Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.8.0).
+The [verified source](https://github.com/kurot-engine/kurot/commit/e518758425c8fb910dc709518ea215d3927eb598)
+reproduces the archive byte for byte. The registry recorded the preceding
+commit `1f420a8da` as `gitHead`.
+
 - Add opt-in [video downsampling](docs/render-quality.md#downsample-a-standalone-video)
   through `Video.videoSampling` and `BitmapData.videoSampling`. WebGL can share
   up to three premultiplied 2×2 reductions per isolated source and frame.

@@ -5,7 +5,16 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
-## 2026-12-18 — Prepare Core 3.8.0 for standalone video sampling
+## 2026-12-18 — Verify Core 3.8.0 on npm
+
+npm `latest` resolves to [@kurot/core 3.8.0](https://www.npmjs.com/package/@kurot/core/v/3.8.0).
+The downloaded archive contains 3,392 files in 758,589 bytes. Both SHA-512
+and SHA-1 matched the registry. The npm `gitHead` points to the preceding
+commit `1f420a8da`, which still contains Core 3.7.1. A clean build of
+[`e51875842`](https://github.com/kurot-engine/kurot/commit/e518758425c8fb910dc709518ea215d3927eb598)
+with the frozen lockfile reproduced the published archive byte for byte.
+
+Registry integrity is `sha512-guOdiZpj4jJQW8FTqTQTGeOE0MzbAqvC2JvLzNUUAShUZ9X5fmVk+LEIiuerCu6JJkW/NL793Pg0KS3hItL8nA==`.
 
 - [Core 3.8.0](packages/core/CHANGELOG.md) adds opt-in WebGL prefiltering
   through `Video.videoSampling` and `BitmapData.videoSampling`. Views sharing
@@ -14,12 +23,14 @@ its changes in its own CHANGELOG.md.
 - Runtime and benchmark versions now match the package manifest. Existing
   SDK peer and development ranges accept 3.8.0. The CLI starters still use
   `latest`. Application manifests and lockfiles are unchanged.
-- On Node 22.24.0, the clean Core build, 1,219 unit tests, 10 video browser
-  regressions, five benchmark smoke cases and device record export passed.
-  No reference machine was configured for the performance threshold check.
+- All 1,219 Core tests passed on Node 22.24.0. The JavaScript from the
+  downloaded archive passed 10 Chromium video regressions across WebGL 1,
+  WebGL 2 and Canvas 2D. Five benchmark smoke cases and device record export
+  passed. No reference machine was configured for the performance threshold check.
 - All 22 API examples compiled against built declarations and source-free
-  packages. The video README example compiled against the packed Core types.
-  Two local Core archives matched byte for byte.
+  packages. A fresh npm registry installation reported 3.8.0 in the runtime
+  and API index. The README video example and shared `BitmapData` usage
+  compiled against the installed types in strict mode.
 
 ## 2026-12-18 — Verify CLI 5.5.0 and ui-runtime 0.15.0 publications
 
