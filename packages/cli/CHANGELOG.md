@@ -7,6 +7,12 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
+## Unreleased
+
+- Fetch the latest game standards from [kurot-engine/standards](https://github.com/kurot-engine/standards)
+  when creating a `game` or `empty` project. Use all three bundled files if a
+  download fails and report the source used. Existing projects keep their local copies.
+
 ## 5.5.0 — 2026-12-18
 
 [Published on npm](https://www.npmjs.com/package/@kurot/cli/v/5.5.0).

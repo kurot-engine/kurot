@@ -4,31 +4,103 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseUIStyleSheet } from '@kurot/ui-document';
 import { scaffoldProject, TEMPLATES } from '../src/core/template.js';
+import type { TemplateName } from '../src/core/template.js';
 import { compileKUI } from '../src/core/kui/index.js';
 
 const originalCwd = process.cwd();
 const temporaryDirs: string[] = [];
+const standards = ['project.md', 'code-rules.md', 'ui-rules.md'];
+const standardsUrl = 'https://raw.githubusercontent.com/kurot-engine/standards/main/';
 
 afterEach(async () => {
 	process.chdir(originalCwd);
 	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 	await Promise.all(temporaryDirs.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
 });
 
-it.each(TEMPLATES)('includes the shared project standards and local agent links in %s', async template => {
+async function createProject(template: TemplateName): Promise<string> {
 	const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kurot-template-'));
 	temporaryDirs.push(root);
-	vi.stubGlobal('fetch', async () => ({ ok: false }));
 	const project = path.join(root, template);
 	await scaffoldProject(project, template);
+	return project;
+}
 
-	const agents = await fs.readFile(path.join(project, 'AGENTS.md'), 'utf8');
-	for (const name of ['project.md', 'code-rules.md', 'ui-rules.md']) {
+async function expectBundledStandards(project: string): Promise<void> {
+	for (const name of standards) {
 		const file = `docs/standards/${name}`;
 		const source = await fs.readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 		expect(await fs.readFile(path.join(project, file), 'utf8')).toBe(source);
+	}
+}
+
+it.each(TEMPLATES)('fetches current standards for %s even when npm is offline', async template => {
+	const requests: string[] = [];
+	vi.stubGlobal('fetch', async (url: string) => {
+		if (!url.startsWith(standardsUrl)) {
+			throw new Error('npm offline');
+		}
+		requests.push(url);
+		return new Response(`# Latest ${path.basename(url)}\n`);
+	});
+
+	const project = await createProject(template);
+	expect(requests.sort()).toEqual(standards.map(name => standardsUrl + name).sort());
+	const agents = await fs.readFile(path.join(project, 'AGENTS.md'), 'utf8');
+	for (const name of standards) {
+		const file = `docs/standards/${name}`;
+		expect(await fs.readFile(path.join(project, file), 'utf8')).toBe(`# Latest ${name}\n`);
 		expect(agents).toContain(`](${file})`);
 	}
+});
+
+it.each(TEMPLATES)('uses the bundled standards in %s offline', async template => {
+	vi.stubGlobal('fetch', async () => {
+		throw new TypeError('Offline');
+	});
+	await expectBundledStandards(await createProject(template));
+});
+
+it.each([
+	['missing file', new Response('Not found', { status: 404 })],
+	['empty document', new Response('  \n')],
+	['HTML error page', new Response('<!doctype html><html>Sign in</html>')],
+	['HTML content type', new Response('Sign in', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })],
+] as const)('falls back as a set on %s and still resolves SDK versions', async (_reason, failure) => {
+	vi.stubGlobal('fetch', async (url: string) => {
+		if (url.startsWith(standardsUrl)) {
+			return url.endsWith('/ui-rules.md') ? failure : new Response('# Updated');
+		}
+		return Response.json({ version: '3.10.0' });
+	});
+	const project = await createProject('empty');
+	await expectBundledStandards(project);
+	const pkg = JSON.parse(await fs.readFile(path.join(project, 'package.json'), 'utf8'));
+	expect(pkg.dependencies['@kurot/core']).toBe('^3.10.0');
+});
+
+it('bounds all three standards requests with one timeout', async () => {
+	const deadline = new AbortController();
+	const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal);
+	const signals: AbortSignal[] = [];
+	vi.stubGlobal('fetch', async (url: string, { signal }: { signal: AbortSignal }) => {
+		if (!url.startsWith(standardsUrl)) {
+			return Response.json({ version: '3.10.0' });
+		}
+		signals.push(signal);
+		return new Promise<Response>((_resolve, reject) => {
+			signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+			if (signals.length === standards.length) {
+				deadline.abort();
+			}
+		});
+	});
+	await expectBundledStandards(await createProject('empty'));
+	expect(timeout).toHaveBeenNthCalledWith(1, 3000);
+	expect(signals).toHaveLength(standards.length);
+	expect(new Set(signals).size).toBe(1);
+	expect(signals[0].aborted).toBe(true);
 });
 
 describe('game template components', () => {

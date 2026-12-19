@@ -35,10 +35,12 @@ src/
 └── utils/
 ```
 
-Project templates are under `templates/game` and `templates/empty`. During
-creation, `src/core/template.ts` copies [shared game standards](standards/project.md)
-from `docs/standards/` into each project. Template README and AGENTS links resolve
-from the generated project root. Maintain the shared rules in one place. The game
+Project templates are under `templates/game` and `templates/empty`.
+`src/core/template.ts` fetches the three game standards from
+[kurot-engine/standards](https://github.com/kurot-engine/standards) on `main`
+when creating a project. Maintain the shared rules there. Keep the
+[bundled standards](standards/project.md) available for offline creation.
+Template README and AGENTS links resolve from the generated project root. The game
 template supplies paired KUI/TS components, default skins, a 2× atlas, palette,
 fonts, translations and splash HTML. In the CLI source checkout, edit the
 particle renderer in `splash/` and run `pnpm generate:splash` to refresh the
@@ -163,8 +165,9 @@ manual prefix cannot conflict with `ui.components.namespace`.
   bundle only after every Skin succeeds.
 - `cleanOutput` wipes the active output directory at the start of each build.
   The standalone `clean` command removes both development and release output.
-- `create` queries the npm registry for current Kurot package versions and falls
-  back to `latest` if the request fails.
+- `create` queries npm for SDK versions and downloads standards in parallel.
+  Failed registry lookups fall back to `latest`. The standards share a three-second
+  timeout and fall back as a set. Local write failures propagate to the command.
 - Release output is timestamped and `manifest.json` exists only in release.
 - Asset copying omits empty runtime directory trees,
   including skin-only `resource/ui`. Runtime files under UI directories remain

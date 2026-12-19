@@ -69,8 +69,8 @@ latest when lookup fails. The game template uses Core 3 and Game 3's callback
 API. Existing projects keep their own
 installed SDKs and resources.
 
-Starting with CLI 5.4, both `game` and `empty` copy the [game project standards](docs/standards/project.md)
-into the new project's `docs/standards/`. The generated README and AGENTS use
+Both `game` and `empty` put [game project standards](docs/standards/project.md)
+in the new project's `docs/standards/`. The generated README and AGENTS link to
 those local files. Installing or upgrading the CLI leaves existing projects unchanged.
 
 ```bash
@@ -92,6 +92,13 @@ Editor-managed KUI XML project, install the package with
 ```bash
 kurot create <name> [--template game|empty]
 ```
+
+In this source checkout, `create` fetches `project.md`, `code-rules.md` and
+`ui-rules.md` from [kurot-engine/standards on main](https://github.com/kurot-engine/standards/tree/main)
+in parallel with npm version lookups. The three documents share a three-second
+timeout. If any download fails, times out or returns an empty file or HTML error
+page, the CLI uses the full bundled set. The command reports which source it used.
+The published CLI 5.5.0 always uses its bundled files.
 
 The `game` template includes `@kurot/core`, `@kurot/game`, `@kurot/ui`,
 `@kurot/ui-document`, KUI skins, project styles/fonts, English translations,
