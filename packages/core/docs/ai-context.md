@@ -7,7 +7,7 @@ Use [render quality](render-quality.md), [text layout](text-layout.md), [texture
 [audio playback](audio-playback.md) and [centered flips](https://github.com/kurot-engine/kurot/blob/main/docs/centered-flips.md)
 when changing those contracts.
 
-Package identity: `@kurot/core@3.10.0`. It provides Kurot's
+Package identity: `@kurot/core@3.11.0`. It provides Kurot's
 scene graph, events, rendering, text, resource, network and media runtime. Rendering uses a
 flat `InstructionSet + RenderPipe` pipeline. ES2022 / evergreen browsers only
 with `strict: true`. Two
@@ -63,7 +63,7 @@ src/kurot/
 ├── resource/        Resource class + `resource` singleton, ResourceLoader, analyzers/
 │                   (Image/Json/Text/Sound/Sheet/Font). Async, resource.json-driven (RES-compatible).
 ├── net/            HttpRequest, ImageLoader, resolveResourceUrl. Low-level; resource/analyzers build on these.
-├── media/          Sound (+SoundChannel), Video. Web Audio + HTMLAudioElement fallback.
+├── media/          Sound (+SoundChannel), Video, VideoSource and VideoPool. Web Audio + HTMLAudioElement fallback.
 ├── system/         Capabilities (static). Must be _init()'d — createPlayer() does this for you.
 ├── utils/          ByteArray, Timer, Logger, FontManager, DebugLog, Base64Util, NumberUtils.
 │                   No engine-wide numeric object identity API is provided.
@@ -171,6 +171,12 @@ colocated under `examples/benchmark/`; none are exported from `index.ts`.
   subtree captures and auxiliary uploads are separate. Player.destroy releases
   idle effect targets and auxiliary uploads. Shader programs are cached per GL
   context and source; compile/link failures throw and abort the failed frame.
+- [Managed video playback](video-playback.md) uses VideoSource for a single
+  independently controlled texture and VideoPool for keyed scene leases.
+  Keep leases across frames. Never manually invalidate or dispose a borrowed
+  page. Detach views before release. Final release closes by default. Both
+  maxIdle and idleTimeout must be positive for paused reuse. Visibility is
+  independent of application pause. Destroy sources and pools on scene exit.
 - `Video` extends `Bitmap` and is directly renderable. It swaps between poster
   and video textures, invalidates `BitmapData` on each available video frame,
   and uses `media/VideoFrames.ts` to poll frame counters or estimate from
@@ -212,7 +218,7 @@ Re-export order: `events`, `geom`, `utils`, `display`, `net`, `filters`,
 - **Display**: enums (`BitmapFillMode`, `BlendMode`/`blendModeToNumber`/`numberToBlendMode`, `CapsStyle`, `GradientType`, `JointStyle`, `OrientationMode`, `StageScaleMode`); `DisplayObject`/`RenderMode`/`RenderObjectType`/`DisplayObjectEvents`/`CacheAsTextureOptions`; `DisplayObjectContainer`, `Stage`, `Graphics`/`setGraphicsHitTest`, `Shape`, `Sprite`, `BackdropBlur`/`BackdropBlurOptions`, `Bitmap`/`setBitmapPixelHitTest`, `Mesh`; textures: `BitmapData`/`CompressedTextureData`, `Texture`/`textureScaleFactor`, `RenderTexture`, `SpriteSheet`; `PathCommandType`/`GraphicsCommand` (type).
 - **Net**: `HttpMethod`/`HttpMethodType`, `HttpResponseType`/`HttpResponseTypeType`, `HttpRequest`/`HttpRequestEvents`, `ImageLoader`/`ImageLoaderEvents`.
 - **Filters**: `Filter`, `BlurFilter`, `ColorMatrixFilter`, `GlowFilter`, `DropShadowFilter`, `CustomFilter`, `MultiPassFilter`, `BloomFilter`; types `CustomFilterOptions`, `CustomFilterUniform`, `FilterProgramSource`, `FilterTexture`, `FilterPass`, `FilterPassInput`, `BloomFilterOptions`.
-- **Media**: `Sound`/`SoundType`/`SoundEvents`, `SoundChannel`, `Video`.
+- **Media**: `Sound`/`SoundType`/`SoundEvents`, `SoundChannel`, `Video`, `VideoSource`, `VideoPool` and their option, state, lease and statistics types.
 - **Player**: `Player`, `createPlayer`/`KurotApp`/`KurotOptions`; ticker: `SystemTicker`, `ticker`, `getTimer`, `setupLifecycle`, `START_TIME`, `invalidateRenderFlag`/`setInvalidateRenderFlag`, `requestRenderingFlag`/`setRequestRenderingFlag`, `Renderable`; rendering: `InstructionSet`/`Instruction`, `RenderPipe` (type), `CanvasBuffer`, `hitTestBuffer`, `CanvasRenderer`, `DisplayList`; input/layout: `TouchHandler`, `ScreenAdapter`/`StageDisplaySize`; WebGL: `WebGLRenderer`, `WebGLRenderContext`, `WebGLRenderBuffer`, `WebGLRenderTarget`, `WebGLVertexArrayObject`, `WebGLDrawCmdManager`, `WebGLProgram`, `ShaderLib`, `checkWebGLSupport`, `MultiTextureBatcher`.
     - `RenderContext` / `RenderBuffer` (`player/RenderContext.ts`, `player/RenderBuffer.ts`) are internal backend-neutral contracts and are not re-exported.
 - **Text**: `HorizontalAlign`, `VerticalAlign`, `TextFieldType`, `TextFieldInputType`; types `ITextStyle`, `ITextElement`, `IWTextElement`, `ILineElement`, `IHitTextElement`, `BitmapFontOptions`; `HtmlTextParser`, `BitmapFont`, `BitmapText`, `measureText`/`getFontString`, `TextField`, `StageText`, `InputController`, `tokenize`/`splitGraphemes`.

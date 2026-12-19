@@ -1,6 +1,6 @@
 # beginGradientFill
 
-Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.11.0`. Generated from public declarations and JSDoc.
 
 ```ts
 beginGradientFill(gradientType: string, colors: number[], alphas: number[], ratios: number[], matrix?: Matrix): void;

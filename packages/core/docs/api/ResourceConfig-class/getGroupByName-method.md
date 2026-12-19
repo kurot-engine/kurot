@@ -1,6 +1,6 @@
 # getGroupByName
 
-Package: `@kurot/core@3.10.0`. Generated from public declarations and JSDoc.
+Package: `@kurot/core@3.11.0`. Generated from public declarations and JSDoc.
 
 ```ts
 getGroupByName(name: string): ResourceItem[];

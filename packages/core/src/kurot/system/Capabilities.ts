@@ -31,7 +31,7 @@ export class Capabilities {
 	/**
 	 * Current Kurot engine version.
 	 */
-	public static readonly engineVersion: string = '3.10.0';
+	public static readonly engineVersion: string = '3.11.0';
 
 	/**
 	 * Width of the canvas bounding client rect in CSS pixels.

@@ -1,7 +1,7 @@
 {
   "format": "kurot-api-index-v1",
   "package": "@kurot/core",
-  "version": "3.10.0",
+  "version": "3.11.0",
   "symbols": [
     {
       "name": "AnalyzerBase",
@@ -14975,6 +14975,283 @@
           "inherited": true
         }
       ]
+    },
+    {
+      "name": "VideoLease",
+      "kind": "Interface",
+      "file": "VideoLease-interface.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "error",
+          "file": "VideoLease-interface/error-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "state",
+          "file": "VideoLease-interface/state-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "texture",
+          "file": "VideoLease-interface/texture-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "release",
+          "file": "VideoLease-interface/release-method.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoPool",
+      "kind": "Class",
+      "file": "VideoPool-class.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "constructor",
+          "file": "VideoPool-class/constructor-constructor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "stats",
+          "file": "VideoPool-class/stats-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "acquire",
+          "file": "VideoPool-class/acquire-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "clearIdle",
+          "file": "VideoPool-class/clearIdle-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "dispose",
+          "file": "VideoPool-class/dispose-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "pause",
+          "file": "VideoPool-class/pause-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "resume",
+          "file": "VideoPool-class/resume-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "setPackedMode",
+          "file": "VideoPool-class/setPackedMode-method.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoPoolOptions",
+      "kind": "Interface",
+      "file": "VideoPoolOptions-interface.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "idleTimeout",
+          "file": "VideoPoolOptions-interface/idleTimeout-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "maxIdle",
+          "file": "VideoPoolOptions-interface/maxIdle-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoPoolStats",
+      "kind": "Interface",
+      "file": "VideoPoolStats-interface.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "active",
+          "file": "VideoPoolStats-interface/active-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "created",
+          "file": "VideoPoolStats-interface/created-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "idle",
+          "file": "VideoPoolStats-interface/idle-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "peak",
+          "file": "VideoPoolStats-interface/peak-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "reused",
+          "file": "VideoPoolStats-interface/reused-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoSource",
+      "kind": "Class",
+      "file": "VideoSource-class.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "constructor",
+          "file": "VideoSource-class/constructor-constructor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "error",
+          "file": "VideoSource-class/error-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "playbackRate",
+          "file": "VideoSource-class/playbackRate-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "position",
+          "file": "VideoSource-class/position-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "state",
+          "file": "VideoSource-class/state-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "texture",
+          "file": "VideoSource-class/texture-accessor.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "dispose",
+          "file": "VideoSource-class/dispose-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "pause",
+          "file": "VideoSource-class/pause-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "play",
+          "file": "VideoSource-class/play-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "resume",
+          "file": "VideoSource-class/resume-method.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "setPackedMode",
+          "file": "VideoSource-class/setPackedMode-method.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoSourceOptions",
+      "kind": "Interface",
+      "file": "VideoSourceOptions-interface.md",
+      "topic": "media",
+      "members": [
+        {
+          "name": "frameRate",
+          "file": "VideoSourceOptions-interface/frameRate-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "loop",
+          "file": "VideoSourceOptions-interface/loop-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "muted",
+          "file": "VideoSourceOptions-interface/muted-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "packedAlpha",
+          "file": "VideoSourceOptions-interface/packedAlpha-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "startTimeout",
+          "file": "VideoSourceOptions-interface/startTimeout-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "url",
+          "file": "VideoSourceOptions-interface/url-property.md",
+          "protected": false,
+          "inherited": false
+        },
+        {
+          "name": "videoSampling",
+          "file": "VideoSourceOptions-interface/videoSampling-property.md",
+          "protected": false,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "name": "VideoSourceState",
+      "kind": "TypeAlias",
+      "file": "VideoSourceState-typealias.md",
+      "topic": "media",
+      "members": []
     },
     {
       "name": "WebGLDrawCmdManager",

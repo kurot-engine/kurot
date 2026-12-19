@@ -1,6 +1,6 @@
 {
   "package": "@kurot/core",
-  "version": "3.10.0",
+  "version": "3.11.0",
   "examples": [
     {
       "file": "examples/c54bc3fde14d.ts",

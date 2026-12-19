@@ -1,6 +1,6 @@
 # @kurot/core architecture
 
-> Package version: 3.10.0. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
+> Package version: 3.11.0. See [CHANGELOG.md](../CHANGELOG.md) for release notes.
 > The [AI context map](./ai-context.md) covers directories, non-obvious behavior,
 > terminology and task-to-file references. This document explains design choices
 > and internal mechanisms for contributors; the two documents complement each other.
@@ -145,7 +145,7 @@ packages/core/src/kurot/
 ├── system/                          # environment capabilities
 │   └── Capabilities.ts              # runtime capabilities using UA and Client Hints
 ├── net/                             # HttpRequest, ImageLoader, HttpMethod, HttpResponseType
-├── media/                           # Sound, SoundChannel, Video
+├── media/                           # Sound, SoundChannel, Video, VideoSource, VideoPool
 ├── utils/                           # ByteArray, Timer, Logger, FontManager, DebugLog, Base64Util, NumberUtils, toColorString
 │                                    # object identity uses === or WeakMap; no HashObject
 ├── localStorage/                    # local storage functions
@@ -199,6 +199,13 @@ when their Graphics/TextField owners are garbage-collected. Explicit
 `destroyRenderable()` remains an optional immediate-release path; it unregisters
 the GC callback to avoid duplicate deletion. BitmapPipe and MeshPipe have no
 pipe-owned texture cleanup because their textures belong to BitmapData.
+
+[VideoSource](video-playback.md) owns a single inline element, its VideoFrames
+clock and the page texture. VideoPool scopes these clocks to a scene. Leases
+borrow a shared page until release. A final release either closes the source
+or temporarily pauses it under bounded opt-in retention. Playback state,
+page visibility and GPU residency have separate lifetimes. Video remains
+the display object for fullscreen and poster use.
 
 For video frames, each WebGL context tracks one upload per `BitmapData`.
 [Video sampling](render-quality.md#downsample-a-standalone-video) uses
@@ -468,7 +475,7 @@ current file and test counts.
 | utils/                    | ByteArray, Base64Util, Logger, DebugLog, NumberUtils, toColorString                                                                                                                                      |
 | display/                  | DisplayObject, DisplayObjectContainer, DisplayObjectIntegration, Bitmap, BitmapData, Sprite, Shape, Mesh, Stage, StageText, Graphics, Texture, SpriteSheet, BlendMode, DisplayList                       |
 | filters/                  | Filter classes, CustomFilter, filter integration and offscreen effect transforms                                                                                                                         |
-| media/                    | Sound, SoundChannel, Video                                                                                                                                                                               |
+| media/                    | Sound, SoundChannel, Video, VideoSource, VideoPool                                                                                                                                                                               |
 | player/                   | InstructionSet, InstructionPool, RenderGroup, TextPipe, MaskPipe, WebGLRendererDirty, WebGLRendererLeaf, WebGLVertexArrayObject, WebGLRenderBuffer, WebGLBlurFramebufferPool, CreatePlayer, TouchHandler |
 | net/                      | HttpRequest, ImageLoader                                                                                                                                                                                 |
 | resource/                 | Resource group serialization; ResourceLoader concurrency, retries and missing analyzers; FontAnalyzer loading and ownership                                                                              |

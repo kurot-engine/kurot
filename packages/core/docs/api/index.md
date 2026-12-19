@@ -1,6 +1,6 @@
 # @kurot/core API
 
-Version: **3.10.0**. Read the installed package's matching documentation.
+Version: **3.11.0**. Read the installed package's matching documentation.
 
 Choose a capability in [topics](topics.md), then open a symbol and only the members needed.
 Parameter/result helpers are in [supporting types](supporting/index.md); machine lookup is in [api-index.json](api-index.json).
@@ -196,6 +196,13 @@ Coverage of declarations and coverage of behavioral comments are reported separa
 | `VerticalAlign` | TypeAlias | [open](VerticalAlign-typealias.md) |
 | `VerticalAlign` | Variable | [open](VerticalAlign-variable.md) |
 | `Video` | Class | [open](Video-class.md) |
+| `VideoLease` | Interface | [open](VideoLease-interface.md) |
+| `VideoPool` | Class | [open](VideoPool-class.md) |
+| `VideoPoolOptions` | Interface | [open](VideoPoolOptions-interface.md) |
+| `VideoPoolStats` | Interface | [open](VideoPoolStats-interface.md) |
+| `VideoSource` | Class | [open](VideoSource-class.md) |
+| `VideoSourceOptions` | Interface | [open](VideoSourceOptions-interface.md) |
+| `VideoSourceState` | TypeAlias | [open](VideoSourceState-typealias.md) |
 | `WebGLDrawCmdManager` | Class | [open](WebGLDrawCmdManager-class.md) |
 | `WebGLProgram` | Class | [open](WebGLProgram-class.md) |
 | `WebGLRenderBuffer` | Class | [open](WebGLRenderBuffer-class.md) |

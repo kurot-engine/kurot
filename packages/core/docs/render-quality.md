@@ -90,6 +90,13 @@ Prefer separate images or pages designed for mip filtering. Check transparent
 edges against both light and dark backgrounds. Source matte fringes may need
 asset cleanup.
 
+## Choose a video owner
+
+Use [VideoSource or VideoPool](video-playback.md) for managed clocks and
+shared scene textures. They handle decoded-frame invalidation and can select
+packed composition or standalone prefiltering. The manual examples below
+apply when your application owns the media element and its clock.
+
 ## Restore packed video alpha
 
 Core 3.9.0 and later support a single video with two equally sized planes stacked

@@ -4,6 +4,19 @@ All notable changes to `@kurot/core` are documented here.
 
 ---
 
+## 3.11.0 — 2026-12-19
+
+- Add [VideoSource and VideoPool](docs/video-playback.md) for inline textures,
+  explicit shared timelines, independent playback and scene-owned leases.
+  Final release closes immediately unless bounded idle reuse is enabled.
+- Preserve the last texture during buffering. Handle gesture blocking, delayed
+  playback results, optional startup timeouts, page suspension and paused
+  seeks. Recover interrupted frame callbacks with a polling fallback.
+- Switch packed alpha composition without restarting playback or rebuilding
+  SpriteSheet views. Continue GPU and pool cleanup after individual failures.
+- Keep existing Video, manual BitmapData, resources and sampling defaults.
+  No new dependencies or downstream SDK changes are required.
+
 ## 3.10.0 — 2026-12-19
 
 [Published on npm](https://www.npmjs.com/package/@kurot/core/v/3.10.0).

@@ -3,7 +3,7 @@
 TypeScript / ESM / ES2022 display, rendering, events, text, resources and media
 for browser games.
 
-Version [**3.10.0**](https://www.npmjs.com/package/@kurot/core/v/3.10.0) ·
+Version **3.11.0** ·
 [Release notes](CHANGELOG.md)
 
 See [GPU textures](docs/gpu-textures.md) for optional ASTC loading and Worker deployment.
@@ -20,6 +20,7 @@ and docs without requiring the engine source.
 | Backing resolution, mipmaps, packed video alpha, downsampling and frame statistics | [Render quality](docs/render-quality.md) |
 | Texture units, density and atlas frames | [Texture density](docs/texture-density.md) |
 | Bitmap scale, repeat and clip | [Bitmap fill](docs/bitmap-fill.md) |
+| Inline video clocks, sharing and retirement | [Video playback](docs/video-playback.md) |
 | Audio time units, loops and channel cleanup | [Audio playback](docs/audio-playback.md) |
 | Resources, manifests and errors | [Resource loading](docs/resource.md) |
 | Subtree caching, GPU surfaces and Canvas fallback | [Cache textures](docs/cache-textures.md) |
@@ -29,6 +30,30 @@ and docs without requiring the engine source.
 When leaving a game view, destroy its player before reusing the canvas. Destruction detaches WebGL context listeners and releases player-owned GPU storage; the application still owns its decoded pixels. Aborting a ResourceLoader batch ends its queue notifications. An already-running analyzer may finish its own work, but cannot settle or retry the next batch.
 
 Finite Web Audio repeats end on the scheduled output frame, including when the decoded sound's length cannot be represented exactly in seconds. See [audio playback](docs/audio-playback.md) for offset and loop-count behavior.
+
+## Share inline video textures
+
+Core 3.11.0 adds `VideoSource` for independent playback and `VideoPool`
+for scene-owned clocks. Acquire once per consumer, bind the borrowed
+texture when ready, then detach the view before releasing its lease.
+
+```ts
+import { VideoPool } from '@kurot/core';
+
+const pool = new VideoPool();
+const options = { url: 'resource/video/loop.webm', loop: true };
+const first = pool.acquire('loop', options);
+const second = pool.acquire('loop', options);
+// Both handles expose the same texture once the first frame is ready.
+// Release each handle when its view is detached.
+first.release();
+second.release();
+pool.dispose();
+```
+
+Final release closes a clip by default. The [playback guide](docs/video-playback.md)
+covers optional idle reuse, gesture retries, independent timing and cleanup.
+The original Video display object and manually managed textures remain supported.
 
 ## Restore packed video alpha
 

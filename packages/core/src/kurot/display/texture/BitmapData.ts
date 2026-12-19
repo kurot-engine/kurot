@@ -287,6 +287,20 @@ export class BitmapData {
 
 	/**
 	 * @internal
+	 * Replace composition resources without detaching the video or the sheet views.
+	 */
+	public $setPackedMode(mode: 'auto' | 'cpu'): void {
+		const frame = this._packedVideo;
+		if (frame && frame.mode !== mode) {
+			this.$releaseTextureUpload();
+			frame.dispose();
+			this._packedVideo = new PackedVideoFrame(frame.video, mode);
+			BitmapData.markUsersDirty(this);
+		}
+	}
+
+	/**
+	 * @internal
 	 */
 	public get $canvasSource(): BitmapData['source'] {
 		return this._packedVideo?.canvas(this.contentVersion) ?? this._source;
@@ -443,13 +457,27 @@ export class BitmapData {
 		}
 		const videos = this._videoDisposers;
 		this._videoDisposers = undefined;
-		if (videos) {
-			for (const dispose of videos.values()) {
-				dispose();
-			}
-		}
 		const release = this._textureDisposer;
 		this._textureDisposer = undefined;
-		release?.();
+		if (!videos?.size) {
+			release?.();
+			return;
+		}
+		const errors: unknown[] = [];
+		for (const dispose of videos.values()) {
+			try {
+				dispose();
+			} catch (error) {
+				errors.push(error);
+			}
+		}
+		try {
+			release?.();
+		} catch (error) {
+			errors.push(error);
+		}
+		if (errors.length) {
+			throw new AggregateError(errors, 'Video upload cleanup failed.');
+		}
 	}
 }
