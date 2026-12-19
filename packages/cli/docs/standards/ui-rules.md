@@ -15,8 +15,8 @@
 - 一起移动、排列或控制显隐的控件放在同一个 `Group` 中。外层负责定位整个区块，子控件使用组内坐标。避免没有布局、状态或交互用途的多层嵌套。
 - 固定位置用局部 `x`、`y`。行、列、网格可使用 `HorizontalLayout`、`VerticalLayout`、`TileLayout`。布局已经负责定位时，省略子控件上多余的坐标。
 - 只有需要持续居中、贴边或随父容器伸缩时，才使用 `horizontalCenter`、`verticalCenter`、`left`、`right`、`top`、`bottom`。例如数量变化的材料列表需要始终居中，就在列表上设置 `horizontalCenter="0"`。
-- 能省略的属性就省略。位于组内原点时通常不写 `x="0"`、`y="0"`，只沿一个方向偏移就只写那一项。保留有意义的零值，如 `right="0"`、覆盖默认间距的 `gap="0"` 和切换状态时需要归零的属性。
-- 只给需要被访问或绑定的节点设置 `id`。修改已有皮肤时，先核对部件、状态、事件和资源引用。
+- 省略与当前 SDK 或文字样式相同的默认值。位于组内原点时通常不写 `x="0"`、`y="0"`，只沿一个方向偏移就只写那一项。
+- 保留有意义的零值，如 `right="0"`、覆盖默认间距的 `gap="0"` 和切换状态时需要归零的属性。触控穿透和编辑器预览需要的设置也要保留。
 - KUI 小数保留整数位，例如 `fillAlpha="0.4"`。约束和状态使用项目当前 SDK 支持的写法。
 
 以下示例将图标和数量放在一组。移动整组只需调整外层坐标。图标沿用组内原点，数字需要贴住右下角，因此保留边距约束。
@@ -27,6 +27,33 @@
     <Label id="lblAmount" right="5" bottom="5" size="16"/>
 </Group>
 ```
+
+### 皮肤部件 ID
+
+只给需要访问或绑定的部件写 `id`，同一皮肤内保持唯一。采用 **小写控件前缀 + 大驼峰用途**，例如 All cards 按钮用 `btnAll`，空状态提示用 `lblEmpty`。用途按业务含义取名，省略重复的控件类型和界面名。
+
+| 控件 | 前缀 | 示例 |
+| --- | --- | --- |
+| `Button`、`RadioButton`、`ToggleButton` | `btn` | `btnAll`、`btnOwned` |
+| `Group`、`DataGroup` | `group` | `groupDetail` |
+| `Label`、`RichLabel`、`BitmapLabel`、`EffectLabel` | `lbl` | `lblEmpty` |
+| `Rect` | `rct` | `rctProgressFill` |
+| `Image` | `img` | `imgPortrait` |
+| `TextInput`、`EditableText` | `txt` | `txtSearch` |
+| `CheckBox` | `chk` | `chkRemember` |
+| `ToggleSwitch` | `tgl` | `tglSound` |
+| `ComboBox` | `cmb` | `cmbLanguage` |
+| `List` | `list` | `listCards` |
+| `Scroller` | `scr` | `scrCatalog` |
+| `ProgressBar` | `prg` | `prgLevel` |
+| `HSlider`、`VSlider` | `sld` | `sldVolume` |
+| `TabBar` | `tab` | `tabCategory` |
+| `ViewStack` | `view` | `viewPages` |
+| `Panel` | `pnl` | `pnlSettings` |
+
+- TypeScript 声明与皮肤同名，例如 `declare btnAll: Button;`。改名时同步检查状态、事件、绑定和测试。测试优先从所属视图读取部件，避免为同一用途再写 `name`。
+- 原生控件或自定义组件约定的部件名保持原样，例如按钮的 `labelDisplay`、`iconDisplay` 和滑块的 `thumb`、`track`。
+- 通用前缀参考 [Microsoft 控件命名指南](https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-readability#control-names)。Kurot 项目以本表为准。
 
 ## 3. 尺寸与间距
 
