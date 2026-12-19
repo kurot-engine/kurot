@@ -1,6 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as http from 'node:http';
 import * as path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { logger } from '../utils/logger.js';
 import type { DevServerOptions } from './dev-server.js';
 import type { Project } from './project.js';
@@ -23,6 +24,7 @@ const MIME_TYPES: Record<string, string> = {
 	'.ogg': 'audio/ogg',
 	'.wav': 'audio/wav',
 	'.mp4': 'video/mp4',
+	'.webm': 'video/webm',
 	'.woff': 'font/woff',
 	'.woff2': 'font/woff2',
 	'.ttf': 'font/ttf',
@@ -49,10 +51,13 @@ export async function startHttpServer(project: Project, options: DevServerOption
 				res.end('Not found');
 				return;
 			}
-			const data = await fs.readFile(filePath);
-			res.writeHead(200, { 'Content-Type': mimeType(filePath), 'Cache-Control': 'no-store' });
-			res.end(data);
+			await sendFile(req, res, filePath);
 		} catch {
+			// Seeking can cancel a transfer after the response has started.
+			if (res.destroyed || res.headersSent) {
+				res.destroy();
+				return;
+			}
 			res.writeHead(404);
 			res.end('Not found');
 		}
@@ -67,6 +72,54 @@ export async function startHttpServer(project: Project, options: DevServerOption
 	});
 
 	return server;
+}
+
+async function sendFile(req: http.IncomingMessage, res: http.ServerResponse, filePath: string): Promise<void> {
+	// The watcher can replace an asset while the browser is seeking. Size and
+	// body must refer to the same open file.
+	const file = await fs.open(filePath, 'r');
+	try {
+		const stat = await file.stat();
+		if (!stat.isFile()) {
+			res.writeHead(404);
+			res.end('Not found');
+			return;
+		}
+		const size = stat.size;
+		res.setHeader('Content-Type', mimeType(filePath));
+		res.setHeader('Cache-Control', 'no-store');
+		res.setHeader('Accept-Ranges', 'bytes');
+		const range = req.method === 'GET' && !req.headers['if-range'] ? byteRange(req.headers.range, size) : undefined;
+		if (range && range.start > range.end) {
+			res.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Content-Length': 0 });
+			res.end();
+			return;
+		}
+		const length = range ? range.end - range.start + 1 : size;
+		if (range) {
+			res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
+		}
+		res.writeHead(range ? 206 : 200, { 'Content-Length': length });
+		if (req.method === 'HEAD' || !length) {
+			res.end();
+			return;
+		}
+		await pipeline(file.createReadStream({ ...range, autoClose: false }), res);
+	} finally {
+		await file.close();
+	}
+}
+
+// Ignore unsupported units, malformed syntax and multipart requests. A
+// recognized interval with no bytes left after clipping is unsatisfiable.
+function byteRange(header: string | undefined, size: number): { start: number; end: number } | undefined {
+	const match = /^bytes=(\d*)-(\d*)$/i.exec(header ?? '');
+	if (!match || (!match[1] && !match[2])) {
+		return;
+	}
+	const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+	const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+	return { start, end };
 }
 
 /**

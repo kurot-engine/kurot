@@ -3,6 +3,19 @@
 `kurot dev` synchronizes runtime assets without additional watcher configuration.
 Browser refresh remains manual.
 
+## Media requests
+
+The loopback server streams output files with `Cache-Control: no-store` and
+`Accept-Ranges: bytes`. MP4 and WebM use `video/mp4` and `video/webm`.
+Query parameters such as `?v=42` do not affect file lookup.
+
+For GET requests, a single byte range such as `bytes=0-1`, `bytes=100-` or
+`bytes=-512` returns 206 with the inclusive `Content-Range` and the length of
+the selected bytes. An unsatisfiable range returns 416 with `bytes */<size>`.
+Unsupported units, multipart ranges and unverified `If-Range` conditions fall
+back to the full file. HEAD returns the full file metadata without a body.
+Release hosting must provide its own media serving configuration.
+
 ## Inputs and rebuilds
 
 `kurot dev` watches the entire `resource/` subtree regardless of whether `ui` is
@@ -99,6 +112,9 @@ still grows with total resource size. Path-based scan caches can be evaluated
 separately for large projects.
 
 ## Verification
+
+`test/static-server.test.ts` checks video types, byte ranges, cancellation and
+HEAD against a running `kurot dev` process.
 
 `test/resource-watch.test.ts` starts actual CLI processes and verifies HTTP bytes,
 cache headers, runtime-only updates without changed skin output, atlas atomic-save

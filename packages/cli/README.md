@@ -1,8 +1,8 @@
 # @kurot/cli
 
-Build-time KUI XML → ESM Skin compilation, game scaffolding and development
-resource watching. This guide covers
-[@kurot/cli 5.5.0 on npm](https://www.npmjs.com/package/@kurot/cli/v/5.5.0). See the
+[`@kurot/cli` **5.5.1**](https://www.npmjs.com/package/@kurot/cli/v/5.5.1)
+compiles KUI XML into ESM skin modules, creates game
+projects and watches resources during development. See the
 [changelog](CHANGELOG.md) for release details.
 
 The CLI requires Node.js >= 22.12.0 and installs `@kurot/ui-document@^0.16.0`.
@@ -93,12 +93,12 @@ Editor-managed KUI XML project, install the package with
 kurot create <name> [--template game|empty]
 ```
 
-In this source checkout, `create` fetches `project.md`, `code-rules.md` and
+`create` fetches `project.md`, `code-rules.md` and
 `ui-rules.md` from [kurot-engine/standards on main](https://github.com/kurot-engine/standards/tree/main)
 in parallel with npm version lookups. The three documents share a three-second
 timeout. If any download fails, times out or returns an empty file or HTML error
 page, the CLI uses the full bundled set. The command reports which source it used.
-The published CLI 5.5.0 always uses its bundled files.
+New projects created with this version use `@kurot/cli@^5.5.1`.
 
 The `game` template includes `@kurot/core`, `@kurot/game`, `@kurot/ui`,
 `@kurot/ui-document`, KUI skins, project styles/fonts, English translations,
@@ -156,6 +156,12 @@ the component catalog as their sources change. Browser refresh is currently
 manual. After adding a reusable component, wait for the successful refresh
 before reloading the page; its namespace then includes the new export.
 JSONL mode reserves stdout for incremental build and server events.
+
+The development server streams MP4 and WebM with their video MIME types.
+It supports HEAD and single byte ranges so browsers can probe and seek
+videos. A GET with `Range: bytes=0-1` on a video returns 206 and two bytes.
+Configure [media requests](docs/dev-resource-watching.md#media-requests)
+separately on your release host.
 
 Root `kurot.config.ts` / `.js` stage edits are reloaded and published to HTML
 without restarting dev. Wait for the successful update, then refresh manually.

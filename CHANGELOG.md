@@ -5,6 +5,27 @@ Observations below describe their recorded event. See the [package map](AGENTS.m
 for current versions and the [README](README.md) for usage. Each SDK records
 its changes in its own CHANGELOG.md.
 
+## 2026-12-19 — Verify CLI 5.5.1 on npm
+
+npm `latest` resolves to [@kurot/cli 5.5.1](https://www.npmjs.com/package/@kurot/cli/v/5.5.1).
+The archive contains 314 files in 316,008 bytes. SHA-512 and SHA-1 matched
+the registry. The download matched the tested archive and a fresh build with
+the frozen lockfile before this documentation update. The npm `gitHead` points
+to [`237a268b3`](https://github.com/kurot-engine/kurot/commit/237a268b35a6519763bb0e74016097a3c356908c),
+which still declares CLI 5.5.0.
+
+Registry integrity is `sha512-aMrr+oyiCcMVbfDQ241Ub9jrJp2PqIv8iQKB1er7Im/skDISnzWr0wDHjzJDaIQT9mAsuCODnMmKVZApis+QnA==`.
+
+- [CLI 5.5.1](packages/cli/CHANGELOG.md) streams local assets and supports
+  [single byte ranges, HEAD and WebM](packages/cli/docs/dev-resource-watching.md#media-requests).
+  Hackers played MP4 in WebKit and WebM in Chrome through the local server.
+- Both starters fetch the game standards during creation and fall back to
+  the bundled set if necessary. The packed CLI generated `^5.5.1` for both
+  starters and passed development and release builds for each.
+- All 292 CLI tests passed on Node.js 22.24.0. Node.js >= 22.12.0 and
+  ui-document `^0.16.0` remain the requirements. Existing projects can
+  adopt the patch without changing runtime SDKs.
+
 ## 2026-12-19 — Verify Core 3.10.0 and UI 5.5.0 on npm
 
 Both versions resolved under npm `latest`. Each download passed SHA-512 and

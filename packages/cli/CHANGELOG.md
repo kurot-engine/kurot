@@ -7,11 +7,23 @@ and CLI command/configuration APIs follow [Semantic Versioning](https://semver.o
 The early KUI XML contract follows the pre-1.0 `ui-document` kernel; authored
 format changes are documented explicitly in each release.
 
-## Unreleased
+## 5.5.1 — 2026-12-19
 
+[Published on npm](https://www.npmjs.com/package/@kurot/cli/v/5.5.1).
+The 314-file archive passed SHA-512 and SHA-1 verification and matched both
+the tested archive and a fresh build of the release files byte for byte.
+The registry recorded the preceding commit `237a268b3` as `gitHead`.
+That commit still declares CLI 5.5.0.
+
+- Stream files in `kurot dev` and support single byte ranges, HEAD and the WebM
+  media type. WebKit can probe and seek MP4 files without downloading the
+  entire video for each probe. See [media requests](docs/dev-resource-watching.md#media-requests).
 - Fetch the latest game standards from [kurot-engine/standards](https://github.com/kurot-engine/standards)
-  when creating a `game` or `empty` project. Use all three bundled files if a
-  download fails and report the source used. Existing projects keep their local copies.
+  when creating a `game` or `empty` project. If any download fails, use the
+  complete bundled set with updated code and UI rules. Report the source used.
+  Existing projects keep their local copies.
+- Keep Node.js >= 22.12.0, `@kurot/ui-document@^0.16.0` and the existing
+  build configuration and KUI format. No runtime SDK update is required.
 
 ## 5.5.0 — 2026-12-18
 

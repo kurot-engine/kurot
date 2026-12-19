@@ -1,6 +1,6 @@
 # @kurot/cli — AI context map
 
-[`@kurot/cli@5.5.0`](https://www.npmjs.com/package/@kurot/cli/v/5.5.0)
+[`@kurot/cli@5.5.1`](https://www.npmjs.com/package/@kurot/cli/v/5.5.1)
 runs on Node.js >= 22.12.0 and depends on `@kurot/ui-document@^0.16.0`.
 Projects supply their own Core/UI runtime.
 Read [architecture](architecture.md) for the plugin pipeline; the source and
@@ -24,7 +24,7 @@ src/
 │   ├── project.ts                 resolved paths, dependencies, namespaces
 │   ├── pipeline.ts                BuildContext and ordered plugin runner
 │   ├── dev-server.ts              build and resource watchers
-│   ├── static-server.ts           loopback HTTP server confined to output files
+│   ├── static-server.ts           loopback output server, HEAD and single byte ranges
 │   ├── output-path.ts             shared build, dev and clean directory validation
 │   ├── resource-watcher.ts        recursive resource + shallow parent watch/reconnect
 │   ├── resource-asset-sync.ts     content comparison, staged writes and deletion reconciliation
@@ -152,7 +152,8 @@ manual prefix cannot conflict with `ui.components.namespace`.
   resource-change for copy-only batches, retains KUI requirements across mixed
   batches, and reconciles deletions. Browser refresh remains manual; HTTP is
   no-store. Per-file staging/rename is not an atomic atlas pair transaction.
-  Read [dev resource watching](dev-resource-watching.md) for the exact boundaries.
+  See [resource watching](dev-resource-watching.md) and
+  [media requests](dev-resource-watching.md#media-requests) for range handling.
 - `compileSource` builds application and namespace entries together. Relative
   paths, tsconfig aliases and the Skin import map share the same implementation;
   a barrel's private imports are not exports of its public specifier.
