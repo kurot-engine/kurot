@@ -36,6 +36,18 @@ with frozen lockfiles reproduced both npm archives byte for byte.
   declarations matched. All 44 digit-cache browser tests passed against the
   registry packages on WebGL 1, WebGL 2 and Canvas.
 
+## 2026-12-18 — Adopt Core 3.8.0 and CLI 5.5.0 in the four examples
+
+- All four examples use Core 3.8.0 and CLI 5.5.0. Demo and Game keep caret
+  ranges. GPU Textures and Star Catcher keep exact versions.
+- Game uses UI 5.4.0 and shares ui-document 0.16.0 with the CLI. All four
+  lockfiles preserve the existing third-party dependencies.
+- Frozen installs, type checks and both strict builds passed. Chromium
+  verified Demo, Game and the UI gallery in development WebGL 2 and release
+  Canvas 2D, plus ten GPU texture cases across both builds.
+- All four Star Catcher model tests passed. Browser checks exceeded the
+  30-second test limit and were excluded from the final verification.
+
 ## 2026-12-18 — Verify Core 3.8.0 on npm
 
 npm `latest` resolves to [@kurot/core 3.8.0](https://www.npmjs.com/package/@kurot/core/v/3.8.0).

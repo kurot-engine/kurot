@@ -9,21 +9,21 @@ importers:
   .:
     dependencies:
       '@kurot/core':
-        specifier: ^3.7.0
-        version: 3.7.0
+        specifier: ^3.8.0
+        version: 3.8.0
       '@kurot/game':
         specifier: ^3.3.0
-        version: 3.3.0(@kurot/core@3.7.0)
+        version: 3.3.0(@kurot/core@3.8.0)
       '@kurot/ui':
-        specifier: ^5.3.0
-        version: 5.3.0(@kurot/core@3.7.0)
+        specifier: ^5.4.0
+        version: 5.4.0(@kurot/core@3.8.0)
       '@kurot/ui-document':
-        specifier: ^0.15.0
-        version: 0.15.0
+        specifier: ^0.16.0
+        version: 0.16.0
     devDependencies:
       '@kurot/cli':
-        specifier: ^5.4.0
-        version: 5.4.0
+        specifier: ^5.5.0
+        version: 5.5.0
 
 packages:
 
@@ -195,24 +195,24 @@ packages:
     resolution: {integrity: sha512-SuPSKVtK/RREJdG4gFdij2XjyOFjOo5jm2y/4+xCypqlfL6a1E7SwNqQx+5G023504qSUddyztelzhhULr6XOA==}
     engines: {node: '>=20'}
 
-  '@kurot/cli@5.4.0':
-    resolution: {integrity: sha512-lDroDZsumtpEo9kdVbzVpE6Z4BTXMIkNn8+kKGSQPRRNx7ptaxi3qYFJRC2Pz1bIusUxnruew4bL2HYxwT78hw==}
+  '@kurot/cli@5.5.0':
+    resolution: {integrity: sha512-zXjuddsmIo8bcZP8/dkqNIpGQ6JpqXQhNv3b76D65MCJlz1wwwip/CgqUfjOU65XxZe8LdM9JNJFGBfO4/pYCQ==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@kurot/core@3.7.0':
-    resolution: {integrity: sha512-/DWe2d/egjt+I6lS2FACSlTmuZpiak1FPZDavpnPsbJXbaseKE3d7EnUkVXkYo3JbcXZTfXVpyzdgkectAr3qA==}
+  '@kurot/core@3.8.0':
+    resolution: {integrity: sha512-guOdiZpj4jJQW8FTqTQTGeOE0MzbAqvC2JvLzNUUAShUZ9X5fmVk+LEIiuerCu6JJkW/NL793Pg0KS3hItL8nA==}
 
   '@kurot/game@3.3.0':
     resolution: {integrity: sha512-/+fBHh4mCpPkYmSwjjByyI0kARlGYxRWLVby84KlU1Zo13n/P7JrPIk32v3DVf6RekChCAUFkqZG+BEA9ZTisA==}
     peerDependencies:
       '@kurot/core': ^3.0.0
 
-  '@kurot/ui-document@0.15.0':
-    resolution: {integrity: sha512-Ph8dIF10uV8zwYWtk4uAaUaQ3sh43dFct7coEmnacmxopYzIwn7BmAENu8D37+b5jcGYesTMgHzVjpECrZDn9w==}
+  '@kurot/ui-document@0.16.0':
+    resolution: {integrity: sha512-WC30JBJpD7JUyzYwqK8iPmAzmWoDtsygv/rMlckV/HPuTSBVxXkE/ydGQOjdvaXMRp3UOxBzmuhPw9PyHXPVRA==}
 
-  '@kurot/ui@5.3.0':
-    resolution: {integrity: sha512-jMDMtgLXpKQZlJQPXiZJpAyCsowm56oKP3s3SKdL75xDkS9M1/tWHldNq9C6BgaJ8lTAQmEvN5SJSfBWC7MHiA==}
+  '@kurot/ui@5.4.0':
+    resolution: {integrity: sha512-RiawGdI/HidSuhAqs7bzZPG+Sw+ryfPzBvtTtoSkXZxUY7Xc82PsC4QVMUNhWX4gp2dFPN39nEVtgLsRVlagSA==}
     peerDependencies:
       '@kurot/core': ^3.2.1
 
@@ -340,9 +340,9 @@ snapshots:
 
   '@kurot/bitmap-font@0.1.0': {}
 
-  '@kurot/cli@5.4.0':
+  '@kurot/cli@5.5.0':
     dependencies:
-      '@kurot/ui-document': 0.15.0
+      '@kurot/ui-document': 0.16.0
       commander: 13.1.0
       esbuild: 0.25.12
       jiti: 2.7.0
@@ -350,21 +350,21 @@ snapshots:
       postcss-value-parser: 4.2.0
       typescript: 5.9.3
 
-  '@kurot/core@3.7.0':
+  '@kurot/core@3.8.0':
     dependencies:
       '@cto.af/linebreak': 4.0.3
       '@kurot/bitmap-font': 0.1.0
       zstddec: 0.3.4
 
-  '@kurot/game@3.3.0(@kurot/core@3.7.0)':
+  '@kurot/game@3.3.0(@kurot/core@3.8.0)':
     dependencies:
-      '@kurot/core': 3.7.0
+      '@kurot/core': 3.8.0
 
-  '@kurot/ui-document@0.15.0': {}
+  '@kurot/ui-document@0.16.0': {}
 
-  '@kurot/ui@5.3.0(@kurot/core@3.7.0)':
+  '@kurot/ui@5.4.0(@kurot/core@3.8.0)':
     dependencies:
-      '@kurot/core': 3.7.0
+      '@kurot/core': 3.8.0
 
   commander@13.1.0: {}
 

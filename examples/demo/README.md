@@ -1,7 +1,7 @@
 # Core-only demo
 
 A minimal Kurot entry with one Player and a Sprite root. It installs registry
-Core 3.7.0 and CLI 5.4.0 through its own pnpm lockfile; no UI or Game package is
+Core 3.8.0 and CLI 5.5.0 through its own pnpm lockfile; no UI or Game package is
 required.
 
 ## Run

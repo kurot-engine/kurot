@@ -8,8 +8,8 @@ sliders, progress, panel closing and hidden-bar list scrolling are interactive.
 
 ## Run the example
 
-The lock installs registry Core 3.7.0, UI 5.3.0, Game 3.3.0, ui-document 0.15.0
-and CLI 5.4.0. UI and Game resolve the same Core instance. Each example owns its
+The lock installs registry Core 3.8.0, UI 5.4.0, Game 3.3.0, ui-document 0.16.0
+and CLI 5.5.0. UI and Game resolve the same Core instance. Each example owns its
 installation and lockfile independently. DefaultUI declares its Skin parts and uses
 direct fields; onSkinRemoved releases its listeners before replacement.
 
